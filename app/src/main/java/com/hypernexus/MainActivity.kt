@@ -152,14 +152,15 @@ fun HyperNexusApp(
                                 if (rikka.shizuku.Shizuku.pingBinder()) {
                                     shizukuBridge.requestPermission()
                                 } else {
-                                    val launchIntent = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                                    val pm = this@MainActivity.packageManager
+                                    val launchIntent = pm.getLaunchIntentForPackage("moe.shizuku.privileged.api")
                                     if (launchIntent != null) {
-                                        startActivity(launchIntent)
+                                        this@MainActivity.startActivity(launchIntent)
                                     } else {
                                         try {
-                                            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
+                                            this@MainActivity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
                                         } catch (_: Exception) {
-                                            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
+                                            this@MainActivity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
                                         }
                                     }
                                 }

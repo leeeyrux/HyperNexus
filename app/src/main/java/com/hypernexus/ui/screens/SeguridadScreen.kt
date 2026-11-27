@@ -198,6 +198,7 @@ fun SeguridadScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // LEFT: GAMING BOOSTER ENGINE (CYAN #00E5FF)
+                    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
                     Box(
                         modifier = Modifier
                             .weight(1f)
