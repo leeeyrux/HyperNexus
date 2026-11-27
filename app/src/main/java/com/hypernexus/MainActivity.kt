@@ -145,6 +145,7 @@ fun HyperNexusApp(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
+                    val shizukuContext = androidx.compose.ui.platform.LocalContext.current
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.clickable {
@@ -152,15 +153,15 @@ fun HyperNexusApp(
                                 if (rikka.shizuku.Shizuku.pingBinder()) {
                                     shizukuBridge.requestPermission()
                                 } else {
-                                    val pm = this@MainActivity.packageManager
+                                    val pm = shizukuContext.packageManager
                                     val launchIntent = pm.getLaunchIntentForPackage("moe.shizuku.privileged.api")
                                     if (launchIntent != null) {
-                                        this@MainActivity.startActivity(launchIntent)
+                                        shizukuContext.startActivity(launchIntent)
                                     } else {
                                         try {
-                                            this@MainActivity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
+                                            shizukuContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
                                         } catch (_: Exception) {
-                                            this@MainActivity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
+                                            shizukuContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
                                         }
                                     }
                                 }
