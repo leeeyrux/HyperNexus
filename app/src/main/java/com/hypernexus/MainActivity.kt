@@ -148,7 +148,22 @@ fun HyperNexusApp(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.clickable {
-                            if (!hasPermission) shizukuBridge.requestPermission()
+                            if (!isConnected) {
+                                if (rikka.shizuku.Shizuku.pingBinder()) {
+                                    shizukuBridge.requestPermission()
+                                } else {
+                                    val launchIntent = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                                    if (launchIntent != null) {
+                                        startActivity(launchIntent)
+                                    } else {
+                                        try {
+                                            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
+                                        } catch (_: Exception) {
+                                            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
+                                        }
+                                    }
+                                }
+                            }
                         }
                     ) {
                         Text("HyperNexus", style = MaterialTheme.typography.titleLarge, color = Color.White)

@@ -101,7 +101,7 @@ fun ExperimentalScreen(
             CyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
                 Column {
                     Text("Juegos & ZRAM", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFF9500), fontWeight = FontWeight.Bold)
-                    Text("Compilación optimizada y ZRAM v1.8.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text("Compilación optimizada y ZRAM v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }

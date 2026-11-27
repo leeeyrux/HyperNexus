@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Resources
+import android.graphics.Point
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.util.Log
+import android.view.WindowManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -66,7 +67,18 @@ class HardwareMonitor(private val context: Context) {
 
     fun getStaticSpecs(): DeviceStaticSpecs {
         return try {
-            val metrics = Resources.getSystem().displayMetrics
+            val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val (w, h) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bounds = wm.maximumWindowMetrics.bounds
+                Pair(bounds.width(), bounds.height())
+            } else {
+                val point = Point()
+                @Suppress("DEPRECATION")
+                wm.defaultDisplay.getRealSize(point)
+                Pair(point.x, point.y)
+            }
+            val realW = minOf(w, h)
+            val realH = maxOf(w, h)
             val soc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try { Build.SOC_MODEL } catch (_: Throwable) { Build.HARDWARE }
             } else {
@@ -76,7 +88,7 @@ class HardwareMonitor(private val context: Context) {
             DeviceStaticSpecs(
                 marketingDevice = "${Build.MANUFACTURER.orEmpty().uppercase()} ${Build.MODEL.orEmpty()}".trim(),
                 socModel = if (!soc.isNullOrBlank()) soc else "Qualcomm / MediaTek",
-                resolution = "${metrics.heightPixels} x ${metrics.widthPixels}",
+                resolution = "$realH x $realW",
                 androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
             )
         } catch (e: Throwable) {

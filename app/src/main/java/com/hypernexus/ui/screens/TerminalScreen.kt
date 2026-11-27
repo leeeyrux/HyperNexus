@@ -42,7 +42,7 @@ fun TerminalScreen(
     val glassEffectEnabled = uiState.glassEffectEnabled
 
     var inputCommand by remember { mutableStateOf("") }
-    var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v1.8.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
+    var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v2.0.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
     var isExecuting by remember { mutableStateOf(false) }
     var commandSuccessPulse by remember { mutableStateOf(false) }
 
@@ -158,9 +158,22 @@ fun TerminalScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Consola Shizuku v1.8.0", style = MaterialTheme.typography.titleSmall, color = Color.White)
-                            IconButton(onClick = { consoleLogs = "HyperNexus Shell Limpia.\n" }, modifier = Modifier.size(24.dp)) {
-                                Icon(Icons.Default.DeleteSweep, "Limpiar", tint = Color(0xFF8E8E93))
+                            Text("Consola Shizuku v2.0.0", style = MaterialTheme.typography.titleSmall, color = Color.White)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+                                val termContext = LocalContext.current
+                                IconButton(
+                                    onClick = {
+                                        clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(consoleLogs))
+                                        Toast.makeText(termContext, "Salida copiada", Toast.LENGTH_SHORT).show()
+                                    },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(Icons.Default.ContentCopy, "Copiar", tint = Color(0xFF8E8E93))
+                                }
+                                IconButton(onClick = { consoleLogs = "HyperNexus Shell Limpia.\n" }, modifier = Modifier.size(24.dp)) {
+                                    Icon(Icons.Default.DeleteSweep, "Limpiar", tint = Color(0xFF8E8E93))
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -191,12 +204,17 @@ fun TerminalScreen(
                                 }
                             }
 
+                            val logScrollState = rememberScrollState()
+                            LaunchedEffect(consoleLogs) {
+                                logScrollState.animateScrollTo(logScrollState.maxValue)
+                            }
                             Text(
                                 text = consoleLogs,
                                 color = Color(0xFF30D158),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
-                                lineHeight = 15.sp
+                                lineHeight = 15.sp,
+                                modifier = Modifier.verticalScroll(logScrollState)
                             )
                         }
                     }

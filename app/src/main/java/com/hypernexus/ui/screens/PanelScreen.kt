@@ -132,7 +132,7 @@ fun PanelScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("HyperNexus", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("Hub de Telemetría v1.8.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                            Text("Hub de Telemetría v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                         }
                     }
                 }
@@ -317,18 +317,34 @@ fun PanelScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 rowCores.forEach { core ->
+                                    val loadRatio = if (core.maxMhz > 0 && core.currentMhz > 0) {
+                                        (core.currentMhz.toFloat() / core.maxMhz.toFloat()).coerceIn(0f, 1f)
+                                    } else 0f
+                                    val barColor = when {
+                                        loadRatio > 0.80f -> Color(0xFFFF3B30).copy(alpha = 0.45f)
+                                        loadRatio > 0.50f -> Color(0xFFFF9500).copy(alpha = 0.40f)
+                                        loadRatio > 0f -> Color(0xFF30D158).copy(alpha = 0.35f)
+                                        else -> Color.Transparent
+                                    }
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(10.dp))
                                             .background(Color(0xFF2C2C2E))
-                                            .padding(10.dp)
                                     ) {
-                                        Column {
+                                        if (loadRatio > 0f) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .matchParentSize()
+                                                    .fillMaxWidth(loadRatio)
+                                                    .background(barColor)
+                                            )
+                                        }
+                                        Column(modifier = Modifier.padding(10.dp)) {
                                             Text(
                                                 text = "Core #${core.coreIndex}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFF8E8E93)
+                                                color = Color(0xFFB0B0B5)
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             val mhzText = if (core.currentMhz > 0) "${core.currentMhz} MHz" else "En espera"

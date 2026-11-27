@@ -77,7 +77,7 @@ fun GraficosScreen(
             CyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
                 Column {
                     Text("Gráficos", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Motor gráfico v1.8.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text("Motor gráfico v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }

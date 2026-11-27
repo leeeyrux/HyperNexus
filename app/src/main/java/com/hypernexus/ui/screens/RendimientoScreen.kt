@@ -1,7 +1,10 @@
 package com.hypernexus.ui.screens
 
+import android.content.Context
+import android.graphics.Point
 import android.os.Build
 import android.provider.Settings
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -67,12 +70,35 @@ fun RendimientoScreen(
     val refreshRates = remember { listOf(0 to "Auto", 60 to "60Hz", 90 to "90Hz", 120 to "120Hz", 144 to "144Hz") }
 
     val safeAspectResolutions = remember {
-        listOf(
-            "Nativa (Restablecer)" to (0 to 0),
-            "1080p (1080x2400)" to (1080 to 2400),
-            "720p (720x1600 - Base)" to (720 to 1600),
-            "540p (540x1200)" to (540 to 1200)
-        )
+        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val (w, h) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = wm.maximumWindowMetrics.bounds
+            Pair(bounds.width(), bounds.height())
+        } else {
+            val point = Point()
+            @Suppress("DEPRECATION")
+            wm.defaultDisplay.getRealSize(point)
+            Pair(point.x, point.y)
+        }
+        val realW = minOf(w, h)
+        val realH = maxOf(w, h)
+        val ratio = if (realW > 0) realH.toFloat() / realW.toFloat() else 20f / 9f
+
+        buildList {
+            add("Nativa (Restablecer ${realW}x$realH)" to (0 to 0))
+            if (realW > 1080) {
+                val h1080 = (1080 * ratio).toInt()
+                add("1080p (1080x$h1080)" to (1080 to h1080))
+            }
+            if (realW >= 720) {
+                val h720 = (720 * ratio).toInt()
+                add("720p (720x$h720 - Base)" to (720 to h720))
+            }
+            val h540 = (540 * ratio).toInt()
+            add("540p (540x$h540)" to (540 to h540))
+            val h480 = (480 * ratio).toInt()
+            add("480p (480x$h480 - Máximo FPS)" to (480 to h480))
+        }
     }
 
     var selectedResolutionTarget by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -93,7 +119,25 @@ fun RendimientoScreen(
             CyberGlowEntranceWrapper(index = 0, itemKey = "rend_header") {
                 Column {
                     Text("Rendimiento", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Ajustes por pasos seguros sin deslizamiento errático v1.8.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text("Ajustes por pasos seguros sin deslizamiento errático v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                }
+            }
+        }
+
+        item(key = "rend_quick_profile", contentType = "premium_node") {
+            CyberGlowEntranceWrapper(index = 0, itemKey = "rend_quick_profile") {
+                Button(
+                    onClick = {
+                        viewModel.applyUniversalOptimalProfile()
+                        Toast.makeText(context, "Configuración Universal Óptima Activada", Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+                ) {
+                    Icon(Icons.Default.Bolt, null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Configuración Universal (Recomendado)", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -311,28 +355,25 @@ fun RendimientoScreen(
             }
         }
 
-        item(key = "rend_quick_profile", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 12, itemKey = "rend_quick_profile") {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            viewModel.setTransitionScale(0f)
-                            viewModel.setAnimatorScale(0f)
-                            viewModel.setWindowScale(0f)
-                            viewModel.toggleHighPerformance(true)
-                            viewModel.toggleFastTouch(true)
-                            viewModel.toggleDisableHwOverlays(true)
-                            Toast.makeText(context, "Modo Extremo Activado", Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-                ) {
-                    Icon(Icons.Default.Bolt, null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Modo Extremo (Todo Apagado / al Máximo)", fontWeight = FontWeight.Bold)
-                }
+        item(key = "rend_fixed_perf", contentType = "premium_node") {
+            CyberGlowEntranceWrapper(index = 12, itemKey = "rend_fixed_perf") {
+                IOSSwitchTile(
+                    title = "Rendimiento Fijo (Android 11+)",
+                    subtitle = "Mantiene frecuencias estables sin caídas agresivas",
+                    checked = uiState.fixedPerformanceMode,
+                    onCheckedChange = { viewModel.toggleFixedPerformanceMode(it) }
+                )
+            }
+        }
+
+        item(key = "rend_hwui_egl", contentType = "premium_node") {
+            CyberGlowEntranceWrapper(index = 13, itemKey = "rend_hwui_egl") {
+                IOSSwitchTile(
+                    title = "Optimización Extrema HWUI / EGL",
+                    subtitle = "Desactiva VSync, sombras y filtros pesados para máximos FPS",
+                    checked = uiState.hwuiEglOptimized,
+                    onCheckedChange = { viewModel.toggleHwuiEglOptimized(it) }
+                )
             }
         }
 

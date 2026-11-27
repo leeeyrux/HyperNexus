@@ -79,7 +79,7 @@ class HyperNexusViewModel(
     }
 
     fun togglePrivateDns(enable: Boolean) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.updatePrivateDns(enable)
             val mode = if (enable) "hostname" else "opportunistic"
             val specifier = if (enable) "one.one.one.one" else ""
@@ -122,6 +122,49 @@ class HyperNexusViewModel(
     fun selectVpnTarget(packageName: String) {
         viewModelScope.launch {
             repository.updateVpnState(uiState.value.vpnActive, packageName)
+        }
+    }
+
+    fun toggleFixedPerformanceMode(enable: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateFixedPerformanceMode(enable)
+            privilegedActions.setFixedPerformanceMode(enable)
+        }
+    }
+
+    fun toggleHwuiEglOptimized(enable: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateHwuiEglOptimized(enable)
+            privilegedActions.setExtremeHwuiEglOptimization(enable)
+        }
+    }
+
+    fun applyUniversalOptimalProfile() {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateWindowScale(0f)
+            privilegedActions.setWindowScale(0f)
+            repository.updateTransitionScale(0f)
+            privilegedActions.setTransitionScale(0f)
+            repository.updateAnimatorScale(0.5f)
+            privilegedActions.setAnimatorScale(0.5f)
+
+            repository.updateDisableHwOverlays(true)
+            privilegedActions.setDisableHwOverlays(true)
+            repository.updateCompositionType("gpu")
+            privilegedActions.setCompositionType("gpu")
+            repository.updateFluidGraphics(false)
+            privilegedActions.setFluidGraphics(false)
+            repository.updateSfHardwareAccel(true)
+            privilegedActions.setSfHardwareAcceleration(true)
+            repository.updateBoosterSkiaGl(true)
+            privilegedActions.setBoosterRenderSkiaGl(true)
+
+            repository.updateThresholdRamPurger(true)
+            toggleZramGamer(true)
+            repository.updateHwuiEglOptimized(true)
+            privilegedActions.setExtremeHwuiEglOptimization(true)
+            repository.updateFixedPerformanceMode(true)
+            privilegedActions.setFixedPerformanceMode(true)
         }
     }
 

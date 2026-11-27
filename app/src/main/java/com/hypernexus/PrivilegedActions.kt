@@ -382,6 +382,52 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
         executeScriptWithValidation(listOf("cmd activity kill-all", "am kill-all"), "Smart App Killer")
     }
 
+    suspend fun setFixedPerformanceMode(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val state = if (enable) "true" else "false"
+        executeScriptWithValidation(
+            listOf("cmd power set-fixed-performance-mode-enabled $state"),
+            "Fixed Performance Mode: $state"
+        )
+    }
+
+    suspend fun setExtremeHwuiEglOptimization(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val cmds = if (enable) {
+            listOf(
+                "setprop debug.hwui.disable_vsync true",
+                "setprop debug.hwui.show_dirty_regions false",
+                "setprop debug.hwui.render_dirty_regions false",
+                "setprop debug.hwui.texture_cache_size 0",
+                "setprop debug.hwui.layer_cache_size 2",
+                "setprop debug.hwui.path_cache_size 1",
+                "setprop debug.hwui.text_large_cache_width 512",
+                "setprop debug.hwui.text_large_cache_height 256",
+                "setprop debug.hwui.text_small_cache_width 256",
+                "setprop debug.hwui.text_small_cache_height 128",
+                "setprop debug.hwui.drop_shadow_cache false",
+                "setprop debug.hwui.overdraw false",
+                "setprop debug.hwui.fps_overlay 0",
+                "setprop debug.graphic.quality 0",
+                "setprop debug.egl.force_msaa false",
+                "setprop debug.egl.force_fxaa false",
+                "setprop debug.egl.force_taa false",
+                "setprop debug.egl.force_ssaa false",
+                "setprop debug.egl.force_smaa false",
+                "setprop debug.egl.force_mlaa false",
+                "setprop debug.egl.force_txaa false",
+                "setprop debug.egl.force_csaa false",
+                "setprop debug.hwui.show_layers_updates false",
+                "setprop debug.hwui.show_overdraw false",
+                "setprop debug.hwui.profile false"
+            )
+        } else {
+            listOf(
+                "setprop debug.hwui.disable_vsync false",
+                "setprop debug.graphic.quality 1"
+            )
+        }
+        executeScriptWithValidation(cmds, "HWUI/EGL Ultra Optimization: $enable")
+    }
+
     private suspend fun executeScriptWithValidation(commands: List<String>, scriptName: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             Log.i(TAG, "Lanzando: $scriptName")
