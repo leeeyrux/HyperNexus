@@ -76,24 +76,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-
-            // Botón flotante del Asistente Inteligente en todas las pestañas
-            FloatingActionButton(
-                onClick = { showSmartAssistant = true },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 18.dp, bottom = 96.dp)
-                    .size(52.dp),
-                shape = androidx.compose.foundation.shape.CircleShape,
-                containerColor = Color(0xFF1C1C1E),
-                contentColor = Color(0xFF00E5FF)
-            ) {
-                Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.AutoAwesome,
-                    contentDescription = "Asistente Inteligente",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
         }
     }
 
@@ -329,7 +311,7 @@ fun HyperNexusApp(
                 contentColor = Color(0xFF00E5FF)
             ) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.AutoAwesome,
+                    imageVector = androidx.compose.material.icons.filled.AutoAwesome,
                     contentDescription = "Asistente Inteligente",
                     modifier = Modifier.size(24.dp)
                 )
