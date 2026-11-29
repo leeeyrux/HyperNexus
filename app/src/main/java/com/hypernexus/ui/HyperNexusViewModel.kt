@@ -178,12 +178,12 @@ class HyperNexusViewModel(
 
             // 2. Resolución y DPI nativos
             privilegedActions.bridge.executeScript(listOf("wm size reset", "wm density reset"))
-            repository.updateDisplayDpi(0)
+            repository.updateDpi(0)
 
             // 3. Hardware, Overlays, CPU y Renderizado por defecto
             repository.updateDisableHwOverlays(false)
             privilegedActions.setDisableHwOverlays(false)
-            repository.updateForced4xMsaa(false)
+            repository.updateMsaa4x(false)
             privilegedActions.setForced4xMsaa(false)
             repository.updatePerfGovernor(false)
             privilegedActions.setPerformanceGovernor(false)
@@ -195,7 +195,7 @@ class HyperNexusViewModel(
             // 4. Gráficos y Composición
             repository.updateCompositionType("default")
             privilegedActions.setCompositionType("default")
-            repository.updateGraphicsRenderer("default")
+            repository.updateRenderer("default")
             privilegedActions.configureGpuRenderer("default")
             repository.updateFluidGraphics(false)
             privilegedActions.setFluidGraphics(false)
@@ -235,7 +235,7 @@ class HyperNexusViewModel(
             privilegedActions.setDisableHwOverlays(true)
 
             // Renderizado recomendado (vulkan, vulkan_lite, opengl)
-            repository.updateGraphicsRenderer(renderer)
+            repository.updateRenderer(renderer)
             privilegedActions.configureGpuRenderer(renderer)
             if (renderer == "opengl") {
                 repository.updateBoosterSkiaGl(true)

@@ -185,7 +185,7 @@ fun HyperNexusApp(
                                 actionContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
                             }
                         ) {
-                            Text("¿Cómo activar?", color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                            Text("¿Cómo activar?", color = Color(0xFF00E5FF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                         }
                     }
                 },
