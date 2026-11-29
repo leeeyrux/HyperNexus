@@ -70,6 +70,11 @@ fun SeguridadScreen(
     var storageData by remember { mutableStateOf<StorageTelemetry?>(null) }
     var isBoosterClearing by remember { mutableStateOf(false) }
     var boosterProgress by remember { mutableStateOf(1f) }
+    val animatedBoosterProgress by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = boosterProgress,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 1500, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "boosterAnim"
+    )
     var isAntivirusScanning by remember { mutableStateOf(false) }
     var scannedAppPackageName by remember { mutableStateOf("") }
     var antivirusProgress by remember { mutableStateOf(1f) }
@@ -215,9 +220,9 @@ fun SeguridadScreen(
                                         viewModel.privilegedActions.cleanHyperEngine()
                                         storageData = hardwareMonitor.getStorageTelemetry()
                                         val sampleApps = listOf("com.android.chrome", "com.whatsapp", "com.zhiliaoapp.musically", "com.instagram.android", "com.google.android.youtube")
-                                        for (step in 1..20) {
-                                            delay(80)
-                                            boosterProgress = step / 20f
+                                        boosterProgress = 1f
+                                        for (step in 1..10) {
+                                            delay(150)
                                             scannedAppPackageName = "cache-limpiada: ${sampleApps[step % sampleApps.size]}"
                                         }
                                         scannedAppPackageName = "cache-limpiada: Sistema optimizado"
@@ -240,7 +245,7 @@ fun SeguridadScreen(
                                                 drawArc(
                                                     color = Color(0xFF00E5FF),
                                                     startAngle = -90f,
-                                                    sweepAngle = 360f * boosterProgress,
+                                                    sweepAngle = 360f * animatedBoosterProgress,
                                                     useCenter = false,
                                                     style = Stroke(width = 9f, cap = StrokeCap.Round)
                                                 )
@@ -257,7 +262,7 @@ fun SeguridadScreen(
                                 ) {}
                                 if (isBoosterClearing) {
                                     Text(
-                                        text = "${(boosterProgress * 100).toInt()}%",
+                                        text = "${(animatedBoosterProgress * 100).toInt()}%",
                                         style = MaterialTheme.typography.titleLarge,
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold

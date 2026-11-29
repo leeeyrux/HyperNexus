@@ -144,78 +144,97 @@ fun HyperNexusApp(
     Scaffold(
         containerColor = Color.Black,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    val shizukuContext = androidx.compose.ui.platform.LocalContext.current
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clickable {
+            val topContext = androidx.compose.ui.platform.LocalContext.current
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .statusBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                // Izquierda: Idioma funcional
+                var showLangMenu by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.align(Alignment.CenterStart)) {
+                    TextButton(onClick = { showLangMenu = true }) {
+                        Text("Idioma", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                    DropdownMenu(
+                        expanded = showLangMenu,
+                        onDismissRequest = { showLangMenu = false },
+                        modifier = Modifier.background(Color(0xFF1C1C1E))
+                    ) {
+                        val langs = listOf(
+                            "Sistema" to "",
+                            "Español" to "es",
+                            "English" to "en",
+                            "Português" to "pt",
+                            "Français" to "fr"
+                        )
+                        langs.forEach { (langName, code) ->
+                            DropdownMenuItem(
+                                text = { Text(langName, color = Color.White) },
+                                onClick = {
+                                    showLangMenu = false
+                                    val locale = if (code.isEmpty()) java.util.Locale.getDefault() else java.util.Locale(code)
+                                    java.util.Locale.setDefault(locale)
+                                    val config = android.content.res.Configuration(topContext.resources.configuration)
+                                    config.setLocale(locale)
+                                    @Suppress("DEPRECATION")
+                                    topContext.resources.updateConfiguration(config, topContext.resources.displayMetrics)
+                                    android.widget.Toast.makeText(topContext, "Idioma aplicado: $langName", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // Centro exacto: HyperNexus + Shizuku
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .clickable {
                             if (!isConnected) {
                                 if (rikka.shizuku.Shizuku.pingBinder()) {
                                     shizukuBridge.requestPermission()
                                 } else {
-                                    val pm = shizukuContext.packageManager
+                                    val pm = topContext.packageManager
                                     val launchIntent = pm.getLaunchIntentForPackage("moe.shizuku.privileged.api")
                                     if (launchIntent != null) {
-                                        shizukuContext.startActivity(launchIntent)
+                                        topContext.startActivity(launchIntent)
                                     } else {
                                         try {
-                                            shizukuContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
+                                            topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
                                         } catch (_: Exception) {
-                                            shizukuContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
+                                            topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
                                         }
                                     }
                                 }
                             }
                         }
+                ) {
+                    Text("HyperNexus", style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
+                    Text(
+                        text = if (isConnected) "● Shizuku Conectado" else "○ Shizuku Desconectado",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isConnected) Color(0xFF30D158) else Color(0xFFFF9500),
+                        maxLines = 1
+                    )
+                }
+
+                // Derecha: ¿Cómo activar Shizuku?
+                if (!isConnected) {
+                    TextButton(
+                        onClick = {
+                            val tutorialUrl = "https://www.youtube.com/@leeeyrux"
+                            topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
+                        },
+                        modifier = Modifier.align(Alignment.CenterEnd)
                     ) {
-                        Text("HyperNexus", style = MaterialTheme.typography.titleLarge, color = Color.White)
-                        Text(
-                            text = if (isConnected) "● Shizuku Conectado" else "○ Shizuku Desconectado (Toca para conceder)",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (isConnected) Color(0xFF30D158) else Color(0xFFFF9500)
-                        )
+                        Text("¿Cómo activar Shizuku?", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
                     }
-                },
-                navigationIcon = {
-                    var showLangMenu by remember { mutableStateOf(false) }
-                    val langContext = androidx.compose.ui.platform.LocalContext.current
-                    Box {
-                        TextButton(onClick = { showLangMenu = true }) {
-                            Text("Idioma", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        }
-                        DropdownMenu(
-                            expanded = showLangMenu,
-                            onDismissRequest = { showLangMenu = false },
-                            modifier = Modifier.background(Color(0xFF1C1C1E))
-                        ) {
-                            listOf("Sistema", "Español", "English", "Português", "Français").forEach { lang ->
-                                DropdownMenuItem(
-                                    text = { Text(lang, color = Color.White) },
-                                    onClick = {
-                                        showLangMenu = false
-                                        android.widget.Toast.makeText(langContext, "Idioma: $lang (Multi-idioma completo en v2.1)", android.widget.Toast.LENGTH_SHORT).show()
-                                    }
-                                )
-                            }
-                        }
-                    }
-                },
-                actions = {
-                    if (!isConnected) {
-                        val actionContext = androidx.compose.ui.platform.LocalContext.current
-                        TextButton(
-                            onClick = {
-                                val tutorialUrl = "https://www.youtube.com/@leeeyrux"
-                                actionContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
-                            }
-                        ) {
-                            Text("¿Cómo activar Shizuku?", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Black)
-            )
+                }
+            }
         }
     ) { scaffoldPadding ->
         Box(
