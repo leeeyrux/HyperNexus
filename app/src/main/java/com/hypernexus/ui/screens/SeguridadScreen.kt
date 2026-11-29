@@ -69,6 +69,7 @@ fun SeguridadScreen(
 
     var storageData by remember { mutableStateOf<StorageTelemetry?>(null) }
     var isBoosterClearing by remember { mutableStateOf(false) }
+    var boosterProgress by remember { mutableStateOf(1f) }
     var isAntivirusScanning by remember { mutableStateOf(false) }
     var scannedAppPackageName by remember { mutableStateOf("") }
     var antivirusProgress by remember { mutableStateOf(1f) }
@@ -209,10 +210,14 @@ fun SeguridadScreen(
                                 if (!isBoosterClearing) {
                                     haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                     isBoosterClearing = true
+                                    boosterProgress = 0f
                                     scope.launch {
                                         viewModel.privilegedActions.cleanHyperEngine()
                                         storageData = hardwareMonitor.getStorageTelemetry()
-                                        delay(1800)
+                                        for (step in 1..20) {
+                                            delay(80)
+                                            boosterProgress = step / 20f
+                                        }
                                         isBoosterClearing = false
                                         Toast.makeText(context, "Gaming Booster: Memoria Depurada", Toast.LENGTH_SHORT).show()
                                     }
@@ -232,7 +237,7 @@ fun SeguridadScreen(
                                                 drawArc(
                                                     color = Color(0xFF00E5FF),
                                                     startAngle = -90f,
-                                                    sweepAngle = 270f,
+                                                    sweepAngle = 270f * boosterProgress,
                                                     useCenter = false,
                                                     style = Stroke(width = 9f, cap = StrokeCap.Round)
                                                 )
@@ -247,7 +252,16 @@ fun SeguridadScreen(
                                             }
                                         }
                                 ) {}
-                                Icon(Icons.Default.Bolt, null, tint = Color(0xFF00E5FF), modifier = Modifier.size(36.dp))
+                                if (isBoosterClearing) {
+                                    Text(
+                                        text = "${(boosterProgress * 100).toInt()}%",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                } else {
+                                    Icon(Icons.Default.Bolt, null, tint = Color(0xFF00E5FF), modifier = Modifier.size(36.dp))
+                                }
                             }
                             Spacer(modifier = Modifier.height(10.dp))
                             Text("BOOSTER", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)

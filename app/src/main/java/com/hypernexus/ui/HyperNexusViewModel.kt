@@ -163,8 +163,98 @@ class HyperNexusViewModel(
             toggleZramGamer(true)
             repository.updateHwuiEglOptimized(true)
             privilegedActions.setExtremeHwuiEglOptimization(true)
-            repository.updateFixedPerformanceMode(true)
-            privilegedActions.setFixedPerformanceMode(true)
+        }
+    }
+
+    fun resetAllToFactoryDefaults() {
+        viewModelScope.launch(Dispatchers.IO) {
+            // 1. Escalas de animación a 1.0x
+            repository.updateWindowScale(1.0f)
+            privilegedActions.setWindowScale(1.0f)
+            repository.updateTransitionScale(1.0f)
+            privilegedActions.setTransitionScale(1.0f)
+            repository.updateAnimatorScale(1.0f)
+            privilegedActions.setAnimatorScale(1.0f)
+
+            // 2. Resolución y DPI nativos
+            privilegedActions.bridge.executeScript(listOf("wm size reset", "wm density reset"))
+            repository.updateDisplayDpi(0)
+
+            // 3. Hardware, Overlays, CPU y Renderizado por defecto
+            repository.updateDisableHwOverlays(false)
+            privilegedActions.setDisableHwOverlays(false)
+            repository.updateForced4xMsaa(false)
+            privilegedActions.setForced4xMsaa(false)
+            repository.updatePerfGovernor(false)
+            privilegedActions.setPerformanceGovernor(false)
+            repository.updateFixedPerformanceMode(false)
+            privilegedActions.setFixedPerformanceMode(false)
+            repository.updateHwuiEglOptimized(false)
+            privilegedActions.setExtremeHwuiEglOptimization(false)
+
+            // 4. Gráficos y Composición
+            repository.updateCompositionType("default")
+            privilegedActions.setCompositionType("default")
+            repository.updateGraphicsRenderer("default")
+            privilegedActions.configureGpuRenderer("default")
+            repository.updateFluidGraphics(false)
+            privilegedActions.setFluidGraphics(false)
+            repository.updateSfHardwareAccel(false)
+            privilegedActions.setSfHardwareAcceleration(false)
+            repository.updateBoosterSkiaGl(false)
+            privilegedActions.setBoosterRenderSkiaGl(false)
+            repository.updateBoosterVulkan(false)
+            privilegedActions.setBoosterRenderVulkan(false)
+
+            // 5. Memoria, Red y Tacto
+            repository.updateThresholdRamPurger(false)
+            toggleZramGamer(false)
+            repository.updateInputLagBypass(false)
+            privilegedActions.setInputLagBypass(false)
+            repository.updateFastTouch(false)
+            repository.updateHighPerformance(false)
+            togglePrivateDns(false)
+        }
+    }
+
+    fun applySmartAssistantProfile(
+        renderer: String,
+        enableHwuiEgl: Boolean,
+        enableZram: Boolean,
+        enableRamPurger: Boolean,
+        disableGlass: Boolean,
+        enableLowPowerDoze: Boolean
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            // Siempre usar GPU para dibujar en perfiles asistidos
+            repository.updateCompositionType("gpu")
+            privilegedActions.setCompositionType("gpu")
+            repository.updateSfHardwareAccel(true)
+            privilegedActions.setSfHardwareAcceleration(true)
+            repository.updateDisableHwOverlays(true)
+            privilegedActions.setDisableHwOverlays(true)
+
+            // Renderizado recomendado (vulkan, vulkan_lite, opengl)
+            repository.updateGraphicsRenderer(renderer)
+            privilegedActions.configureGpuRenderer(renderer)
+            if (renderer == "opengl") {
+                repository.updateBoosterSkiaGl(true)
+                privilegedActions.setBoosterRenderSkiaGl(true)
+            }
+
+            // Ajustes según diagnóstico
+            repository.updateHwuiEglOptimized(enableHwuiEgl)
+            privilegedActions.setExtremeHwuiEglOptimization(enableHwuiEgl)
+            toggleZramGamer(enableZram)
+            repository.updateThresholdRamPurger(enableRamPurger)
+            if (disableGlass) {
+                repository.updateGlassEffect(false)
+            }
+            if (enableLowPowerDoze) {
+                repository.updateFixedPerformanceMode(false)
+                privilegedActions.setFixedPerformanceMode(false)
+                privilegedActions.bridge.executeShellCommand("dumpsys deviceidle force-idle")
+            }
         }
     }
 
@@ -271,10 +361,18 @@ class HyperNexusViewModel(
         }
     }
 
-    fun applyScreenResolution(width: Int, height: Int) {
-        viewModelScope.launch {
-            val cmd = if (width <= 0 || height <= 0) "wm size reset" else "wm size ${width}x${height}"
-            privilegedActions.bridge.executeShellCommand(cmd)
+    fun applyScreenResolution(width: Int, height: Int, currentWidth: Int = 0, currentDpi: Int = 0) {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (width <= 0 || height <= 0) {
+                privilegedActions.bridge.executeScript(listOf("wm size reset", "wm density reset"))
+            } else {
+                val cmds = mutableListOf("wm size ${width}x${height}")
+                if (currentWidth > 0 && currentDpi > 0) {
+                    val proportionalDpi = ((currentDpi.toFloat() * (width.toFloat() / currentWidth.toFloat())).toInt()).coerceIn(120, 640)
+                    cmds.add("wm density $proportionalDpi")
+                }
+                privilegedActions.bridge.executeScript(cmds)
+            }
         }
     }
 

@@ -64,7 +64,7 @@ fun GraficosScreen(
         "opengl_lite" to "OpenGL Lite (Estable)"
     )
 
-    val compositions = listOf("CPU", "GPU", "Dynamic")
+    val compositions = listOf("CPU", "GPU", "Dynamic", "Default")
 
     LazyColumn(
         modifier = modifier

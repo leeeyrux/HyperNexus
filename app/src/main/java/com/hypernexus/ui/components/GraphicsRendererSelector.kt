@@ -33,7 +33,8 @@ fun GraphicsRendererSelector(
         "vulkan" to "Vulkan (Alto Desempeño)",
         "vulkan_lite" to "Vulkan Lite (Bajo Consumo)",
         "opengl" to "OpenGL SkiaGL",
-        "opengl_lite" to "OpenGL Lite (Estabilidad)"
+        "opengl_lite" to "OpenGL Lite (Estabilidad)",
+        "default" to "Por Defecto (Sistema)"
     )
 
     Column(modifier = modifier.fillMaxWidth()) {

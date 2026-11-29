@@ -126,18 +126,31 @@ fun RendimientoScreen(
 
         item(key = "rend_quick_profile", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 0, itemKey = "rend_quick_profile") {
-                Button(
-                    onClick = {
-                        viewModel.applyUniversalOptimalProfile()
-                        Toast.makeText(context, "Configuración Universal Óptima Activada", Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-                ) {
-                    Icon(Icons.Default.Bolt, null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Configuración Universal (Recomendado)", fontWeight = FontWeight.Bold)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            viewModel.applyUniversalOptimalProfile()
+                            Toast.makeText(context, "Configuración Universal Óptima Activada", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+                    ) {
+                        Icon(Icons.Default.Bolt, null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Configuración Universal (Recomendado)", fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.resetAllToFactoryDefaults()
+                            Toast.makeText(context, "Todo restablecido a valores de fábrica", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Color(0xFFFF453A).copy(alpha = 0.6f))
+                    ) {
+                        Text("Restablecer Todo (Valores de Fábrica)", color = Color(0xFFFF453A), fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
@@ -412,8 +425,11 @@ fun RendimientoScreen(
                 Button(
                     onClick = {
                         val (w, h) = selectedResolutionTarget!!
-                        viewModel.applyScreenResolution(w, h)
-                        Toast.makeText(context, if (w == 0) "Resolución restablecida" else "Resolución aplicada: ${w}x$h", Toast.LENGTH_LONG).show()
+                        val metrics = context.resources.displayMetrics
+                        val curW = minOf(metrics.widthPixels, metrics.heightPixels)
+                        val curDpi = metrics.densityDpi
+                        viewModel.applyScreenResolution(w, h, curW, curDpi)
+                        Toast.makeText(context, if (w == 0) "Resolución y DPI restablecidos" else "Resolución aplicada: ${w}x$h (DPI ajustado)", Toast.LENGTH_LONG).show()
                         showAntiCuriosoDialog = false
                         selectedResolutionTarget = null
                     },

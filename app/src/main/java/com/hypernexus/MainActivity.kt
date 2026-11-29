@@ -176,6 +176,19 @@ fun HyperNexusApp(
                         )
                     }
                 },
+                actions = {
+                    if (!isConnected) {
+                        val actionContext = androidx.compose.ui.platform.LocalContext.current
+                        TextButton(
+                            onClick = {
+                                val tutorialUrl = "https://www.youtube.com/@leeeyrux"
+                                actionContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
+                            }
+                        ) {
+                            Text("¿Cómo activar?", color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Black)
             )
         }
