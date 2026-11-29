@@ -90,15 +90,6 @@ fun PanelScreen(
         }
     }
 
-    var showSmartAssistant by remember { mutableStateOf(false) }
-
-    if (showSmartAssistant) {
-        com.hypernexus.ui.components.SmartAssistantDialog(
-            viewModel = viewModel,
-            onDismiss = { showSmartAssistant = false }
-        )
-    }
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -143,15 +134,6 @@ fun PanelScreen(
                             Text("HyperNexus", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
                             Text("Hub de Telemetría v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                         }
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = { showSmartAssistant = true },
-                        modifier = Modifier.fillMaxWidth().height(46.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
-                    ) {
-                        Text("Asistente Inteligente (¿Qué activar?)", fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }

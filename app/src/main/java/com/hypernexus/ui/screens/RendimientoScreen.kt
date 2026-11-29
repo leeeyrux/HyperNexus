@@ -149,7 +149,7 @@ fun RendimientoScreen(
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, Color(0xFFFF453A).copy(alpha = 0.6f))
                     ) {
-                        Text("Restablecer Todo (Valores de Fábrica)", color = Color(0xFFFF453A), fontWeight = FontWeight.SemiBold)
+                        Text("Restablecer Todo (Quitar Ajustes)", color = Color(0xFFFF453A), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

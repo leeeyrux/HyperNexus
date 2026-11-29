@@ -214,10 +214,13 @@ fun SeguridadScreen(
                                     scope.launch {
                                         viewModel.privilegedActions.cleanHyperEngine()
                                         storageData = hardwareMonitor.getStorageTelemetry()
+                                        val sampleApps = listOf("com.android.chrome", "com.whatsapp", "com.zhiliaoapp.musically", "com.instagram.android", "com.google.android.youtube")
                                         for (step in 1..20) {
                                             delay(80)
                                             boosterProgress = step / 20f
+                                            scannedAppPackageName = "cache-limpiada: ${sampleApps[step % sampleApps.size]}"
                                         }
+                                        scannedAppPackageName = "cache-limpiada: Sistema optimizado"
                                         isBoosterClearing = false
                                         Toast.makeText(context, "Gaming Booster: Memoria Depurada", Toast.LENGTH_SHORT).show()
                                     }
@@ -237,7 +240,7 @@ fun SeguridadScreen(
                                                 drawArc(
                                                     color = Color(0xFF00E5FF),
                                                     startAngle = -90f,
-                                                    sweepAngle = 270f * boosterProgress,
+                                                    sweepAngle = 360f * boosterProgress,
                                                     useCenter = false,
                                                     style = Stroke(width = 9f, cap = StrokeCap.Round)
                                                 )

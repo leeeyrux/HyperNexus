@@ -76,6 +76,24 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+
+            // Botón flotante del Asistente Inteligente en todas las pestañas
+            FloatingActionButton(
+                onClick = { showSmartAssistant = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 18.dp, bottom = 96.dp)
+                    .size(52.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                containerColor = Color(0xFF1C1C1E),
+                contentColor = Color(0xFF00E5FF)
+            ) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.AutoAwesome,
+                    contentDescription = "Asistente Inteligente",
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
     }
 
@@ -176,6 +194,30 @@ fun HyperNexusApp(
                         )
                     }
                 },
+                navigationIcon = {
+                    var showLangMenu by remember { mutableStateOf(false) }
+                    val langContext = androidx.compose.ui.platform.LocalContext.current
+                    Box {
+                        TextButton(onClick = { showLangMenu = true }) {
+                            Text("Idioma", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        }
+                        DropdownMenu(
+                            expanded = showLangMenu,
+                            onDismissRequest = { showLangMenu = false },
+                            modifier = Modifier.background(Color(0xFF1C1C1E))
+                        ) {
+                            listOf("Sistema", "Español", "English", "Português", "Français").forEach { lang ->
+                                DropdownMenuItem(
+                                    text = { Text(lang, color = Color.White) },
+                                    onClick = {
+                                        showLangMenu = false
+                                        android.widget.Toast.makeText(langContext, "Idioma: $lang (Multi-idioma completo en v2.1)", android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                        }
+                    }
+                },
                 actions = {
                     if (!isConnected) {
                         val actionContext = androidx.compose.ui.platform.LocalContext.current
@@ -185,7 +227,7 @@ fun HyperNexusApp(
                                 actionContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
                             }
                         ) {
-                            Text("¿Cómo activar?", color = Color(0xFF00E5FF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                            Text("¿Cómo activar Shizuku?", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                         }
                     }
                 },
@@ -200,6 +242,65 @@ fun HyperNexusApp(
                 .background(Color.Black)
         ) {
             // Contenido completo pasando libremente detrás de la cápsula flotante
+            var showSmartAssistant by remember { mutableStateOf(false) }
+            var updateUrl by remember { mutableStateOf<String?>(null) }
+            var updateVersionName by remember { mutableStateOf("") }
+
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    try {
+                        val conn = java.net.URL("https://raw.githubusercontent.com/leeeyrux/HyperNexus/main/version.json").openConnection() as java.net.HttpURLConnection
+                        conn.connectTimeout = 3000
+                        conn.readTimeout = 3000
+                        if (conn.responseCode == 200) {
+                            val jsonText = conn.inputStream.bufferedReader().readText()
+                            val json = org.json.JSONObject(jsonText)
+                            val remoteCode = json.optInt("versionCode", 0)
+                            val remoteName = json.optString("versionName", "")
+                            val dlUrl = json.optString("downloadUrl", "")
+                            if (remoteCode > 8 && dlUrl.isNotBlank()) {
+                                updateVersionName = remoteName
+                                updateUrl = dlUrl
+                            }
+                        }
+                        conn.disconnect()
+                    } catch (_: Exception) {}
+                }
+            }
+
+            if (showSmartAssistant) {
+                com.hypernexus.ui.components.SmartAssistantDialog(
+                    viewModel = viewModel,
+                    onDismiss = { showSmartAssistant = false }
+                )
+            }
+
+            if (updateUrl != null) {
+                val updContext = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { updateUrl = null },
+                    containerColor = Color(0xFF141416),
+                    title = { Text("Actualización disponible ($updateVersionName)", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+                    text = { Text("Hay una nueva versión de HyperNexus lista para descargar.", color = Color(0xFFB0B0B5)) },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                updContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(updateUrl)))
+                                updateUrl = null
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+                        ) {
+                            Text("Actualizar", color = Color.White)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { updateUrl = null }) {
+                            Text("Luego", color = Color(0xFF8E8E93))
+                        }
+                    }
+                )
+            }
+
             Box(modifier = Modifier.fillMaxSize()) {
                 when (selectedTab) {
                     0 -> PanelScreen(viewModel = viewModel)
@@ -214,6 +315,24 @@ fun HyperNexusApp(
                     5 -> TerminalScreen(viewModel = viewModel)
                     6 -> ExperimentalScreen(viewModel = viewModel)
                 }
+            }
+
+            // Botón flotante del Asistente Inteligente en todas las pestañas
+            FloatingActionButton(
+                onClick = { showSmartAssistant = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 18.dp, bottom = 96.dp)
+                    .size(52.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                containerColor = Color(0xFF1C1C1E),
+                contentColor = Color(0xFF00E5FF)
+            ) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.AutoAwesome,
+                    contentDescription = "Asistente Inteligente",
+                    modifier = Modifier.size(24.dp)
+                )
             }
 
             // Cápsula Liquid Glass Flotante (Desacoplada 20dp lateral y 16dp inferior)

@@ -354,6 +354,50 @@ fun ExperimentalScreen(
             }
         }
 
+        // HIBERNAR APPS (AHORRO PROFUNDO)
+        item(key = "exp_hibernate_card", contentType = "premium_node") {
+            CyberGlowEntranceWrapper(index = 5, itemKey = "exp_hibernate_card") {
+                GlassCard(glassEnabled = glassEffectEnabled) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "Hibernar App (Ahorro Profundo)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Duerme la app elegida arriba para que no gaste batería ni RAM en segundo plano.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF8E8E93)
+                        )
+                        Button(
+                            onClick = {
+                                val pkg = selectedApp?.packageName ?: ""
+                                if (pkg.isNotBlank()) {
+                                    scope.launch(Dispatchers.IO) {
+                                        viewModel.privilegedActions.bridge.executeScript(
+                                            listOf(
+                                                "am set-inactive $pkg true",
+                                                "am force-stop $pkg"
+                                            )
+                                        )
+                                    }
+                                    Toast.makeText(context, "${selectedApp?.appName ?: pkg} hibernada", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(context, "Selecciona una app arriba primero", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+                        ) {
+                            Text("Hibernar ${selectedApp?.appName ?: "App"}", fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+
         item { Spacer(modifier = Modifier.height(96.dp)) }
     }
 }

@@ -61,7 +61,8 @@ fun GraficosScreen(
         "vulkan" to "Vulkan (Rendimiento)",
         "vulkan_lite" to "Vulkan Lite (Ahorro Batería)",
         "opengl" to "OpenGL (SkiaGL)",
-        "opengl_lite" to "OpenGL Lite (Estable)"
+        "opengl_lite" to "OpenGL Lite (Estable)",
+        "default" to "Por Defecto (Sistema)"
     )
 
     val compositions = listOf("CPU", "GPU", "Dynamic", "Default")
