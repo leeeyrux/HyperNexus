@@ -311,7 +311,7 @@ fun HyperNexusApp(
                 contentColor = Color(0xFF00E5FF)
             ) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.filled.AutoAwesome,
+                    imageVector = androidx.compose.material.icons.Icons.Default.Star,
                     contentDescription = "Asistente Inteligente",
                     modifier = Modifier.size(24.dp)
                 )
