@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -311,7 +312,7 @@ fun HyperNexusApp(
                 contentColor = Color(0xFF00E5FF)
             ) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.Star,
+                    imageVector = androidx.compose.material.icons.Icons.Default.AutoAwesome,
                     contentDescription = "Asistente Inteligente",
                     modifier = Modifier.size(24.dp)
                 )
