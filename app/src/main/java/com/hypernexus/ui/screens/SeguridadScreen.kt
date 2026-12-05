@@ -72,7 +72,7 @@ fun SeguridadScreen(
     var boosterProgress by remember { mutableStateOf(1f) }
     val animatedBoosterProgress by androidx.compose.animation.core.animateFloatAsState(
         targetValue = boosterProgress,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 1500, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 120, easing = androidx.compose.animation.core.LinearEasing),
         label = "boosterAnim"
     )
     var isAntivirusScanning by remember { mutableStateOf(false) }
@@ -220,9 +220,9 @@ fun SeguridadScreen(
                                         viewModel.privilegedActions.cleanHyperEngine()
                                         storageData = hardwareMonitor.getStorageTelemetry()
                                         val sampleApps = listOf("com.android.chrome", "com.whatsapp", "com.zhiliaoapp.musically", "com.instagram.android", "com.google.android.youtube")
-                                        boosterProgress = 1f
-                                        for (step in 1..10) {
-                                            delay(150)
+                                        for (step in 1..20) {
+                                            delay(75)
+                                            boosterProgress = step / 20f
                                             scannedAppPackageName = "cache-limpiada: ${sampleApps[step % sampleApps.size]}"
                                         }
                                         scannedAppPackageName = "cache-limpiada: Sistema optimizado"

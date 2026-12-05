@@ -55,7 +55,9 @@ data class NexusSettings(
     val gameDownscale: Boolean = false,
     val gameTargetPackage: String = "",
     val fixedPerformanceMode: Boolean = false,
-    val hwuiEglOptimized: Boolean = false
+    val hwuiEglOptimized: Boolean = false,
+    val appLanguage: String = "",
+    val shizukuOnboardingDone: Boolean = false
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -102,6 +104,8 @@ class PreferencesRepository(private val context: Context) {
         val GLASS_EFFECT = booleanPreferencesKey("glass_effect_enabled")
         val FIXED_PERFORMANCE = booleanPreferencesKey("fixed_performance_mode")
         val HWUI_EGL_OPT = booleanPreferencesKey("hwui_egl_optimized")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val SHIZUKU_ONBOARDING = booleanPreferencesKey("shizuku_onboarding_done")
         val GAME_FPS_TARGET = intPreferencesKey("game_fps_target")
         val GAME_DOWNSCALE = booleanPreferencesKey("game_downscale")
         val GAME_TARGET_PACKAGE = stringPreferencesKey("game_target_package")
@@ -156,7 +160,9 @@ class PreferencesRepository(private val context: Context) {
                 gameDownscale = prefs[Keys.GAME_DOWNSCALE] ?: false,
                 gameTargetPackage = prefs[Keys.GAME_TARGET_PACKAGE] ?: "",
                 fixedPerformanceMode = prefs[Keys.FIXED_PERFORMANCE] ?: false,
-                hwuiEglOptimized = prefs[Keys.HWUI_EGL_OPT] ?: false
+                hwuiEglOptimized = prefs[Keys.HWUI_EGL_OPT] ?: false,
+                appLanguage = prefs[Keys.APP_LANGUAGE] ?: "",
+                shizukuOnboardingDone = prefs[Keys.SHIZUKU_ONBOARDING] ?: false
             )
         }
 
@@ -211,6 +217,8 @@ class PreferencesRepository(private val context: Context) {
     suspend fun updateGameTargetPackage(pkg: String) = set(Keys.GAME_TARGET_PACKAGE, pkg)
     suspend fun updateFixedPerformanceMode(enable: Boolean) = set(Keys.FIXED_PERFORMANCE, enable)
     suspend fun updateHwuiEglOptimized(enable: Boolean) = set(Keys.HWUI_EGL_OPT, enable)
+    suspend fun updateAppLanguage(lang: String) = set(Keys.APP_LANGUAGE, lang)
+    suspend fun updateShizukuOnboardingDone(done: Boolean) = set(Keys.SHIZUKU_ONBOARDING, done)
 
     suspend fun toggleFavoriteCommand(cmd: String) {
         context.dataStore.edit { prefs ->

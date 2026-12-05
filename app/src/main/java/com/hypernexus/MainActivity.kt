@@ -140,7 +140,10 @@ fun HyperNexusApp(
     var selectedTab by remember { mutableStateOf(0) }
     val isConnected by shizukuBridge.isConnected.collectAsState()
     val hasPermission by shizukuBridge.hasPermission.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+    val strings = com.hypernexus.ui.theme.getStringsForLanguage(uiState.appLanguage)
 
+    CompositionLocalProvider(com.hypernexus.ui.theme.LocalAppStrings provides strings) {
     Scaffold(
         containerColor = Color.Black,
         topBar = {
@@ -156,7 +159,7 @@ fun HyperNexusApp(
                 var showLangMenu by remember { mutableStateOf(false) }
                 Box(modifier = Modifier.align(Alignment.CenterStart)) {
                     TextButton(onClick = { showLangMenu = true }) {
-                        Text("Idioma", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        Text(strings.langButton, color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     }
                     DropdownMenu(
                         expanded = showLangMenu,
@@ -175,13 +178,7 @@ fun HyperNexusApp(
                                 text = { Text(langName, color = Color.White) },
                                 onClick = {
                                     showLangMenu = false
-                                    val locale = if (code.isEmpty()) java.util.Locale.getDefault() else java.util.Locale(code)
-                                    java.util.Locale.setDefault(locale)
-                                    val config = android.content.res.Configuration(topContext.resources.configuration)
-                                    config.setLocale(locale)
-                                    @Suppress("DEPRECATION")
-                                    topContext.resources.updateConfiguration(config, topContext.resources.displayMetrics)
-                                    android.widget.Toast.makeText(topContext, "Idioma aplicado: $langName", android.widget.Toast.LENGTH_SHORT).show()
+                                    viewModel.setAppLanguage(code)
                                 }
                             )
                         }
@@ -215,7 +212,7 @@ fun HyperNexusApp(
                 ) {
                     Text("HyperNexus", style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
                     Text(
-                        text = if (isConnected) "● Shizuku Conectado" else "○ Shizuku Desconectado",
+                        text = if (isConnected) strings.shizukuConnected else strings.shizukuDisconnected,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isConnected) Color(0xFF30D158) else Color(0xFFFF9500),
                         maxLines = 1
@@ -226,12 +223,12 @@ fun HyperNexusApp(
                 if (!isConnected) {
                     TextButton(
                         onClick = {
-                            val tutorialUrl = "https://www.youtube.com/@leeeyrux"
+                            val tutorialUrl = "https://youtu.be/dyJ4_vdfJ-w?si=-dnJkSe4ofAX0SMx"
                             topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
                         },
                         modifier = Modifier.align(Alignment.CenterEnd)
                     ) {
-                        Text("¿Cómo activar Shizuku?", color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                        Text(strings.howToActivateShizuku, color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
@@ -268,6 +265,35 @@ fun HyperNexusApp(
                         conn.disconnect()
                     } catch (_: Exception) {}
                 }
+            }
+
+            if (!uiState.shizukuOnboardingDone && !isConnected) {
+                val onbContext = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { viewModel.completeShizukuOnboarding() },
+                    containerColor = Color(0xFF141416),
+                    title = { Text(strings.onboardingTitle, color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+                    confirmButton = {
+                        Button(
+                            onClick = { viewModel.completeShizukuOnboarding() },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+                        ) {
+                            Text(strings.onboardingYes, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.completeShizukuOnboarding()
+                                val tutorialUrl = "https://youtu.be/dyJ4_vdfJ-w?si=-dnJkSe4ofAX0SMx"
+                                onbContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
+                            },
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF007AFF))
+                        ) {
+                            Text(strings.onboardingNo, color = Color(0xFF007AFF), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        }
+                    }
+                )
             }
 
             if (showSmartAssistant) {
@@ -346,5 +372,6 @@ fun HyperNexusApp(
                     .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
             )
         }
+    }
     }
 }

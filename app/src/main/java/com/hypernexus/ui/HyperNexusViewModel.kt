@@ -139,6 +139,54 @@ class HyperNexusViewModel(
         }
     }
 
+    fun setAppLanguage(langCode: String) {
+        viewModelScope.launch {
+            repository.updateAppLanguage(langCode)
+        }
+    }
+
+    fun completeShizukuOnboarding() {
+        viewModelScope.launch {
+            repository.updateShizukuOnboardingDone(true)
+        }
+    }
+
+    fun applySharedConfig(context: Context, config: com.hypernexus.data.SharedConfigData) {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (config.refreshRate > 0) setRefreshRate(context, config.refreshRate)
+            config.windowScale?.let {
+                repository.updateWindowScale(it)
+                privilegedActions.setWindowScale(it)
+            }
+            config.transitionScale?.let {
+                repository.updateTransitionScale(it)
+                privilegedActions.setTransitionScale(it)
+            }
+            config.animatorScale?.let {
+                repository.updateAnimatorScale(it)
+                privilegedActions.setAnimatorScale(it)
+            }
+            repository.updateDisableHwOverlays(config.disableHwOverlays)
+            privilegedActions.setDisableHwOverlays(config.disableHwOverlays)
+            repository.updateHwuiEglOptimized(config.hwuiEglOptimized)
+            privilegedActions.setExtremeHwuiEglOptimization(config.hwuiEglOptimized)
+            repository.updateFixedPerformanceMode(config.fixedPerformanceMode)
+            privilegedActions.setFixedPerformanceMode(config.fixedPerformanceMode)
+            repository.updateCompositionType(config.compositionType)
+            privilegedActions.setCompositionType(config.compositionType)
+            repository.updateRenderer(config.graphicsRenderer)
+            privilegedActions.configureGpuRenderer(config.graphicsRenderer)
+            repository.updateSfHardwareAccel(config.sfHardwareAccel)
+            privilegedActions.setSfHardwareAcceleration(config.sfHardwareAccel)
+            repository.updateFluidGraphics(config.fluidGraphics)
+            privilegedActions.setFluidGraphics(config.fluidGraphics)
+            toggleZramGamer(config.zramGamer)
+            repository.updateThresholdRamPurger(config.thresholdRamPurger)
+            togglePrivateDns(config.privateDnsEnabled)
+            repository.updateDohAntiThrottling(config.dohAntiThrottling)
+        }
+    }
+
     fun applyUniversalOptimalProfile() {
         viewModelScope.launch(Dispatchers.IO) {
             repository.updateWindowScale(0f)

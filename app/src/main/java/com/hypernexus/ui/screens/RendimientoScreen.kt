@@ -108,6 +108,26 @@ fun RendimientoScreen(
     val inputLagBypassActive = uiState.inputLagBypass
     val glassEffectEnabled = uiState.glassEffectEnabled
 
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
+    var showShareConfigDialog by remember { mutableStateOf(false) }
+    var showSearchConfigDialog by remember { mutableStateOf(false) }
+
+    if (showShareConfigDialog) {
+        com.hypernexus.ui.components.ShareConfigDialog(
+            settings = uiState,
+            onDismiss = { showShareConfigDialog = false }
+        )
+    }
+    if (showSearchConfigDialog) {
+        com.hypernexus.ui.components.SearchConfigDialog(
+            onApply = { config ->
+                viewModel.applySharedConfig(context, config)
+                Toast.makeText(context, strings.assistantAppliedMsg, Toast.LENGTH_LONG).show()
+            },
+            onDismiss = { showSearchConfigDialog = false }
+        )
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -118,8 +138,8 @@ fun RendimientoScreen(
         item(key = "rend_header", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 0, itemKey = "rend_header") {
                 Column {
-                    Text("Rendimiento", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Ajustes por pasos seguros sin deslizamiento errático v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.perfTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(strings.perfSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -138,18 +158,39 @@ fun RendimientoScreen(
                     ) {
                         Icon(Icons.Default.Bolt, null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Configuración Universal (Recomendado)", fontWeight = FontWeight.Bold)
+                        Text(strings.universalConfigBtn, fontWeight = FontWeight.Bold)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { showShareConfigDialog = true },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, Color(0xFF007AFF).copy(alpha = 0.7f))
+                        ) {
+                            Text(strings.shareConfigBtn, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = { showSearchConfigDialog = true },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.7f))
+                        ) {
+                            Text(strings.searchConfigBtn, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        }
                     }
                     OutlinedButton(
                         onClick = {
                             viewModel.resetAllToFactoryDefaults()
-                            Toast.makeText(context, "Todo restablecido a valores de fábrica", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Todo restablecido", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, Color(0xFFFF453A).copy(alpha = 0.6f))
                     ) {
-                        Text("Restablecer Todo (Quitar Ajustes)", color = Color(0xFFFF453A), fontWeight = FontWeight.SemiBold)
+                        Text(strings.resetAllBtn, color = Color(0xFFFF453A), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

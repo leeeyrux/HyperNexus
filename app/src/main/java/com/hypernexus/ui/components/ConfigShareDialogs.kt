@@ -1,0 +1,171 @@
+package com.hypernexus.ui.components
+
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hypernexus.data.ConfigShareCodec
+import com.hypernexus.data.DecodeConfigResult
+import com.hypernexus.data.NexusSettings
+import com.hypernexus.data.SharedConfigData
+import com.hypernexus.ui.theme.LocalAppStrings
+
+@Composable
+fun ShareConfigDialog(
+    settings: NexusSettings,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val strings = LocalAppStrings.current
+    val code = remember(settings) { ConfigShareCodec.encode(settings) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF141416),
+        shape = RoundedCornerShape(22.dp),
+        title = { Text(strings.shareConfigTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(strings.shareConfigDesc, color = Color(0xFFB0B0B5), fontSize = 13.sp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF0F0F12), RoundedCornerShape(10.dp))
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = code,
+                        color = Color(0xFF30D158),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(code))
+                        Toast.makeText(context, "Código copiado", Toast.LENGTH_SHORT).show()
+                    },
+                    border = BorderStroke(1.dp, Color(0xFF007AFF))
+                ) {
+                    Text(strings.copyBtn, color = Color(0xFF007AFF))
+                }
+                Button(
+                    onClick = {
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "Mi configuración HyperNexus v2.0:\n$code")
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, strings.shareBtn))
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+                ) {
+                    Text(strings.shareBtn, fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(strings.cancelBtn, color = Color(0xFF8E8E93))
+            }
+        }
+    )
+}
+
+@Composable
+fun SearchConfigDialog(
+    onApply: (SharedConfigData) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    var inputCode by remember { mutableStateOf("") }
+
+    val decodedResult = remember(inputCode) {
+        if (inputCode.isBlank()) null else ConfigShareCodec.decode(inputCode)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF141416),
+        shape = RoundedCornerShape(22.dp),
+        title = { Text(strings.searchConfigTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = inputCode,
+                    onValueChange = { inputCode = it },
+                    placeholder = { Text(strings.searchConfigHint, color = Color(0xFF636366), fontSize = 12.sp) },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedBorderColor = Color(0xFF007AFF),
+                        unfocusedBorderColor = Color(0xFF2C2C2E)
+                    ),
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                when (decodedResult) {
+                    is DecodeConfigResult.Success -> {
+                        Text(strings.previewWillActivate, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        decodedResult.config.toReadableList().forEach { line ->
+                            Text("• $line", color = Color(0xFF30D158), fontSize = 11.sp)
+                        }
+                    }
+                    DecodeConfigResult.InvalidCode -> {
+                        Text(strings.invalidCodeError, color = Color(0xFFFF453A), fontSize = 12.sp)
+                    }
+                    DecodeConfigResult.NewerVersionRequired -> {
+                        Text(strings.newerVersionError, color = Color(0xFFFF9500), fontSize = 12.sp)
+                    }
+                    null -> {}
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val res = decodedResult as? DecodeConfigResult.Success
+                    if (res != null) {
+                        onApply(res.config)
+                        onDismiss()
+                    }
+                },
+                enabled = decodedResult is DecodeConfigResult.Success,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+            ) {
+                Text(strings.applyConfigBtn, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            OutlinedButton(
+                onClick = onDismiss,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
+            ) {
+                Text(strings.cancelBtn, color = Color.White)
+            }
+        }
+    )
+}

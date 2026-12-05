@@ -9,12 +9,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hypernexus.ui.HyperNexusViewModel
+import com.hypernexus.ui.theme.LocalAppStrings
 
 @Composable
 fun SmartAssistantDialog(
@@ -30,6 +32,7 @@ fun SmartAssistantDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
 
     val (totalRamGb, supportsVulkan, androidSdk) = remember {
         val actManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -58,6 +61,28 @@ fun SmartAssistantDialog(
     val disableGlass = isLowRam || selectedProblem == "Bajos FPS / Tirones"
     val enableLowPowerDoze = selectedGoal == "Eficiencia / Batería" || selectedProblem == "Se calienta rápido"
 
+    val simpleExplanation = when (recommendedRenderer) {
+        "vulkan" -> "En simple: usa el motor moderno de tu teléfono para que los juegos pesados den más FPS."
+        "vulkan_lite" -> "En simple: reduce el consumo gráfico para que la batería dure más sin perder fluidez."
+        else -> "En simple: hace que las animaciones, menús y juegos vayan más fluidos sin forzar tu equipo."
+    }
+
+    val previewItems = buildList {
+        add("• Dibujo en GPU (más fluidez visual)")
+        add(
+            when (recommendedRenderer) {
+                "vulkan" -> "• Motor Vulkan (Alto Desempeño)"
+                "vulkan_lite" -> "• Motor Vulkan Lite (Ahorro Batería)"
+                else -> "• Motor OpenGL estable (SkiaGL)"
+            }
+        )
+        if (enableHwuiEgl) add("• Optimización de cuadros y sin VSync")
+        if (enableZram) add("• ZRAM para Juegos (más memoria libre)")
+        if (enableRamPurger) add("• Limpieza automática si RAM < 15%")
+        if (disableGlass) add("• Desactivar efecto cristal para ganar FPS")
+        if (enableLowPowerDoze) add("• Ahorro profundo en reposo (Doze)")
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF141416),
@@ -66,10 +91,13 @@ fun SmartAssistantDialog(
             Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFF00E5FF), modifier = Modifier.size(32.dp))
         },
         title = {
-            Text("Asistente Inteligente", color = Color.White, fontWeight = FontWeight.Bold)
+            Text(strings.assistantTitle, color = Color.White, fontWeight = FontWeight.Bold)
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(
                     text = "Detectado: ${totalRamGb}GB RAM • Android ${Build.VERSION.RELEASE} • Vulkan: ${if (supportsVulkan) "Sí" else "No"}",
                     color = Color(0xFF00E5FF),
@@ -77,7 +105,7 @@ fun SmartAssistantDialog(
                     fontWeight = FontWeight.SemiBold
                 )
 
-                Text("1. ¿Qué buscas hoy?", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(strings.assistantGoalQ, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 goals.forEach { goal ->
                     val selected = selectedGoal == goal
                     Box(
@@ -92,7 +120,7 @@ fun SmartAssistantDialog(
                     }
                 }
 
-                Text("2. ¿Cuál es tu problema principal?", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(strings.assistantProblemQ, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 problems.forEach { prob ->
                     val selected = selectedProblem == prob
                     Box(
@@ -107,20 +135,17 @@ fun SmartAssistantDialog(
                     }
                 }
 
-                val rendererLabel = when (recommendedRenderer) {
-                    "vulkan" -> "Vulkan (Alto Desempeño)"
-                    "vulkan_lite" -> "Vulkan Lite (Bajo Consumo)"
-                    else -> "OpenGL (SkiaGL)"
-                }
                 Text(
-                    text = "Recomendación: Dibujo GPU + $rendererLabel" +
-                        (if (enableZram) " + ZRAM" else "") +
-                        (if (enableHwuiEgl) " + HWUI/EGL" else "") +
-                        (if (disableGlass) " + Sin Cristal" else ""),
-                    color = Color(0xFF30D158),
+                    text = simpleExplanation,
+                    color = Color(0xFF00E5FF),
                     fontSize = 11.sp,
                     lineHeight = 15.sp
                 )
+
+                Text("Se va a activar:", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                previewItems.forEach { item ->
+                    Text(item, color = Color(0xFF30D158), fontSize = 11.sp, lineHeight = 14.sp)
+                }
             }
         },
         confirmButton = {
@@ -134,12 +159,12 @@ fun SmartAssistantDialog(
                         disableGlass = disableGlass,
                         enableLowPowerDoze = enableLowPowerDoze
                     )
-                    Toast.makeText(context, "Perfil recomendado aplicado", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, strings.assistantAppliedMsg, Toast.LENGTH_LONG).show()
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
             ) {
-                Text("Aplicar Recomendación", fontWeight = FontWeight.Bold)
+                Text(strings.assistantApplyBtn, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -147,7 +172,7 @@ fun SmartAssistantDialog(
                 onClick = onDismiss,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
             ) {
-                Text("Cerrar", color = Color.White)
+                Text(strings.assistantCloseBtn, color = Color.White)
             }
         }
     )
