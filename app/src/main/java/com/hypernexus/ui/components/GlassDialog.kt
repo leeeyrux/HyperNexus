@@ -185,9 +185,14 @@ fun GlassDialog(
                     )
             )
 
+            // Cuando el diálogo se ajusta a su contenido (heightFraction
+            // null), la columna solo ocupa el ancho: si usara fillMaxSize
+            // se estiraría a todo el alto disponible y el diálogo quedaría
+            // enorme con espacio vacío (ese era el bug del asistente y del
+            // tutorial). Con alto fijo (perfil de juego) sí llena la caja.
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .then(if (heightFraction != null) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                     .padding(20.dp),
                 content = content
             )

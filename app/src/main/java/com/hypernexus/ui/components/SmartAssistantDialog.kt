@@ -86,7 +86,9 @@ fun SmartAssistantDialog(
 
     // Blur suave (60) porque el diálogo es grande: menos refracción para
     // no castigar la GPU al renderizar toda la superficie.
-    GlassDialog(onDismissRequest = onDismiss, blurBehindRadius = 20.dp) {
+    // heightFraction null: el diálogo ocupa solo lo que necesita (wrap
+    // content) y queda centrado, sin el espacio vacío de antes.
+    GlassDialog(onDismissRequest = onDismiss, heightFraction = null, blurBehindRadius = 20.dp) {
         Icon(
             Icons.Default.AutoAwesome,
             null,
@@ -102,9 +104,11 @@ fun SmartAssistantDialog(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Spacer(modifier = Modifier.height(16.dp))
+        // Sin weight(1f): la columna se ajusta a su contenido en vez de
+        // estirarse a todo el alto del diálogo (eso dejaba el espacio
+        // vacío). Sigue siendo desplazable si hace falta.
         Column(
             modifier = Modifier
-                .weight(1f)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -185,3 +189,4 @@ fun SmartAssistantDialog(
         }
     }
 }
+
