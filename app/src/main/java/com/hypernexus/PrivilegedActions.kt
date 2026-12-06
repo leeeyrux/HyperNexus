@@ -1,15 +1,11 @@
 package com.hypernexus
 
 import android.os.Build
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 class PrivilegedActions(val bridge: ShizukuBridge) {
-
-    companion object {
-        private const val TAG = "PrivilegedActions"
-    }
 
     suspend fun forceRefreshRate(rate: Int): Result<Unit> = withContext(Dispatchers.IO) {
         val commands = if (rate <= 0) {
@@ -95,7 +91,24 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
 
     suspend fun changeDisplayDensity(dpi: Int): Result<Unit> = withContext(Dispatchers.IO) {
         val cmd = if (dpi == 0) "wm density reset" else "wm density $dpi"
-        executeScriptWithValidation(listOf(cmd), "Change Density: $dpi")
+        val result = executeScriptWithValidation(listOf(cmd), "Change Density: $dpi")
+        
+        // Verify the DPI was actually applied by reading it back
+        if (result.isSuccess && dpi != 0) {
+            Thread.sleep(500) // Give system time to apply
+            val verifyResult = bridge.executeShellCommand("wm density")
+            if (verifyResult.first == 0) {
+                val output = verifyResult.second.trim()
+                // Parse output like "Physical density: 320" or "Override density: 320"
+                val appliedDpi = output.split(" ").lastOrNull()
+                    ?.replace(")", "") // Remove trailing parenthesis if present
+                    ?.toIntOrNull()
+                if (appliedDpi != null && appliedDpi != dpi) {
+                    Timber.w("DPI mismatch: requested %d but system applied %d", dpi, appliedDpi)
+                }
+            }
+        }
+        result
     }
 
     suspend fun setDisableHwOverlays(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
@@ -430,11 +443,11 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
 
     private suspend fun executeScriptWithValidation(commands: List<String>, scriptName: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            Log.i(TAG, "Lanzando: $scriptName")
+            Timber.i("Lanzando: %s", scriptName)
             bridge.executeScript(commands)
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "Fallo en: $scriptName", e)
+            Timber.e(e, "Fallo en: %s", scriptName)
             Result.failure(e)
         }
     }

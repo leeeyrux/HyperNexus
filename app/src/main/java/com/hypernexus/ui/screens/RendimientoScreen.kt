@@ -37,6 +37,7 @@ import com.hypernexus.ui.HyperNexusViewModel
 import com.hypernexus.ui.components.CyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.IOSSwitchTile
+import com.hypernexus.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +68,7 @@ fun RendimientoScreen(
 
     val dpiOptions = remember { listOf(320, 340, 360, 380, 400, 420, 440, 460, 480, 500) }
     val scaleOptions = remember { listOf(0.0f, 0.5f, 1.0f, 1.5f, 2.0f) }
-    val refreshRates = remember { listOf(0 to "Auto", 60 to "60Hz", 90 to "90Hz", 120 to "120Hz", 144 to "144Hz") }
+    val refreshRates = remember { listOf(0 to strings.autoOption, 60 to strings.hz_60, 90 to strings.hz_90, 120 to strings.hz_120, 144 to strings.hz_144) }
 
     val safeAspectResolutions = remember {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -85,19 +86,19 @@ fun RendimientoScreen(
         val ratio = if (realW > 0) realH.toFloat() / realW.toFloat() else 20f / 9f
 
         buildList {
-            add("Nativa (Restablecer ${realW}x$realH)" to (0 to 0))
+            add(context.getString(R.string.resolution_native, realW, realH) to (0 to 0))
             if (realW > 1080) {
                 val h1080 = (1080 * ratio).toInt()
-                add("1080p (1080x$h1080)" to (1080 to h1080))
+                add(context.getString(R.string.resolution_1080p, 1080, h1080) to (1080 to h1080))
             }
             if (realW >= 720) {
                 val h720 = (720 * ratio).toInt()
-                add("720p (720x$h720 - Base)" to (720 to h720))
+                add(context.getString(R.string.resolution_720p, 720, h720) to (720 to h720))
             }
             val h540 = (540 * ratio).toInt()
-            add("540p (540x$h540)" to (540 to h540))
+            add(context.getString(R.string.resolution_540p, 540, h540) to (540 to h540))
             val h480 = (480 * ratio).toInt()
-            add("480p (480x$h480 - Máximo FPS)" to (480 to h480))
+            add(context.getString(R.string.resolution_480p, 480, h480) to (480 to h480))
         }
     }
 
@@ -150,13 +151,16 @@ fun RendimientoScreen(
                     Button(
                         onClick = {
                             viewModel.applyUniversalOptimalProfile()
-                            Toast.makeText(context, "Configuración Universal Óptima Activada", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, strings.toastUniversalApplied, Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
                     ) {
-                        Icon(Icons.Default.Bolt, null)
+                        Icon(
+                            Icons.Default.Bolt, 
+                            contentDescription = strings.universalConfigBtn
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(strings.universalConfigBtn, fontWeight = FontWeight.Bold)
                     }
@@ -184,7 +188,7 @@ fun RendimientoScreen(
                     OutlinedButton(
                         onClick = {
                             viewModel.resetAllToFactoryDefaults()
-                            Toast.makeText(context, "Todo restablecido", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, strings.toastAllReset, Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(14.dp),
@@ -201,19 +205,25 @@ fun RendimientoScreen(
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Speed, null, tint = Color(0xFF007AFF), modifier = Modifier.size(24.dp))
+                            Icon(
+                                Icons.Default.Speed, 
+                                contentDescription = strings.screenHz,
+                                tint = Color(0xFF007AFF), 
+                                modifier = Modifier.size(24.dp)
+                            )
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Hz de Pantalla", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                            Text(strings.screenHz, style = MaterialTheme.typography.titleMedium, color = Color.White)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             refreshRates.forEach { (rate, label) ->
+                                val displayLabel = if (rate == 0) strings.autoOption else label
                                 val isSelected = uiState.refreshRate == rate && uiState.refreshRate != 0
                                 Button(
                                     onClick = {
                                         viewModel.setRefreshRate(context, rate)
-                                        Toast.makeText(context, "Frecuencia: $label", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.toastFreqSet(displayLabel), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f).height(38.dp),
                                     shape = RoundedCornerShape(10.dp),
@@ -222,7 +232,7 @@ fun RendimientoScreen(
                                         containerColor = if (isSelected) Color(0xFF007AFF) else Color(0xFF2C2C2E)
                                     )
                                 ) {
-                                    Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(displayLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -236,10 +246,10 @@ fun RendimientoScreen(
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Tamaño de Interfaz (DPI)", style = MaterialTheme.typography.titleMedium, color = Color.White)
-                            Text(uiState.displayDpi?.let { "$it DPI" } ?: "-- DPI", color = Color(0xFF007AFF), fontWeight = FontWeight.Bold)
+                            Text(strings.dpiTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                            Text(uiState.displayDpi?.let { "${it} ${strings.dpiUnit}" } ?: "-- ${strings.dpiUnit}", color = Color(0xFF007AFF), fontWeight = FontWeight.Bold)
                         }
-                        Text("Elige un valor seguro", style = MaterialTheme.typography.bodySmall, color = Color(0xFF8E8E93))
+                        Text(strings.dpiChooseSafe, style = MaterialTheme.typography.bodySmall, color = Color(0xFF8E8E93))
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Row(
@@ -254,7 +264,7 @@ fun RendimientoScreen(
                                         .background(if (isSelected) Color(0xFF007AFF) else Color(0xFF2C2C2E))
                                         .clickable {
                                             viewModel.setDisplayDpi(dpi)
-                                            Toast.makeText(context, "DPI: $dpi", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, strings.toastDpiSet(dpi), Toast.LENGTH_SHORT).show()
                                         }
                                         .padding(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
@@ -270,12 +280,12 @@ fun RendimientoScreen(
         item(key = "rend_transition", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 3, itemKey = "rend_transition") {
                 StepOptionCard(
-                    title = "Animación de Transición",
+                    title = strings.transitionAnim,
                     selectedValue = uiState.transitionScale,
                     options = scaleOptions,
                     onSelected = {
                         viewModel.setTransitionScale(it)
-                        Toast.makeText(context, "Transición: ${formatScale(it)}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.toastTransitionSet(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
                     glassEnabled = glassEffectEnabled
                 )
@@ -285,12 +295,12 @@ fun RendimientoScreen(
         item(key = "rend_animator", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 4, itemKey = "rend_animator") {
                 StepOptionCard(
-                    title = "Animación General",
+                    title = strings.animatorAnim,
                     selectedValue = uiState.animatorScale,
                     options = scaleOptions,
                     onSelected = {
                         viewModel.setAnimatorScale(it)
-                        Toast.makeText(context, "Duración: ${formatScale(it)}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.toastAnimatorSet(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
                     glassEnabled = glassEffectEnabled
                 )
@@ -300,12 +310,12 @@ fun RendimientoScreen(
         item(key = "rend_window", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 5, itemKey = "rend_window") {
                 StepOptionCard(
-                    title = "Animación de Ventanas",
+                    title = strings.windowAnim,
                     selectedValue = uiState.windowScale,
                     options = scaleOptions,
                     onSelected = {
                         viewModel.setWindowScale(it)
-                        Toast.makeText(context, "Ventana: ${formatScale(it)}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.toastWindowSet(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
                     glassEnabled = glassEffectEnabled
                 )
@@ -316,12 +326,12 @@ fun RendimientoScreen(
         item(key = "rend_input_lag", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 6, itemKey = "rend_input_lag") {
                 IOSSwitchTile(
-                    title = "Respuesta Táctil Rápida",
-                    subtitle = "Elimina el retraso al tocar la pantalla",
+                    title = strings.inputLagBypassTitle,
+                    subtitle = strings.inputLagBypassSubtitle,
                     checked = inputLagBypassActive,
                     onCheckedChange = {
                         viewModel.toggleInputLagBypass(it)
-                        Toast.makeText(context, if (it) "Activado" else "Desactivado", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (it) strings.toastInputLagOn else strings.toastInputLagOff, Toast.LENGTH_SHORT).show()
                     }
                 )
             }
@@ -332,13 +342,18 @@ fun RendimientoScreen(
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.AspectRatio, null, tint = Color(0xFF007AFF), modifier = Modifier.size(24.dp))
+                            Icon(
+                                Icons.Default.AspectRatio, 
+                                contentDescription = strings.resolutionTitle,
+                                tint = Color(0xFF007AFF), 
+                                modifier = Modifier.size(24.dp)
+                            )
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Resolución de Pantalla", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                            Text(strings.resolutionTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Basado en 720x1600 para que no fallen botones ni gestos.",
+                            text = strings.resolutionNote,
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF8E8E93)
                         )
@@ -367,8 +382,8 @@ fun RendimientoScreen(
         item(key = "rend_hw_overlays", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 8, itemKey = "rend_hw_overlays") {
                 IOSSwitchTile(
-                    title = "GPU Directa (sin capas)",
-                    subtitle = "La GPU dibuja directo, más fluidez",
+                    title = strings.hwOverlaysTitle,
+                    subtitle = strings.hwOverlaysSubtitle,
                     checked = uiState.disableHwOverlays,
                     onCheckedChange = { viewModel.toggleDisableHwOverlays(it) }
                 )
@@ -378,8 +393,8 @@ fun RendimientoScreen(
         item(key = "rend_msaa", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 9, itemKey = "rend_msaa") {
                 IOSSwitchTile(
-                    title = "Suavizado 4x (bordes)",
-                    subtitle = "Bordes lisos en todo el sistema",
+                    title = strings.msaaTitle,
+                    subtitle = strings.msaaSubtitle,
                     checked = uiState.msaa4x,
                     onCheckedChange = { viewModel.toggleForced4xMsaa(it) }
                 )
@@ -389,8 +404,8 @@ fun RendimientoScreen(
         item(key = "rend_governor", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 10, itemKey = "rend_governor") {
                 IOSSwitchTile(
-                    title = "CPU al Máximo",
-                    subtitle = "Todos los núcleos a tope siempre",
+                    title = strings.governorTitle,
+                    subtitle = strings.governorSubtitle,
                     checked = uiState.perfGovernor,
                     onCheckedChange = { viewModel.togglePerfGovernor(it) }
                 )
@@ -401,8 +416,8 @@ fun RendimientoScreen(
         item(key = "rend_glass_effect", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 11, itemKey = "rend_glass_effect") {
                 IOSSwitchTile(
-                    title = "Efecto Cristal en Tarjetas",
-                    subtitle = "Apágalo en móviles básicos para ganar FPS. Sin desenfoque = más velocidad.",
+                    title = strings.glassEffectTitle,
+                    subtitle = strings.glassEffectSubtitle,
                     checked = glassEffectEnabled,
                     onCheckedChange = { viewModel.toggleGlassEffect(it) }
                 )
@@ -412,8 +427,8 @@ fun RendimientoScreen(
         item(key = "rend_fixed_perf", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 12, itemKey = "rend_fixed_perf") {
                 IOSSwitchTile(
-                    title = "Rendimiento Fijo (Android 11+)",
-                    subtitle = "Mantiene frecuencias estables sin caídas agresivas",
+                    title = strings.fixedPerfTitle,
+                    subtitle = strings.fixedPerfSubtitle,
                     checked = uiState.fixedPerformanceMode,
                     onCheckedChange = { viewModel.toggleFixedPerformanceMode(it) }
                 )
@@ -423,8 +438,8 @@ fun RendimientoScreen(
         item(key = "rend_hwui_egl", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 13, itemKey = "rend_hwui_egl") {
                 IOSSwitchTile(
-                    title = "Optimización Extrema HWUI / EGL",
-                    subtitle = "Desactiva VSync, sombras y filtros pesados para máximos FPS",
+                    title = strings.hwuiEglTitle,
+                    subtitle = strings.hwuiEglSubtitle,
                     checked = uiState.hwuiEglOptimized,
                     onCheckedChange = { viewModel.toggleHwuiEglOptimized(it) }
                 )
@@ -444,11 +459,16 @@ fun RendimientoScreen(
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.border(2.dp, Color(0xFFFF003C), RoundedCornerShape(20.dp)),
             icon = {
-                Icon(Icons.Default.Warning, null, tint = Color(0xFFFF003C), modifier = Modifier.size(36.dp))
+                Icon(
+                    Icons.Default.Warning, 
+                    contentDescription = strings.dlgWarningTitle,
+                    tint = Color(0xFFFF003C), 
+                    modifier = Modifier.size(36.dp)
+                )
             },
             title = {
                 Text(
-                    text = "🚨 ¡ADVERTENCIA GRAVE!",
+                    text = strings.dlgWarningTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = Color(0xFFFF003C),
                     fontWeight = FontWeight.Bold
@@ -456,7 +476,7 @@ fun RendimientoScreen(
             },
             text = {
                 Text(
-                    text = "Si no sabe a lo que le va a mover, mejor déjele ahí 'Che Jorge el Curioso' o se va a quedar sin teléfono. Esta es una herramienta avanzada; un mal valor puede corromper la pantalla o forzar un formateo de fábrica. El creador de la app NO se hace responsable de dispositivos dañados por mal uso. ¿Está absolutamente seguro de proceder?",
+                    text = strings.dlgWarningText,
                     color = Color.White,
                     fontSize = 13.sp,
                     lineHeight = 18.sp
@@ -470,13 +490,14 @@ fun RendimientoScreen(
                         val curW = minOf(metrics.widthPixels, metrics.heightPixels)
                         val curDpi = metrics.densityDpi
                         viewModel.applyScreenResolution(w, h, curW, curDpi)
-                        Toast.makeText(context, if (w == 0) "Resolución y DPI restablecidos" else "Resolución aplicada: ${w}x$h (DPI ajustado)", Toast.LENGTH_LONG).show()
+                        val toastMsg = if (w == 0) strings.dlgResolutionReset else strings.dlgResolutionApplied(w, h)
+                        Toast.makeText(context, toastMsg, Toast.LENGTH_LONG).show()
                         showAntiCuriosoDialog = false
                         selectedResolutionTarget = null
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF003C))
                 ) {
-                    Text("Sí, asumo el riesgo", fontWeight = FontWeight.Bold)
+                    Text(strings.dlgWarningConfirm, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -487,7 +508,7 @@ fun RendimientoScreen(
                     },
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                 ) {
-                    Text("Mejor no (Salvar mi teléfono)", color = Color.White)
+                    Text(strings.dlgWarningCancel, color = Color.White)
                 }
             }
         )

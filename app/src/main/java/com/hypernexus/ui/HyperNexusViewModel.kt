@@ -3,7 +3,6 @@ package com.hypernexus.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypernexus.PrivilegedActions
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
+import timber.log.Timber
 
 class HyperNexusViewModel(
     val privilegedActions: PrivilegedActions,
@@ -314,7 +314,7 @@ class HyperNexusViewModel(
                     val usagePercent = readMemoryUsagePercent()
                     if (usagePercent >= 85) {
                         privilegedActions.clearSmartCache()
-                        Log.i("HyperNexus", "Limpieza silenciosa por umbral de memoria ejecutada ($usagePercent%)")
+                        Timber.i("Limpieza silenciosa por umbral de memoria ejecutada (%d%%)", usagePercent)
                     }
                 } catch (_: Exception) {}
             }
@@ -685,10 +685,15 @@ class HyperNexusViewModel(
                     }
                 }
 
-                // DPI (solo si el último token es numérico)
+                // DPI (parsea correctamente la salida de 'wm density')
                 val dpi = bridge.executeShellCommand("wm density")
                 if (dpi.first == 0) {
-                    val parsed = dpi.second.trim().split(" ").lastOrNull()?.toIntOrNull()
+                    val output = dpi.second.trim()
+                    // Busca el primer número en la salida (Physical density: 320, Override density: 320, o solo 320)
+                    val parsed = output.split("\\s+".toRegex())
+                        .map { it.replace(")", "").replace("(", "") }
+                        .filter { it.all { it.isDigit() } }
+                        .firstOrNull()?.toIntOrNull()
                     if (parsed != null && parsed != uiState.value.displayDpi) {
                         repository.updateDpi(parsed)
                     }

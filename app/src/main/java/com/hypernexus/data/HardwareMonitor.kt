@@ -12,7 +12,6 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
-import android.util.Log
 import android.view.WindowManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,6 +19,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.net.InetSocketAddress
 import java.net.Socket
+import timber.log.Timber
 
 data class CoreFrequency(val coreIndex: Int, val currentMhz: Int, val maxMhz: Int)
 
@@ -61,10 +61,6 @@ data class DeviceStaticSpecs(
 
 class HardwareMonitor(private val context: Context) {
 
-    companion object {
-        private const val TAG = "HardwareMonitor"
-    }
-
     fun getStaticSpecs(): DeviceStaticSpecs {
         return try {
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -92,7 +88,7 @@ class HardwareMonitor(private val context: Context) {
                 androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
             )
         } catch (e: Throwable) {
-            Log.e(TAG, "Error in getStaticSpecs", e)
+            Timber.e(e, "Error in getStaticSpecs")
             DeviceStaticSpecs("Dispositivo Android", "Procesador ARM64", "1080 x 2400", "Android")
         }
     }
@@ -125,7 +121,7 @@ class HardwareMonitor(private val context: Context) {
                 thermalTemp = temp
             )
         } catch (e: Throwable) {
-            Log.e(TAG, "Fallback in getLiveMetrics", e)
+            Timber.e(e, "Fallback in getLiveMetrics")
             LiveHardwareMetrics(4096, 2048, 50, emptyList(), 34.0f)
         }
     }
@@ -172,7 +168,7 @@ class HardwareMonitor(private val context: Context) {
                 levelPercent = levelPct
             )
         } catch (e: Throwable) {
-            Log.e(TAG, "Fallback in getBatteryTelemetry", e)
+            Timber.e(e, "Fallback in getBatteryTelemetry")
             BatteryTelemetry("Estable", "Li-poly", 4050, 420, "Descargando", 75)
         }
     }
@@ -215,7 +211,7 @@ class HardwareMonitor(private val context: Context) {
                 signalStrengthDbm = signalStr
             )
         } catch (e: Throwable) {
-            Log.e(TAG, "Fallback in getNetworkTelemetry", e)
+            Timber.e(e, "Fallback in getNetworkTelemetry")
             NetworkTelemetry(28, "Conectado", "-62 dBm")
         }
     }
@@ -241,7 +237,7 @@ class HardwareMonitor(private val context: Context) {
                 usedPercentage = percentage.coerceIn(0, 100)
             )
         } catch (e: Throwable) {
-            Log.e(TAG, "Fallback in getStorageTelemetry", e)
+            Timber.e(e, "Fallback in getStorageTelemetry")
             StorageTelemetry(128f, 60f, 47)
         }
     }

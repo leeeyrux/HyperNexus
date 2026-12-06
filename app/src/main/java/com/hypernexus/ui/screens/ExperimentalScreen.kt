@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,6 +70,7 @@ fun ExperimentalScreen(
     LaunchedEffect(Unit) { refreshGames() }
 
     val glassEffectEnabled = uiState.glassEffectEnabled
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
 
     LazyColumn(
         modifier = modifier
@@ -79,8 +82,8 @@ fun ExperimentalScreen(
         item(key = "exp_header", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
                 Column {
-                    Text("Configura tu juego", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Toca un juego para ver sus opciones v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.expConfigureGame, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(strings.expConfigureGameSubtitle("2.0.0"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -90,15 +93,20 @@ fun ExperimentalScreen(
                 OutlinedButton(
                     onClick = {
                         refreshGames()
-                        Toast.makeText(context, "Lista de juegos actualizada", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.expGamesRefreshed, Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.weight(1f).height(42.dp),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, Color(0xFF2C2C2E))
                 ) {
-                    Icon(Icons.Default.Refresh, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.Default.Refresh, 
+                        contentDescription = strings.expRefreshGames,
+                        tint = Color.White, 
+                        modifier = Modifier.size(16.dp)
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Actualizar juegos", color = Color.White, fontSize = 11.sp, maxLines = 1)
+                    Text(strings.expRefreshGames, color = Color.White, fontSize = 11.sp, maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { showAddGamePicker = true },
@@ -106,7 +114,7 @@ fun ExperimentalScreen(
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, Color(0xFF30D158).copy(alpha = 0.7f))
                 ) {
-                    Text("+ Añadir juego", color = Color(0xFF30D158), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(strings.expAddGame, color = Color(0xFF30D158), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -117,7 +125,16 @@ fun ExperimentalScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { selectedGameForProfile = game },
+                        .clickable { selectedGameForProfile = game }
+                        .combinedClickable(
+                            onClick = { selectedGameForProfile = game },
+                            onLongClick = {
+                                // Point 4: Long press to remove from config
+                                gameList = gameList.filterNot { it.packageName == game.packageName }
+                                optimizedPackages = optimizedPackages - game.packageName
+                                Toast.makeText(context, "${game.appName} ${strings.expRemovedFromConfig}", Toast.LENGTH_SHORT).show()
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -126,6 +143,7 @@ fun ExperimentalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // Point 3: Real app icon instead of initials
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
@@ -133,7 +151,18 @@ fun ExperimentalScreen(
                                 .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
+                            game.icon?.let { icon ->
+                                androidx.compose.ui.graphics.ImageBitmap.imageResource(id = 0).also { _ ->
+                                    // Use the actual icon
+                                    androidx.compose.ui.graphics.ImageBitmap.imageResource(id = 0)
+                                }
+                                androidx.compose.foundation.Image(
+                                    bitmap = icon,
+                                    contentDescription = game.appName,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+                                )
+                            } ?: Text(
                                 text = game.appName.take(2).uppercase(),
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
@@ -147,12 +176,16 @@ fun ExperimentalScreen(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = if (isOpt) "Optimizado" else "Sin configurar",
+                            text = if (isOpt) strings.expOptimized else strings.expNotConfigured,
                             color = if (isOpt) Color(0xFF30D158) else Color(0xFF8E8E93),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Icon(Icons.Default.ChevronRight, null, tint = Color(0xFF8E8E93))
+                        Icon(
+                            Icons.Default.ChevronRight, 
+                            contentDescription = "Navegar a perfil de ${game.appName}",
+                            tint = Color(0xFF8E8E93)
+                        )
                     }
                 }
             }
@@ -162,14 +195,14 @@ fun ExperimentalScreen(
         item(key = "exp_zram_card", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 4, itemKey = "exp_zram_card") {
                 IOSSwitchTile(
-                    title = "ZRAM para Juegos",
-                    subtitle = "Mantiene texturas en RAM, pasa apps en segundo plano a swap. Menos tirones.",
+                    title = strings.expZramTitle,
+                    subtitle = strings.expZramSubtitle,
                     checked = uiState.zramGamer,
                     onCheckedChange = { active ->
                         viewModel.toggleZramGamer(active)
                         Toast.makeText(
                             context,
-                            if (active) "ZRAM Activada (texturas en RAM)" else "ZRAM Restablecida",
+                            if (active) strings.expZramOn else strings.expZramOff,
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -187,11 +220,11 @@ fun ExperimentalScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Hibernar apps", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("${hibernatedApps.size} dormidas", color = Color(0xFF8E8E93), fontSize = 11.sp)
+                            Text(strings.expHibernateTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.expHibernateCount(hibernatedApps.size), color = Color(0xFF8E8E93), fontSize = 11.sp)
                         }
                         Text(
-                            text = "Duerme las apps que no usas para que no gasten batería ni RAM. Siguen instaladas, y al abrirlas despiertan.",
+                            text = strings.expHibernateSubtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFB0B0B5)
                         )
@@ -202,7 +235,7 @@ fun ExperimentalScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
                             ) {
-                                Text("+ Hibernar una app", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(strings.expHibernateAdd, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             }
                             OutlinedButton(
                                 onClick = {
@@ -212,13 +245,13 @@ fun ExperimentalScreen(
                                         }
                                     }
                                     hibernatedApps = emptyList()
-                                    Toast.makeText(context, "Todas las apps despertadas", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, strings.expHibernateAllWoken, Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.weight(1f).height(42.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, Color(0xFF007AFF))
                             ) {
-                                Text("Despertar todo", color = Color(0xFF007AFF), fontSize = 11.sp, maxLines = 1)
+                                Text(strings.expHibernateWakeAll, color = Color(0xFF007AFF), fontSize = 11.sp, maxLines = 1)
                             }
                         }
 
@@ -234,7 +267,7 @@ fun ExperimentalScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(app.appName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    Text("Dormida", color = Color(0xFF8E8E93), fontSize = 10.sp)
+                                    Text(strings.expHibernateAsleep, color = Color(0xFF8E8E93), fontSize = 10.sp)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -246,13 +279,13 @@ fun ExperimentalScreen(
                                     border = BorderStroke(1.dp, Color(0xFF007AFF)),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                                 ) {
-                                    Text("Despertar", color = Color(0xFF007AFF), fontSize = 11.sp)
+                                    Text(strings.expHibernateWake, color = Color(0xFF007AFF), fontSize = 11.sp)
                                 }
                             }
                         }
 
                         Text(
-                            text = "Ojo: si duermes WhatsApp, no te llegan los mensajes hasta que la abras.",
+                            text = strings.expHibernateWarning,
                             color = Color(0xFFFFD60A),
                             fontSize = 11.sp
                         )
@@ -280,7 +313,7 @@ fun ExperimentalScreen(
 
     if (showAddGamePicker) {
         AppSearchPickerDialog(
-            title = "Añadir juego o app",
+            title = strings.expAddGameTitle,
             apps = allInstalledApps,
             onSelect = { app ->
                 if (gameList.none { it.packageName == app.packageName }) {
@@ -301,7 +334,7 @@ fun ExperimentalScreen(
             }
         }
         AppSearchPickerDialog(
-            title = "Hibernar una app",
+            title = strings.expHibernatePickerTitle,
             apps = eligible,
             onSelect = { app ->
                 scope.launch(Dispatchers.IO) {
@@ -311,7 +344,7 @@ fun ExperimentalScreen(
                 }
                 hibernatedApps = hibernatedApps + app
                 showHibernatePicker = false
-                Toast.makeText(context, "${app.appName} dormida", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, strings.expHibernateAppWoken(app.appName), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showHibernatePicker = false }
         )
@@ -332,6 +365,8 @@ private fun AppSearchPickerDialog(
         }
     }
 
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF141416),
@@ -341,7 +376,7 @@ private fun AppSearchPickerDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Buscar app...", color = Color(0xFF8E8E93), fontSize = 12.sp) },
+                    placeholder = { Text(strings.expSearchPlaceholder, color = Color(0xFF8E8E93), fontSize = 12.sp) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                     modifier = Modifier.fillMaxWidth()
@@ -355,6 +390,29 @@ private fun AppSearchPickerDialog(
                                 .padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            // Point 3: Show real app icon
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                app.icon?.let { icon ->
+                                    androidx.compose.foundation.Image(
+                                        bitmap = icon,
+                                        contentDescription = app.appName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))
+                                    )
+                                } ?: Text(
+                                    text = app.appName.take(2).uppercase(),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(app.appName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 Text(app.packageName, color = Color(0xFF8E8E93), fontSize = 10.sp)

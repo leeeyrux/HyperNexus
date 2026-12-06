@@ -1,0 +1,267 @@
+<resources>
+    <!-- General -->
+    <string name="app_name">HyperNexus</string>
+    <string name="shizuku_connected">Shizuku connected</string>
+    <string name="shizuku_disconnected">Shizuku disconnected</string>
+    <string name="how_to_activate_shizuku">How to activate Shizuku</string>
+    <string name="lang_button">Language</string>
+    <string name="onboarding_title">Welcome to HyperNexus</string>
+    <string name="onboarding_yes">Yes, activate</string>
+    <string name="onboarding_no">No, later</string>
+    <string name="assistant_applied_msg">Profile applied</string>
+    <string name="share_config_title">Share my setup</string>
+    <string name="share_config_desc">Copy this code and send it to anyone you want</string>
+    <string name="copy_btn">Copy</string>
+    <string name="share_btn">Share</string>
+    <string name="search_config_title">Find setup</string>
+    <string name="search_config_hint">Paste the code they sent you here</string>
+    <string name="preview_will_activate">This will activate:</string>
+    <string name="apply_config_btn">Apply setup</string>
+    <string name="cancel_btn">Cancel</string>
+    <string name="invalid_code_error">That code is not understood. Ask whoever sent it to send it again.</string>
+    <string name="newer_version_error">Update the app to use this code.</string>
+    <string name="assistant_title">Smart Assistant</string>
+    <string name="assistant_goal_q">1. What are you looking for today?</string>
+    <string name="assistant_problem_q">2. What is your main issue?</string>
+    <string name="assistant_apply_btn">Apply Recommendation</string>
+    <string name="assistant_close_btn">Close</string>
+
+    <!-- Navigation tabs -->
+    <string name="tab_panel">Panel</string>
+    <string name="tab_rendimiento">Performance</string>
+    <string name="tab_graficos">Graphics</string>
+    <string name="tab_seguridad">Security</string>
+    <string name="tab_modulos">Modules</string>
+    <string name="tab_terminal">Terminal</string>
+    <string name="tab_experimental">Experimental</string>
+
+    <!-- Performance Screen -->
+    <string name="perf_title">Performance</string>
+    <string name="perf_subtitle">Tweaks to squeeze your device</string>
+    <string name="universal_config_btn">Universal Optimal Config</string>
+    <string name="share_config_btn">Share config</string>
+    <string name="search_config_btn">Find config</string>
+    <string name="reset_all_btn">Reset all</string>
+
+    <string name="screen_hz">Screen Hz</string>
+    <string name="auto_option">Auto</string>
+    <string name="hz_60">60Hz</string>
+    <string name="hz_90">90Hz</string>
+    <string name="hz_120">120Hz</string>
+    <string name="hz_144">144Hz</string>
+
+    <string name="dpi_title">UI Size (DPI)</string>
+    <string name="dpi_choose_safe">Choose a safe value</string>
+    <string name="dpi_unit">DPI</string>
+
+    <string name="transition_anim">Transition Animation</string>
+    <string name="animator_anim">Animator Duration</string>
+    <string name="window_anim">Window Animation</string>
+    <string name="scale_0x">0x</string>
+    <string name="scale_05x">0.5x</string>
+    <string name="scale_1x">1x</string>
+    <string name="scale_15x">1.5x</string>
+    <string name="scale_2x">2x</string>
+
+    <string name="input_lag_bypass_title">Fast Touch Response</string>
+    <string name="input_lag_bypass_subtitle">Eliminates touch delay</string>
+
+    <string name="resolution_title">Screen Resolution</string>
+    <string name="resolution_note">Based on 720x1600 so buttons and gestures don\'t break.</string>
+    <string name="resolution_native">Native (Reset %1$dx%2$d)</string>
+    <string name="resolution_1080p">1080p (%1$dx%2$d)</string>
+    <string name="resolution_720p">720p (%1$dx%2$d - Base)</string>
+    <string name="resolution_540p">540p (%1$dx%2$d)</string>
+    <string name="resolution_480p">480p (%1$dx%2$d - Max FPS)</string>
+
+    <string name="hw_overlays_title">Direct GPU (no overlays)</string>
+    <string name="hw_overlays_subtitle">GPU draws directly, more fluid</string>
+
+    <string name="msaa_title">4x Smoothing (edges)</string>
+    <string name="msaa_subtitle">Smooth edges system-wide</string>
+
+    <string name="governor_title">CPU Maxed</string>
+    <string name="governor_subtitle">All cores at max always</string>
+
+    <string name="glass_effect_title">Glass Effect on Cards</string>
+    <string name="glass_effect_subtitle">Turn off on low-end for more FPS. No blur = more speed.</string>
+
+    <string name="fixed_perf_title">Fixed Performance (Android 11+)</string>
+    <string name="fixed_perf_subtitle">Keeps stable frequencies without aggressive drops</string>
+
+    <string name="hwui_egl_title">Extreme HWUI / EGL Optimization</string>
+    <string name="hwui_egl_subtitle">Disables VSync, shadows and heavy filters for max FPS</string>
+
+    <!-- Game Profile Dialog -->
+    <string name="game_profile_apply_on_launch">Apply on game launch</string>
+    <string name="game_profile_performance">PERFORMANCE</string>
+    <string name="game_profile_resolution">Resolution</string>
+    <string name="game_profile_hz">Screen Hz</string>
+    <string name="game_profile_fps_target">Target FPS</string>
+    <string name="game_profile_dex2oat">Optimized compilation (DEX2OAT)</string>
+    <string name="game_profile_animations">Animations</string>
+
+    <string name="game_profile_network">NETWORK</string>
+    <string name="game_profile_vpn_gaming">Gaming VPN</string>
+    <string name="game_profile_doh">DoH anti-lag</string>
+    <string name="game_profile_optimize_ping">Optimize Ping</string>
+
+    <string name="game_profile_before_play">BEFORE PLAYING</string>
+    <string name="game_profile_clean_ram">Clean RAM on launch</string>
+
+    <string name="game_profile_advanced">ADVANCED</string>
+    <string name="game_profile_graphics_engine">Graphics</string>
+    <string name="game_profile_game_driver">Game Driver</string>
+    <string name="game_profile_driver_always">Always (recommended)</string>
+    <string name="game_profile_driver_original">Phone original</string>
+    <string name="game_profile_driver_angle">ANGLE</string>
+    <string name="game_profile_driver_remove">Remove custom</string>
+    <string name="game_profile_reset_game">Reset to default</string>
+
+    <string name="game_profile_ban_title">Bannable?</string>
+    <string name="game_profile_ban_text">No. HyperNexus doesn\'t touch your game, only changes phone settings.</string>
+    <string name="game_profile_ban_why">See why</string>
+    <string name="game_profile_ban_dialog_title">Why isn\'t it bannable?</string>
+    <string name="game_profile_ban_dialog_text">Bans are for in-game cheats like aimbots or modified files. HyperNexus doesn\'t enter the game, doesn\'t read its files, and doesn\'t give you in-match advantage. It just gets your phone ready: resolution, Hz, RAM, internet.</string>
+    <string name="game_profile_ban_dialog_ok">Understood</string>
+
+    <string name="game_profile_share">Share</string>
+    <string name="game_profile_save">Save profile</string>
+    <string name="game_profile_close">Close</string>
+    <string name="game_profile_saved">Profile saved for %1$s</string>
+
+    <!-- Experimental Screen -->
+    <string name="exp_configure_game">Configure your game</string>
+    <string name="exp_configure_game_subtitle">Tap a game to see its options v%1$s</string>
+    <string name="exp_refresh_games">Refresh games</string>
+    <string name="exp_add_game">+ Add game</string>
+    <string name="exp_optimized">Optimized</string>
+    <string name="exp_not_configured">Not configured</string>
+
+    <string name="exp_zram_title">ZRAM for Games</string>
+    <string name="exp_zram_subtitle">Keeps textures in RAM, moves background apps to swap. Less stutter.</string>
+    <string name="exp_zram_on">ZRAM Enabled (textures in RAM)</string>
+    <string name="exp_zram_off">ZRAM Reset</string>
+
+    <string name="exp_hibernate_title">Hibernate apps</string>
+    <string name="exp_hibernate_count">%1$d sleeping</string>
+    <string name="exp_hibernate_subtitle">Sleep apps you don\'t use so they don\'t waste battery or RAM. They stay installed, wake up when opened.</string>
+    <string name="exp_hibernate_add">+ Hibernate an app</string>
+    <string name="exp_hibernate_wake_all">Wake all</string>
+    <string name="exp_hibernate_wake">Wake</string>
+    <string name="exp_hibernate_asleep">Sleeping</string>
+    <string name="exp_hibernate_all_woken">All apps woken</string>
+    <string name="exp_hibernate_app_woken">%1$s put to sleep</string>
+    <string name="exp_hibernate_warning">Note: if you sleep WhatsApp, you won\'t get messages until you open it.</string>
+
+    <string name="exp_add_game_title">Add game or app</string>
+    <string name="exp_hibernate_picker_title">Hibernate an app</string>
+    <string name="exp_search_placeholder">Search app…</string>
+    <string name="exp_games_refreshed">Game list refreshed</string>
+    <string name="exp_ping_optimized">Ping optimized</string>
+    <string name="exp_removed_from_config">removed from config</string>
+
+    <!-- Graphics Screen -->
+    <string name="gfx_title">Graphics</string>
+    <string name="gfx_subtitle">Renderer and composition engine</string>
+    <string name="gfx_renderer">Graphics</string>
+    <string name="gfx_renderer_default">Default</string>
+    <string name="gfx_renderer_vulkan">Vulkan</string>
+    <string name="gfx_renderer_vulkan_lite">Vulkan Lite</string>
+    <string name="gfx_renderer_vulkan_booster">Vulkan Booster</string>
+    <string name="gfx_renderer_opengl">OpenGL</string>
+    <string name="gfx_renderer_opengl_lite">OpenGL Lite</string>
+    <string name="gfx_composition">Composition</string>
+    <string name="gfx_composition_default">Default</string>
+    <string name="gfx_composition_gpu">GPU</string>
+    <string name="gfx_composition_cpu">CPU</string>
+    <string name="gfx_composition_dynamic">Dynamic</string>
+    <string name="gfx_fluid_graphics">Fluid Graphics</string>
+    <string name="gfx_sf_hw_accel">SurfaceFlinger HW Accel</string>
+    <string name="gfx_gpu_pacing">GPU Pacing Control</string>
+    <string name="gfx_thermal">Thermal Control</string>
+    <string name="gfx_touchscreen">Optimized Touch</string>
+    <string name="gfx_skiagl">SkiaGL</string>
+    <string name="gfx_vulkan">Vulkan</string>
+    <string name="gfx_vsync">VSync</string>
+    <string name="gfx_dirty_regions">Dirty Regions</string>
+    <string name="gfx_show_dirty">Show Dirty Regions</string>
+    <string name="gfx_force_gpu">Force GPU</string>
+    <string name="gfx_hwui_cache">HWUI Cache</string>
+    <string name="gfx_dex2oat">Dex2oat Speed</string>
+    <string name="gfx_high_perf">High Performance</string>
+    <string name="gfx_fast_touch">Fast Touch</string>
+    <string name="gfx_silent_logging">Silent Logs</string>
+
+    <!-- Security Screen -->
+    <string name="sec_title">Security</string>
+    <string name="sec_subtitle">Privacy, network and antivirus</string>
+    <string name="sec_private_dns">Private DNS (1.1.1.1)</string>
+    <string name="sec_private_dns_subtitle">Encrypts your DNS queries with Cloudflare</string>
+    <string name="sec_doh_antithrottling">DoH Anti-Throttling</string>
+    <string name="sec_doh_antithrottling_subtitle">Prevents carrier from throttling your DNS over HTTPS</string>
+    <string name="sec_bufferbloat">Bufferbloat Mitigation</string>
+    <string name="sec_bufferbloat_subtitle">Reduces latency under load (BBR + FQ)</string>
+    <string name="sec_optimize_ping">Optimize Ping</string>
+    <string name="sec_vpn_gaming">Gaming VPN</string>
+    <string name="sec_vpn_gaming_subtitle">Optimized route only for selected game</string>
+    <string name="sec_antivirus">Antivirus</string>
+    <string name="sec_antivirus_subtitle">Scans installed apps for threats</string>
+    <string name="sec_booster">Booster</string>
+    <string name="sec_booster_subtitle">Cleans cache, RAM and compiles apps</string>
+
+    <!-- Modules Screen -->
+    <string name="mod_title">Modules</string>
+    <string name="mod_subtitle">Custom scripts with Shizuku</string>
+    <string name="mod_add_custom">+ Add module</string>
+    <string name="mod_install">Install</string>
+    <string name="mod_uninstall">Uninstall</string>
+    <string name="mod_active">Active</string>
+    <string name="mod_inactive">Inactive</string>
+
+    <!-- Terminal Screen -->
+    <string name="term_title">Shizuku Terminal</string>
+    <string name="term_subtitle">Run commands with privileges</string>
+    <string name="term_placeholder">Type a command…</string>
+    <string name="term_send">Send</string>
+    <string name="term_clear">Clear</string>
+    <string name="term_copy">Copy output</string>
+    <string name="term_favorites">Favorites</string>
+    <string name="term_add_fav">Add to favorites</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dlg_warning_title">SERIOUS WARNING!</string>
+    <string name="dlg_warning_text">If you don\'t know what you\'re doing, leave it alone. This is an advanced tool; a wrong value can corrupt your screen or force a factory reset. The app creator is NOT responsible for devices damaged by misuse. Are you absolutely sure you want to proceed?</string>
+    <string name="dlg_warning_confirm">Yes, I assume the risk</string>
+    <string name="dlg_warning_cancel">Better not (Save my phone)</string>
+    <string name="dlg_resolution_applied">Resolution applied: %1$dx%2$d (DPI adjusted)</string>
+    <string name="dlg_resolution_reset">Resolution and DPI reset</string>
+    <string name="dlg_update_available">Update available (%1$s)</string>
+    <string name="dlg_update_text">A new version of HyperNexus is ready to download.</string>
+    <string name="dlg_update_btn">Update</string>
+    <string name="dlg_update_later">Later</string>
+
+    <string name="toast_universal_applied">Universal Optimal Config Activated</string>
+    <string name="toast_all_reset">All reset</string>
+    <string name="toast_freq_set">Frequency: %1$s</string>
+    <string name="toast_dpi_set">DPI: %1$d</string>
+    <string name="toast_transition_set">Transition: %1$s</string>
+    <string name="toast_animator_set">Duration: %1$s</string>
+    <string name="toast_window_set">Window: %1$s</string>
+    <string name="toast_input_lag_on">Enabled</string>
+    <string name="toast_input_lag_off">Disabled</string>
+    <string name="toast_vpn_connected">Gaming VPN Connected</string>
+    <string name="toast_vpn_disconnected">VPN Tunnel Disconnected</string>
+    <string name="toast_vpn_cancelled">VPN tunnel permission cancelled</string>
+
+    <!-- FPS options -->
+    <string name="fps_60">60</string>
+    <string name="fps_90">90</string>
+    <string name="fps_120">120</string>
+    <string name="fps_144">144</string>
+
+    <!-- Graphics engine options -->
+    <string name="gfx_engine_default">Default</string>
+    <string name="gfx_engine_angle">ANGLE</string>
+    <string name="gfx_engine_original">Original</string>
+</resources>

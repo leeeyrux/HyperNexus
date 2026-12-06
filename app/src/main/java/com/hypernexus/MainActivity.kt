@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +25,7 @@ import com.hypernexus.ui.HyperNexusViewModel
 import com.hypernexus.ui.components.MainNavigationCapsule
 import com.hypernexus.ui.screens.*
 import com.hypernexus.ui.theme.HyperNexusTheme
+import timber.log.Timber
 
 class MainActivity : ComponentActivity() {
 
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                 executeVpnStart(targetPackage)
             }
         } catch (e: Exception) {
-            Log.e("MainActivity", "Error al preparar VpnService", e)
+            Timber.e(e, "Error al preparar VpnService")
             executeVpnStart(targetPackage)
         }
     }
@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
             viewModel.toggleVpnTunnel(this, targetPackage, true)
             Toast.makeText(this, "Gaming VPN Conectado", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Log.e("MainActivity", "Error al iniciar servicio VPN", e)
+            Timber.e(e, "Error al iniciar servicio VPN")
         }
     }
 
@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
             viewModel.toggleVpnTunnel(this, "", false)
             Toast.makeText(this, "Túnel VPN Desconectado", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Log.e("MainActivity", "Error al detener servicio VPN", e)
+            Timber.e(e, "Error al detener servicio VPN")
         }
     }
 
@@ -141,7 +141,8 @@ fun HyperNexusApp(
     val isConnected by shizukuBridge.isConnected.collectAsState()
     val hasPermission by shizukuBridge.hasPermission.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
-    val strings = com.hypernexus.ui.theme.getStringsForLanguage(uiState.appLanguage)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val strings = com.hypernexus.ui.theme.getStringsForLanguage(context, uiState.appLanguage)
 
     CompositionLocalProvider(com.hypernexus.ui.theme.LocalAppStrings provides strings) {
     Scaffold(

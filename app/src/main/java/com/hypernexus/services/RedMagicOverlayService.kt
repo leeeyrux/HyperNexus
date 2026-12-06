@@ -10,7 +10,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.*
 import android.provider.Settings
-import android.util.Log
 import android.view.*
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -22,11 +21,11 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.text.SimpleDateFormat
 import java.util.*
+import timber.log.Timber
 
 class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
 
     companion object {
-        private const val TAG = "RedMagicOverlay"
         const val CHANNEL_ID = "hypernexus_hud_channel"
         const val NOTIFICATION_ID = 777
         var isRunning = false
@@ -65,7 +64,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
         startSafeForeground()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            Log.e(TAG, "No overlay permission granted.")
+            Timber.e("No overlay permission granted.")
             stopSelf()
             return
         }
@@ -75,7 +74,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
             Choreographer.getInstance().postFrameCallback(this)
             startMetricsCollectors()
         } catch (e: Exception) {
-            Log.e(TAG, "Fatal error initializing overlay window", e)
+            Timber.e(e, "Fatal error initializing overlay window")
             stopSelf()
         }
     }
@@ -103,7 +102,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
             try {
                 startForeground(NOTIFICATION_ID, notification)
             } catch (e: Exception) {
-                Log.e(TAG, "Standard startForeground fallback", e)
+                Timber.e(e, "Standard startForeground fallback")
             }
         }
     }
@@ -218,7 +217,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
                 windowManager?.updateViewLayout(container, windowParams)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error updating HUD layout mode", e)
+            Timber.e(e, "Error updating HUD layout mode")
         }
     }
 
@@ -388,7 +387,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error detaching HUD", e)
+            Timber.e(e, "Error detaching HUD")
         }
         rootContainer = null
     }

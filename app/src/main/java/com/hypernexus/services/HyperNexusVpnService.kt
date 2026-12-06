@@ -10,18 +10,17 @@ import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.hypernexus.MainActivity
 import kotlinx.coroutines.*
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
+import timber.log.Timber
 
 class HyperNexusVpnService : VpnService() {
 
     companion object {
-        private const val TAG = "HyperNexusVPN"
         const val ACTION_START = "com.hypernexus.vpn.START"
         const val ACTION_STOP = "com.hypernexus.vpn.STOP"
         const val EXTRA_TARGET_PACKAGE = "EXTRA_TARGET_PACKAGE"
@@ -72,7 +71,7 @@ class HyperNexusVpnService : VpnService() {
             try {
                 startForeground(NOTIFICATION_ID, notification)
             } catch (e: Exception) {
-                Log.e(TAG, "Error en primer plano", e)
+                Timber.e(e, "Error en primer plano")
             }
         }
     }
@@ -107,9 +106,9 @@ class HyperNexusVpnService : VpnService() {
                 try {
                     builder.addAllowedApplication(targetPackage)
                     activeTargetPackage = targetPackage
-                    Log.i(TAG, "Split-tunneling activo para: $targetPackage")
+                    Timber.i("Split-tunneling activo para: %s", targetPackage)
                 } catch (e: PackageManager.NameNotFoundException) {
-                    Log.e(TAG, "Paquete objetivo no disponible", e)
+                    Timber.e(e, "Paquete objetivo no disponible")
                 }
             }
 
@@ -117,7 +116,7 @@ class HyperNexusVpnService : VpnService() {
             isRunning = true
             startPacketDrainLoop()
         } catch (e: Exception) {
-            Log.e(TAG, "Fallo al crear descriptor TUN", e)
+            Timber.e(e, "Fallo al crear descriptor TUN")
             stopTunnel()
             stopSelf()
         }
@@ -157,7 +156,7 @@ class HyperNexusVpnService : VpnService() {
         try {
             vpnInterface?.close()
         } catch (e: Exception) {
-            Log.e(TAG, "Error al cerrar interface VPN", e)
+            Timber.e(e, "Error al cerrar interface VPN")
         }
         vpnInterface = null
         stopForeground(STOP_FOREGROUND_REMOVE)
