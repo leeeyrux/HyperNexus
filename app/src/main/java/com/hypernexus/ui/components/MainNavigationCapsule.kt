@@ -1,7 +1,9 @@
 package com.hypernexus.ui.components
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -112,9 +114,12 @@ fun MainNavigationCapsule(
             navNodes.forEachIndexed { index, node ->
                 val isSelected = selectedTab == index
 
+                // Rebote al seleccionar (spring con poco amortiguamiento):
+                // el icono rebota al entrar (pasa de 1.0 con sobreimpulso)
+                // como en las referencias. El tween de antes no rebotaba.
                 val animScale by animateFloatAsState(
                     targetValue = if (isSelected) 1.0f else 0.92f,
-                    animationSpec = tween(durationMillis = 350, easing = NavigationSwipeEasing),
+                    animationSpec = spring(dampingRatio = 0.45f, stiffness = 600f),
                     label = "capsuleScale"
                 )
 
@@ -124,10 +129,23 @@ fun MainNavigationCapsule(
                     label = "capsuleAlpha"
                 )
 
+                // Píldora gris de selección (como Echo Music / ReSukiSU):
+                // fondo redondeado que marca el apartado activo. El clip
+                // también recorta el ripple al pulsar, que antes se veía
+                // cuadrado porque el Tab no estaba recortado.
+                val pillColor by animateColorAsState(
+                    targetValue = if (isSelected) Color.White.copy(alpha = 0.15f) else Color.Transparent,
+                    animationSpec = tween(durationMillis = 300, easing = NavigationSwipeEasing),
+                    label = "capsulePill"
+                )
+
                 Tab(
                     selected = isSelected,
                     onClick = { onTabSelected(index) },
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .clip(RoundedCornerShape(100.dp))
+                        .background(pillColor, RoundedCornerShape(100.dp)),
                     text = {
                         Text(
                             text = node.title,

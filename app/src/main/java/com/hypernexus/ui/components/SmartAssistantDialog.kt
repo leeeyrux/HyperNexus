@@ -86,7 +86,7 @@ fun SmartAssistantDialog(
 
     // Blur suave (60) porque el diálogo es grande: menos refracción para
     // no castigar la GPU al renderizar toda la superficie.
-    GlassDialog(onDismissRequest = onDismiss, blurBehindRadius = 60) {
+    GlassDialog(onDismissRequest = onDismiss, blurBehindRadius = 20.dp) {
         Icon(
             Icons.Default.AutoAwesome,
             null,
