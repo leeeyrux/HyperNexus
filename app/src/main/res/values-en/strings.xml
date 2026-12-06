@@ -270,9 +270,4 @@
     <string name="res_1080p">1080p</string>
     <string name="res_native">Native</string>
 
-    <!-- Hz options for refresh rate -->
-    <string name="hz_60">60Hz</string>
-    <string name="hz_90">90Hz</string>
-    <string name="hz_120">120Hz</string>
-    <string name="hz_144">144Hz</string>
 </resources>

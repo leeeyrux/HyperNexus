@@ -218,7 +218,7 @@ fun RendimientoScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             refreshRates.forEach { (rate, label) ->
                                 val displayLabel = if (rate == 0) strings.autoOption else label
-                                val isSelected = uiState.refreshRate == rate && uiState.refreshRate != 0
+                                val isSelected = uiState.refreshRate == rate
                                 Button(
                                     onClick = {
                                         viewModel.setRefreshRate(context, rate)

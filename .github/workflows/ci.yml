@@ -35,11 +35,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
-          packages: |
-            platforms;android-34
-            build-tools;34.0.0
-            platform-tools
-            cmdline-tools;latest
+          packages: platforms;android-34 build-tools;34.0.0 platform-tools cmdline-tools;latest
 
       - name: Cache Gradle wrapper
         uses: actions/cache@v4
@@ -85,9 +81,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r27b
-          build-tools-version: 34.0.0
+          accept-android-sdk-licenses: true
+          packages: platforms;android-34 build-tools;34.0.0 platform-tools cmdline-tools;latest
 
       - name: Cache Gradle wrapper
         uses: actions/cache@v4
@@ -131,9 +126,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r27b
-          build-tools-version: 34.0.0
+          accept-android-sdk-licenses: true
+          packages: platforms;android-34 build-tools;34.0.0 platform-tools cmdline-tools;latest
 
       - name: Cache Gradle wrapper
         uses: actions/cache@v4

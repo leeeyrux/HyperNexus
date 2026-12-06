@@ -129,7 +129,6 @@ fun ExperimentalScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { selectedGameForProfile = game }
                         .combinedClickable(
                             onClick = { selectedGameForProfile = game },
                             onLongClick = {
