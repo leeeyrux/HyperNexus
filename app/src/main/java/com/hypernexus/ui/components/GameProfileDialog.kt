@@ -20,14 +20,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hypernexus.domain.AppEntry
+import com.hypernexus.domain.GameTargetApp
 import com.hypernexus.ui.HyperNexusViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
 fun GameProfileDialog(
-    app: AppEntry,
+    app: GameTargetApp,
     viewModel: HyperNexusViewModel,
     onSaved: () -> Unit,
     onShare: () -> Unit,
@@ -167,10 +167,10 @@ fun GameProfileDialog(
                 Button(
                     onClick = {
                         val downscale = if (resolution == "720p") 0.8f else 1.0f
-                        viewModel.applyGameTweaks(context, app.packageName, targetFps, downscale)
-                        if (dex2oat) viewModel.compileAppSpeed(app.packageName)
-                        if (cleanRamOnLaunch) {
-                            scope.launch(Dispatchers.IO) { viewModel.privilegedActions.clearSmartCache() }
+                        scope.launch(Dispatchers.IO) {
+                            viewModel.privilegedActions.applyGameMode(app.packageName, targetFps, downscale)
+                            if (dex2oat) viewModel.privilegedActions.compileAppSpeed(app.packageName)
+                            if (cleanRamOnLaunch) viewModel.privilegedActions.clearSmartCache()
                         }
                         onSaved()
                         Toast.makeText(context, "Perfil guardado para ${app.appName}", Toast.LENGTH_SHORT).show()

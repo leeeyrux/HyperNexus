@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hypernexus.domain.AppEntry
+import com.hypernexus.domain.GameTargetApp
 import com.hypernexus.domain.AppFilterManager
 import com.hypernexus.ui.HyperNexusViewModel
 import com.hypernexus.ui.components.*
@@ -39,12 +39,12 @@ fun ExperimentalScreen(
     val uiState by viewModel.uiState.collectAsState()
     val appFilterManager = remember { AppFilterManager(context, viewModel.privilegedActions.bridge) }
 
-    var allInstalledApps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
-    var gameList by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
+    var allInstalledApps by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
+    var gameList by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
     var optimizedPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var hibernatedApps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
+    var hibernatedApps by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
 
-    var selectedGameForProfile by remember { mutableStateOf<AppEntry?>(null) }
+    var selectedGameForProfile by remember { mutableStateOf<GameTargetApp?>(null) }
     var showAddGamePicker by remember { mutableStateOf(false) }
     var showHibernatePicker by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
@@ -55,7 +55,7 @@ fun ExperimentalScreen(
 
     fun refreshGames() {
         scope.launch {
-            val apps = withContext(Dispatchers.IO) { appFilterManager.getUserInstalledApps() }
+            val apps = withContext(Dispatchers.IO) { appFilterManager.getInstalledUserApplications() }
             allInstalledApps = apps
             gameList = apps.filter { app ->
                 knownGameKeywords.any { kw ->
@@ -321,8 +321,8 @@ fun ExperimentalScreen(
 @Composable
 private fun AppSearchPickerDialog(
     title: String,
-    apps: List<AppEntry>,
-    onSelect: (AppEntry) -> Unit,
+    apps: List<GameTargetApp>,
+    onSelect: (GameTargetApp) -> Unit,
     onDismiss: () -> Unit
 ) {
     var query by remember { mutableStateOf("") }
