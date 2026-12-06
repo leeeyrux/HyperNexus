@@ -25,7 +25,9 @@ data class SharedConfigData(
     val zramGamer: Boolean,
     val thresholdRamPurger: Boolean,
     val privateDnsEnabled: Boolean,
-    val dohAntiThrottling: Boolean
+    val dohAntiThrottling: Boolean,
+    /** Perfiles por juego (puede venir vacío en códigos viejos). */
+    val gameProfiles: Map<String, GameProfile> = emptyMap()
 ) {
     fun toReadableList(): List<String> = buildList {
         if (refreshRate > 0) add("Hz de Pantalla: ${refreshRate}Hz")
@@ -43,6 +45,13 @@ data class SharedConfigData(
         if (thresholdRamPurger) add("Limpieza Auto (RAM < 15%)")
         if (privateDnsEnabled) add("DNS Privado Rápido (1.1.1.1)")
         if (dohAntiThrottling) add("Anti-Lentitud Red (DoH)")
+        gameProfiles.forEach { (pkg, profile) ->
+            val shortName = pkg.substringAfterLast(".")
+            val res = if (profile.resolution == "auto") "Auto" else profile.resolution
+            val hz = if (profile.hz == 0) "Auto" else "${profile.hz}Hz"
+            val fps = if (profile.fps == 0) "Auto" else "${profile.fps} FPS"
+            add("Juego $shortName: $res, $hz, $fps")
+        }
         if (isEmpty()) add("Configuración base (sin tweaks activos)")
     }
 }
@@ -51,7 +60,7 @@ object ConfigShareCodec {
     private const val CURRENT_FORMAT_VERSION = 2
     private const val PREFIX = "HN2:"
 
-    fun encode(settings: NexusSettings): String {
+    fun encode(settings: NexusSettings, gameProfiles: Map<String, GameProfile> = emptyMap()): String {
         val json = JSONObject().apply {
             put("v", CURRENT_FORMAT_VERSION)
             put("hz", settings.refreshRate)
@@ -69,6 +78,8 @@ object ConfigShareCodec {
             if (settings.thresholdRamPurger) put("rm", 1)
             if (settings.privateDnsEnabled) put("dn", 1)
             if (settings.dohAntiThrottling) put("dh", 1)
+            // Perfiles por juego: mismo código global, ahora también trae los juegos.
+            if (gameProfiles.isNotEmpty()) put("gp", GameProfileStore.toJsonArray(gameProfiles))
         }
         val encoded = Base64.encodeToString(json.toString().toByteArray(Charsets.UTF_8), Base64.NO_WRAP or Base64.URL_SAFE)
         return "$PREFIX$encoded"
@@ -102,7 +113,9 @@ object ConfigShareCodec {
                     zramGamer = json.optInt("zr", 0) == 1,
                     thresholdRamPurger = json.optInt("rm", 0) == 1,
                     privateDnsEnabled = json.optInt("dn", 0) == 1,
-                    dohAntiThrottling = json.optInt("dh", 0) == 1
+                    dohAntiThrottling = json.optInt("dh", 0) == 1,
+                    // Códigos viejos no traen "gp": queda vacío y no cambia nada.
+                    gameProfiles = json.optJSONArray("gp")?.let { GameProfileStore.fromJsonArray(it) } ?: emptyMap()
                 )
             )
         } catch (_: Exception) {

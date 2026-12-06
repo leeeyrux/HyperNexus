@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hypernexus.PrivilegedActions
+import com.hypernexus.data.GameProfile
+import com.hypernexus.data.GameProfileStore
 import com.hypernexus.data.NexusSettings
 import com.hypernexus.data.PreferencesRepository
 import com.hypernexus.services.HyperNexusVpnService
@@ -31,6 +33,15 @@ class HyperNexusViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = NexusSettings()
+        )
+
+    /** Perfiles por juego persistidos (antes solo vivían en la pantalla). */
+    val gameProfiles: StateFlow<Map<String, GameProfile>> = repository.settingsFlow
+        .map { GameProfileStore.parse(it.gameProfilesJson) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyMap()
         )
 
     init {
@@ -119,6 +130,45 @@ class HyperNexusViewModel(
         }
     }
 
+    // ---------- Perfiles por juego / Hibernar (persistencia real) ----------
+    fun saveGameProfile(packageName: String, profile: GameProfile) {
+        viewModelScope.launch {
+            repository.saveGameProfile(packageName, profile)
+        }
+    }
+
+    /** Quita la configuración de un juego (perfil + marca Optimizado + añadido). */
+    fun removeGameConfig(packageName: String) {
+        viewModelScope.launch {
+            repository.removeGameProfile(packageName)
+            repository.removeAddedGamePackage(packageName)
+        }
+    }
+
+    fun addGamePackage(packageName: String) {
+        viewModelScope.launch {
+            repository.addAddedGamePackage(packageName)
+        }
+    }
+
+    fun addHibernatedApp(packageName: String) {
+        viewModelScope.launch {
+            repository.addHibernatedApp(packageName)
+        }
+    }
+
+    fun removeHibernatedApp(packageName: String) {
+        viewModelScope.launch {
+            repository.removeHibernatedApp(packageName)
+        }
+    }
+
+    fun clearHibernatedApps() {
+        viewModelScope.launch {
+            repository.clearHibernatedApps()
+        }
+    }
+
     fun selectVpnTarget(packageName: String) {
         viewModelScope.launch {
             repository.updateVpnState(uiState.value.vpnActive, packageName)
@@ -184,6 +234,13 @@ class HyperNexusViewModel(
             repository.updateThresholdRamPurger(config.thresholdRamPurger)
             togglePrivateDns(config.privateDnsEnabled)
             repository.updateDohAntiThrottling(config.dohAntiThrottling)
+
+            // Perfiles por juego del código (si los trae): se guardan y el
+            // juego queda marcado como Optimizado. Los códigos viejos (sin
+            // "gp") simplemente no traen nada y no cambian nada.
+            config.gameProfiles.forEach { (pkg, profile) ->
+                repository.saveGameProfile(pkg, profile)
+            }
         }
     }
 

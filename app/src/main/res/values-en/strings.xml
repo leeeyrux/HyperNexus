@@ -5,9 +5,9 @@
     <string name="shizuku_disconnected">Shizuku disconnected</string>
     <string name="how_to_activate_shizuku">How to activate Shizuku</string>
     <string name="lang_button">Language</string>
-    <string name="onboarding_title">Welcome to HyperNexus</string>
-    <string name="onboarding_yes">Yes, activate</string>
-    <string name="onboarding_no">No, later</string>
+    <string name="onboarding_title">Do you know how to use and activate Shizuku?</string>
+    <string name="onboarding_yes">Yes, I know</string>
+    <string name="onboarding_no">No, show me</string>
     <string name="assistant_applied_msg">Profile applied</string>
     <string name="share_config_title">Share my setup</string>
     <string name="share_config_desc">Copy this code and send it to anyone you want</string>

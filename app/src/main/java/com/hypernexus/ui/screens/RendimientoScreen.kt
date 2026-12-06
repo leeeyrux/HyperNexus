@@ -52,6 +52,8 @@ fun RendimientoScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    // Perfiles por juego (para que el código compartido los incluya).
+    val gameProfiles by viewModel.gameProfiles.collectAsState()
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
 
     // ============================================================
@@ -115,6 +117,7 @@ fun RendimientoScreen(
     if (showShareConfigDialog) {
         com.hypernexus.ui.components.ShareConfigDialog(
             settings = uiState,
+            gameProfiles = gameProfiles,
             onDismiss = { showShareConfigDialog = false }
         )
     }

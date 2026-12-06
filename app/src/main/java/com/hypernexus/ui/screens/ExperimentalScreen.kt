@@ -46,9 +46,12 @@ fun ExperimentalScreen(
     val appFilterManager = remember { AppFilterManager(context, viewModel.privilegedActions.bridge) }
 
     var allInstalledApps by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
-    var gameList by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
-    var optimizedPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var hibernatedApps by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
+    // Persistencia real (DataStore): antes estos 3 vivían en remember y se
+    // perdían al cambiar de pestaña.
+    val optimizedPackages = uiState.optimizedPackages
+    val addedGamePackages = uiState.addedGamePackages
+    val hibernatedPackages = uiState.hibernatedApps
+    val gameProfiles by viewModel.gameProfiles.collectAsState()
 
     var selectedGameForProfile by remember { mutableStateOf<GameTargetApp?>(null) }
     var showAddGamePicker by remember { mutableStateOf(false) }
@@ -63,11 +66,28 @@ fun ExperimentalScreen(
         scope.launch {
             val apps = withContext(Dispatchers.IO) { appFilterManager.getInstalledUserApplications() }
             allInstalledApps = apps
-            gameList = apps.filter { app ->
-                knownGameKeywords.any { kw ->
-                    app.packageName.contains(kw, ignoreCase = true) || app.appName.contains(kw, ignoreCase = true)
-                }
-            }.ifEmpty { apps.take(10) }
+        }
+    }
+
+    // Lista de juegos = detectados + los que el usuario añadió a mano.
+    // Derivada del estado guardado: ya no se resetea al cambiar de pestaña.
+    val gameList = remember(allInstalledApps, addedGamePackages) {
+        val detected = allInstalledApps.filter { app ->
+            knownGameKeywords.any { kw ->
+                app.packageName.contains(kw, ignoreCase = true) || app.appName.contains(kw, ignoreCase = true)
+            }
+        }.ifEmpty { allInstalledApps.take(10) }
+        val added = addedGamePackages.mapNotNull { pkg ->
+            allInstalledApps.firstOrNull { it.packageName == pkg }
+        }
+        (added + detected).distinctBy { it.packageName }
+    }
+
+    // Apps dormidas resueltas desde las instaladas (se guarda el paquete).
+    val hibernatedApps = remember(allInstalledApps, hibernatedPackages) {
+        hibernatedPackages.map { pkg ->
+            allInstalledApps.firstOrNull { it.packageName == pkg }
+                ?: GameTargetApp(pkg, pkg, false)
         }
     }
 
@@ -132,9 +152,10 @@ fun ExperimentalScreen(
                         .combinedClickable(
                             onClick = { selectedGameForProfile = game },
                             onLongClick = {
-                                // Point 4: Long press to remove from config
-                                gameList = gameList.filterNot { it.packageName == game.packageName }
-                                optimizedPackages = optimizedPackages - game.packageName
+                                // Quita la configuración del juego (perfil + marca).
+                                // Si es detectado, sigue en la lista como "Sin
+                                // configurar"; si solo estaba añadido, desaparece.
+                                viewModel.removeGameConfig(game.packageName)
                                 Toast.makeText(context, "${game.appName} ${strings.expRemovedFromConfig}", Toast.LENGTH_SHORT).show()
                             }
                         ),
@@ -243,7 +264,7 @@ fun ExperimentalScreen(
                                             viewModel.privilegedActions.bridge.executeShellCommand("am set-inactive ${app.packageName} false")
                                         }
                                     }
-                                    hibernatedApps = emptyList()
+                                    viewModel.clearHibernatedApps()
                                     Toast.makeText(context, strings.expHibernateAllWoken, Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.weight(1f).height(42.dp),
@@ -273,7 +294,7 @@ fun ExperimentalScreen(
                                         scope.launch(Dispatchers.IO) {
                                             viewModel.privilegedActions.bridge.executeShellCommand("am set-inactive ${app.packageName} false")
                                         }
-                                        hibernatedApps = hibernatedApps.filterNot { it.packageName == app.packageName }
+                                        viewModel.removeHibernatedApp(app.packageName)
                                     },
                                     border = BorderStroke(1.dp, Color(0xFF007AFF)),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
@@ -300,14 +321,15 @@ fun ExperimentalScreen(
         GameProfileDialog(
             app = game,
             viewModel = viewModel,
-            onSaved = { optimizedPackages = optimizedPackages + game.packageName },
+            savedProfile = gameProfiles[game.packageName],
+            onSaved = { profile -> viewModel.saveGameProfile(game.packageName, profile) },
             onShare = { showShareDialog = true },
             onDismiss = { selectedGameForProfile = null }
         )
     }
 
     if (showShareDialog) {
-        ShareConfigDialog(settings = uiState, onDismiss = { showShareDialog = false })
+        ShareConfigDialog(settings = uiState, gameProfiles = gameProfiles, onDismiss = { showShareDialog = false })
     }
 
     if (showAddGamePicker) {
@@ -315,9 +337,7 @@ fun ExperimentalScreen(
             title = strings.expAddGameTitle,
             apps = allInstalledApps,
             onSelect = { app ->
-                if (gameList.none { it.packageName == app.packageName }) {
-                    gameList = listOf(app) + gameList
-                }
+                viewModel.addGamePackage(app.packageName)
                 showAddGamePicker = false
             },
             onDismiss = { showAddGamePicker = false }
@@ -341,7 +361,7 @@ fun ExperimentalScreen(
                         listOf("am set-inactive ${app.packageName} true", "am force-stop ${app.packageName}")
                     )
                 }
-                hibernatedApps = hibernatedApps + app
+                viewModel.addHibernatedApp(app.packageName)
                 showHibernatePicker = false
                 Toast.makeText(context, strings.expHibernateAppWoken.format(app.appName), Toast.LENGTH_SHORT).show()
             },
@@ -423,7 +443,7 @@ private fun AppSearchPickerDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cerrar", color = Color(0xFF8E8E93)) }
+            TextButton(onClick = onDismiss) { Text(strings.assistantCloseBtn, color = Color(0xFF8E8E93)) }
         }
     )
 }

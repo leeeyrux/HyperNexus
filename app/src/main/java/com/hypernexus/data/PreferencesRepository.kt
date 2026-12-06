@@ -57,7 +57,13 @@ data class NexusSettings(
     val fixedPerformanceMode: Boolean = false,
     val hwuiEglOptimized: Boolean = false,
     val appLanguage: String = "",
-    val shizukuOnboardingDone: Boolean = false
+    val shizukuOnboardingDone: Boolean = false,
+    // Persistencia de "Configura tu juego" y "Hibernar apps" (antes solo
+    // vivían en remember y se perdían al cambiar de pestaña).
+    val gameProfilesJson: String = "",
+    val hibernatedApps: Set<String> = emptySet(),
+    val addedGamePackages: Set<String> = emptySet(),
+    val optimizedPackages: Set<String> = emptySet()
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -109,6 +115,10 @@ class PreferencesRepository(private val context: Context) {
         val GAME_FPS_TARGET = intPreferencesKey("game_fps_target")
         val GAME_DOWNSCALE = booleanPreferencesKey("game_downscale")
         val GAME_TARGET_PACKAGE = stringPreferencesKey("game_target_package")
+        val GAME_PROFILES_JSON = stringPreferencesKey("game_profiles_json")
+        val HIBERNATED_APPS = stringSetPreferencesKey("hibernated_apps")
+        val ADDED_GAME_PACKAGES = stringSetPreferencesKey("added_game_packages")
+        val OPTIMIZED_PACKAGES = stringSetPreferencesKey("optimized_packages")
     }
 
     val settingsFlow: Flow<NexusSettings> = context.dataStore.data
@@ -162,7 +172,11 @@ class PreferencesRepository(private val context: Context) {
                 fixedPerformanceMode = prefs[Keys.FIXED_PERFORMANCE] ?: false,
                 hwuiEglOptimized = prefs[Keys.HWUI_EGL_OPT] ?: false,
                 appLanguage = prefs[Keys.APP_LANGUAGE] ?: "",
-                shizukuOnboardingDone = prefs[Keys.SHIZUKU_ONBOARDING] ?: false
+                shizukuOnboardingDone = prefs[Keys.SHIZUKU_ONBOARDING] ?: false,
+                gameProfilesJson = prefs[Keys.GAME_PROFILES_JSON] ?: "",
+                hibernatedApps = prefs[Keys.HIBERNATED_APPS] ?: emptySet(),
+                addedGamePackages = prefs[Keys.ADDED_GAME_PACKAGES] ?: emptySet(),
+                optimizedPackages = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet()
             )
         }
 
@@ -219,6 +233,63 @@ class PreferencesRepository(private val context: Context) {
     suspend fun updateHwuiEglOptimized(enable: Boolean) = set(Keys.HWUI_EGL_OPT, enable)
     suspend fun updateAppLanguage(lang: String) = set(Keys.APP_LANGUAGE, lang)
     suspend fun updateShizukuOnboardingDone(done: Boolean) = set(Keys.SHIZUKU_ONBOARDING, done)
+
+    // ---------- Perfiles por juego / Hibernar (persistencia real) ----------
+    suspend fun updateGameProfilesJson(json: String) = set(Keys.GAME_PROFILES_JSON, json)
+
+    /** Guarda/actualiza el perfil de un juego (lectura+escritura atómica). */
+    suspend fun saveGameProfile(packageName: String, profile: GameProfile) {
+        context.dataStore.edit { prefs ->
+            val current = GameProfileStore.parse(prefs[Keys.GAME_PROFILES_JSON] ?: "")
+            prefs[Keys.GAME_PROFILES_JSON] = GameProfileStore.serialize(current + (packageName to profile))
+            val opt = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet()
+            prefs[Keys.OPTIMIZED_PACKAGES] = opt + packageName
+        }
+    }
+
+    /** Borra el perfil y la marca de optimizado de un juego. */
+    suspend fun removeGameProfile(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val current = GameProfileStore.parse(prefs[Keys.GAME_PROFILES_JSON] ?: "")
+            prefs[Keys.GAME_PROFILES_JSON] = GameProfileStore.serialize(current - packageName)
+            val opt = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet()
+            prefs[Keys.OPTIMIZED_PACKAGES] = opt - packageName
+        }
+    }
+
+    suspend fun addAddedGamePackage(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val cur = prefs[Keys.ADDED_GAME_PACKAGES] ?: emptySet()
+            prefs[Keys.ADDED_GAME_PACKAGES] = cur + packageName
+        }
+    }
+
+    suspend fun removeAddedGamePackage(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val cur = prefs[Keys.ADDED_GAME_PACKAGES] ?: emptySet()
+            prefs[Keys.ADDED_GAME_PACKAGES] = cur - packageName
+        }
+    }
+
+    suspend fun addHibernatedApp(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val cur = prefs[Keys.HIBERNATED_APPS] ?: emptySet()
+            prefs[Keys.HIBERNATED_APPS] = cur + packageName
+        }
+    }
+
+    suspend fun removeHibernatedApp(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val cur = prefs[Keys.HIBERNATED_APPS] ?: emptySet()
+            prefs[Keys.HIBERNATED_APPS] = cur - packageName
+        }
+    }
+
+    suspend fun clearHibernatedApps() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.HIBERNATED_APPS] = emptySet()
+        }
+    }
 
     suspend fun toggleFavoriteCommand(cmd: String) {
         context.dataStore.edit { prefs ->

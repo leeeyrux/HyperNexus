@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hypernexus.data.ConfigShareCodec
 import com.hypernexus.data.DecodeConfigResult
+import com.hypernexus.data.GameProfile
 import com.hypernexus.data.NexusSettings
 import com.hypernexus.data.SharedConfigData
 import com.hypernexus.ui.theme.LocalAppStrings
@@ -28,12 +29,14 @@ import com.hypernexus.ui.theme.LocalAppStrings
 @Composable
 fun ShareConfigDialog(
     settings: NexusSettings,
+    gameProfiles: Map<String, GameProfile> = emptyMap(),
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val strings = LocalAppStrings.current
-    val code = remember(settings) { ConfigShareCodec.encode(settings) }
+    // El código global ahora también trae los perfiles por juego.
+    val code = remember(settings, gameProfiles) { ConfigShareCodec.encode(settings, gameProfiles) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
