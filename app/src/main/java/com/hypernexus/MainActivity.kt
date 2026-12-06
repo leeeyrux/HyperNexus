@@ -9,6 +9,13 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -339,18 +346,39 @@ fun HyperNexusApp(
 
             // Contenido de las pantallas: es la fuente del blur del bar.
             Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
-                when (selectedTab) {
-                    0 -> PanelScreen(viewModel = viewModel)
-                    1 -> RendimientoScreen(viewModel = viewModel)
-                    2 -> GraficosScreen(viewModel = viewModel)
-                    3 -> SeguridadScreen(
-                        viewModel = viewModel,
-                        onRequestVpnStart = onRequestVpnStart,
-                        onRequestVpnStop = onRequestVpnStop
-                    )
-                    4 -> ModulosScreen(viewModel = viewModel)
-                    5 -> TerminalScreen(viewModel = viewModel)
-                    6 -> ExperimentalScreen(viewModel = viewModel)
+                // Cambio de apartado con animación: la pantalla nueva
+                // entra deslizándose hacia el lado del apartado y la
+                // vieja sale hacia el lado contrario, con desvanecido.
+                // Antes cambiaba de golpe, sin transición.
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        val direction = if (targetState > initialState) 1 else -1
+                        (slideInHorizontally(
+                            initialOffsetX = { it * direction / 4 },
+                            animationSpec = tween(300)
+                        ) + fadeIn(tween(300))) togetherWith
+                            (slideOutHorizontally(
+                                targetOffsetX = { -it * direction / 4 },
+                                animationSpec = tween(300)
+                            ) + fadeOut(tween(300)))
+                    },
+                    label = "tabContent",
+                    modifier = Modifier.fillMaxSize()
+                ) { tab ->
+                    when (tab) {
+                        0 -> PanelScreen(viewModel = viewModel)
+                        1 -> RendimientoScreen(viewModel = viewModel)
+                        2 -> GraficosScreen(viewModel = viewModel)
+                        3 -> SeguridadScreen(
+                            viewModel = viewModel,
+                            onRequestVpnStart = onRequestVpnStart,
+                            onRequestVpnStop = onRequestVpnStop
+                        )
+                        4 -> ModulosScreen(viewModel = viewModel)
+                        5 -> TerminalScreen(viewModel = viewModel)
+                        6 -> ExperimentalScreen(viewModel = viewModel)
+                    }
                 }
             }
 

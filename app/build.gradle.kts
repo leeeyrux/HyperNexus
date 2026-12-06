@@ -72,10 +72,14 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Haze 1.5.4: blur real de fondo (liquid glass) para el bar. Necesita
+    // Haze 1.1.1: blur real de fondo (liquid glass) para el bar. Necesita
     // Compose 1.7 (por eso se subió el BOM). Sin él, el bar no puede
     // desenfocar lo de detrás.
-    implementation("dev.chrisbanes.haze:haze:1.5.4")
+    // OJO: Haze 1.2.0+ está compilado con Kotlin 2.1 (metadata 2.1.0) y
+    // el compilador Kotlin 1.9 no lo puede leer ("Incompatible classes").
+    // Haze 1.1.1 usa Kotlin 2.0.21 (metadata 2.0), que el compilador
+    // 1.9 sí lee. Misma API de blur (haze/hazeChild), solo es más viejo.
+    implementation("dev.chrisbanes.haze:haze:1.1.1")
 
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")

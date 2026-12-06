@@ -1,16 +1,25 @@
 package com.hypernexus.ui.components
 
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -54,6 +63,22 @@ fun GlassDialog(
     val shape = RoundedCornerShape(22.dp)
     val blurSupported = glassOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+    // Entrada con rebote: el diálogo aparece creciendo suave con
+    // resorte (de 0.92 a 1.0) y desvaneciéndose, en vez de aparecer
+    // de golpe. Al cerrarse y reabrirse vuelve a animar.
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val dialogScale by animateFloatAsState(
+        targetValue = if (shown) 1f else 0.92f,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 400f),
+        label = "dialogScale"
+    )
+    val dialogAlpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = tween(200),
+        label = "dialogAlpha"
+    )
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
@@ -74,6 +99,11 @@ fun GlassDialog(
                     ambientColor = Color.Black.copy(alpha = 0.6f),
                     spotColor = Color.Black.copy(alpha = 0.8f)
                 )
+                .graphicsLayer {
+                    scaleX = dialogScale
+                    scaleY = dialogScale
+                    alpha = dialogAlpha
+                }
         ) {
             // Fondo cristal (mismo principio que GlassCard).
             if (glassOn) {
