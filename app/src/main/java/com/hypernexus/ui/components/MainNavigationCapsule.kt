@@ -33,15 +33,16 @@ fun MainNavigationCapsule(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val navNodes = remember {
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
+    val navNodes = remember(strings) {
         listOf(
-            NavNode("Panel", Icons.Default.Dashboard),
-            NavNode("Rendimiento", Icons.Default.Speed),
-            NavNode("Gráficos", Icons.Default.VideogameAsset),
-            NavNode("Seguridad", Icons.Default.Shield),
-            NavNode("Módulos", Icons.Default.Extension),
-            NavNode("Terminal", Icons.Default.Terminal),
-            NavNode("Experimental", Icons.Default.Science)
+            NavNode(strings.tabPanel, Icons.Default.Dashboard),
+            NavNode(strings.tabPerformance, Icons.Default.Speed),
+            NavNode(strings.tabGraphics, Icons.Default.VideogameAsset),
+            NavNode(strings.tabSecurity, Icons.Default.Shield),
+            NavNode(strings.tabModules, Icons.Default.Extension),
+            NavNode(strings.tabTerminal, Icons.Default.Terminal),
+            NavNode(strings.tabExperimental, Icons.Default.Science)
         )
     }
 

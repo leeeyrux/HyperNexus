@@ -168,17 +168,17 @@ fun RendimientoScreen(
                             onClick = { showShareConfigDialog = true },
                             modifier = Modifier.weight(1f).height(44.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFF007AFF).copy(alpha = 0.7f))
+                            border = BorderStroke(1.dp, Color(0xFFFFD60A).copy(alpha = 0.85f))
                         ) {
-                            Text(strings.shareConfigBtn, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(strings.shareConfigBtn, color = Color(0xFFFFD60A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = { showSearchConfigDialog = true },
                             modifier = Modifier.weight(1f).height(44.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.7f))
+                            border = BorderStroke(1.dp, Color(0xFFFFD60A).copy(alpha = 0.85f))
                         ) {
-                            Text(strings.searchConfigBtn, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(strings.searchConfigBtn, color = Color(0xFFFFD60A), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                     OutlinedButton(
