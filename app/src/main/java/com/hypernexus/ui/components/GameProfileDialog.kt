@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hypernexus.domain.GameTargetApp
@@ -241,7 +242,7 @@ fun GameProfileDialog(
                             if (hz != 0) viewModel.setRefreshRate(context, hz)
                         }
                         onSaved()
-                        Toast.makeText(context, strings.gameProfileSaved(app.appName), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.gameProfileSaved.format(app.appName), Toast.LENGTH_SHORT).show()
                         onDismiss()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
@@ -306,7 +307,7 @@ private fun ProfileStepRow(
                             .padding(vertical = 10.dp, horizontal = 4.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(opt, color = Color.White, fontSize = 11.sp, fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal, maxLines = 2, textAlign = androidx.compose.ui.text.TextAlign.Center)
+                        Text(opt, color = Color.White, fontSize = 11.sp, fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal, maxLines = 2, textAlign = TextAlign.Center)
                     }
                 }
             }

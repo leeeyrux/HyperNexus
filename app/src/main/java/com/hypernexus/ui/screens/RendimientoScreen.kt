@@ -52,6 +52,7 @@ fun RendimientoScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
 
     // ============================================================
     // UNIVERSAL SYNC LIFECYCLE ENGINE - Real-time external state sync
@@ -68,7 +69,7 @@ fun RendimientoScreen(
 
     val dpiOptions = remember { listOf(320, 340, 360, 380, 400, 420, 440, 460, 480, 500) }
     val scaleOptions = remember { listOf(0.0f, 0.5f, 1.0f, 1.5f, 2.0f) }
-    val refreshRates = remember { listOf(0 to strings.autoOption, 60 to strings.hz_60, 90 to strings.hz_90, 120 to strings.hz_120, 144 to strings.hz_144) }
+    val refreshRates: List<Pair<Int, String>> = remember { listOf(0 to strings.autoOption, 60 to strings.hz_60, 90 to strings.hz_90, 120 to strings.hz_120, 144 to strings.hz_144) }
 
     val safeAspectResolutions = remember {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -223,7 +224,7 @@ fun RendimientoScreen(
                                 Button(
                                     onClick = {
                                         viewModel.setRefreshRate(context, rate)
-                                        Toast.makeText(context, strings.toastFreqSet(displayLabel), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.toastFreqSet.format(displayLabel), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f).height(38.dp),
                                     shape = RoundedCornerShape(10.dp),
@@ -264,7 +265,7 @@ fun RendimientoScreen(
                                         .background(if (isSelected) Color(0xFF007AFF) else Color(0xFF2C2C2E))
                                         .clickable {
                                             viewModel.setDisplayDpi(dpi)
-                                            Toast.makeText(context, strings.toastDpiSet(dpi), Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, strings.toastDpiSet.format(dpi), Toast.LENGTH_SHORT).show()
                                         }
                                         .padding(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
@@ -285,7 +286,7 @@ fun RendimientoScreen(
                     options = scaleOptions,
                     onSelected = {
                         viewModel.setTransitionScale(it)
-                        Toast.makeText(context, strings.toastTransitionSet(formatScale(it)), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.toastTransitionSet.format(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
                     glassEnabled = glassEffectEnabled
                 )
@@ -300,7 +301,7 @@ fun RendimientoScreen(
                     options = scaleOptions,
                     onSelected = {
                         viewModel.setAnimatorScale(it)
-                        Toast.makeText(context, strings.toastAnimatorSet(formatScale(it)), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.toastAnimatorSet.format(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
                     glassEnabled = glassEffectEnabled
                 )
@@ -315,7 +316,7 @@ fun RendimientoScreen(
                     options = scaleOptions,
                     onSelected = {
                         viewModel.setWindowScale(it)
-                        Toast.makeText(context, strings.toastWindowSet(formatScale(it)), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.toastWindowSet.format(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
                     glassEnabled = glassEffectEnabled
                 )
@@ -490,7 +491,7 @@ fun RendimientoScreen(
                         val curW = minOf(metrics.widthPixels, metrics.heightPixels)
                         val curDpi = metrics.densityDpi
                         viewModel.applyScreenResolution(w, h, curW, curDpi)
-                        val toastMsg = if (w == 0) strings.dlgResolutionReset else strings.dlgResolutionApplied(w, h)
+                        val toastMsg = if (w == 0) strings.dlgResolutionReset else strings.dlgResolutionApplied.format(w, h)
                         Toast.makeText(context, toastMsg, Toast.LENGTH_LONG).show()
                         showAntiCuriosoDialog = false
                         selectedResolutionTarget = null

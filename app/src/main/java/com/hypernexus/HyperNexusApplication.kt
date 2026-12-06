@@ -31,7 +31,7 @@ class HyperNexusApplication : Application() {
             return "HyperNexus/$className.$method:$line"
         }
 
-        override fun log(priority: Int, tag: String, message: String, t: Throwable?) {
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
             // Solo loggear si hay mensaje real (evita spam de throwables null)
             if (message.isNotBlank() || t != null) {
                 super.log(priority, tag, message, t)
@@ -41,7 +41,7 @@ class HyperNexusApplication : Application() {
 
     /** Árbol para release: no-op, elimina todo overhead de logging */
     private class ReleaseTree : Timber.Tree() {
-        override fun log(priority: Int, tag: String, message: String, t: Throwable?) {
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
             // Intencionalmente vacío: zero cost en release
         }
     }

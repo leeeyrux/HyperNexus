@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,7 +85,7 @@ fun ExperimentalScreen(
             CyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
                 Column {
                     Text(strings.expConfigureGame, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(strings.expConfigureGameSubtitle("2.0.0"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.expConfigureGameSubtitle.format("2.0.0"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -152,10 +154,6 @@ fun ExperimentalScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             game.icon?.let { icon ->
-                                androidx.compose.ui.graphics.ImageBitmap.imageResource(id = 0).also { _ ->
-                                    // Use the actual icon
-                                    androidx.compose.ui.graphics.ImageBitmap.imageResource(id = 0)
-                                }
                                 androidx.compose.foundation.Image(
                                     bitmap = icon,
                                     contentDescription = game.appName,
@@ -221,7 +219,7 @@ fun ExperimentalScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(strings.expHibernateTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text(strings.expHibernateCount(hibernatedApps.size), color = Color(0xFF8E8E93), fontSize = 11.sp)
+                            Text(strings.expHibernateCount.format(hibernatedApps.size), color = Color(0xFF8E8E93), fontSize = 11.sp)
                         }
                         Text(
                             text = strings.expHibernateSubtitle,
@@ -344,7 +342,7 @@ fun ExperimentalScreen(
                 }
                 hibernatedApps = hibernatedApps + app
                 showHibernatePicker = false
-                Toast.makeText(context, strings.expHibernateAppWoken(app.appName), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, strings.expHibernateAppWoken.format(app.appName), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showHibernatePicker = false }
         )
