@@ -5,7 +5,10 @@ plugins {
 
 android {
     namespace = "com.hypernexus"
-    compileSdk = 34
+    // compileSdk 35: lo exige androidx.activity 1.10.1 (que trae Compose
+    // 1.7). targetSdk sigue en 34 para no cambiar el comportamiento en
+    // tiempo de ejecución, y minSdk sigue en 26.
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.hypernexus"

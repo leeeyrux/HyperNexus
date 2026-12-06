@@ -2,7 +2,9 @@
 
 plugins {
     // Plugin de aplicaciones Android estable y compatible
-    id("com.android.application") version "8.2.0" apply false
+    // 8.5.2: es el mínimo que soporta compileSdk 35. Compose 1.7 trae
+    // androidx.activity 1.10.1, que exige compilar contra API 35 o más.
+    id("com.android.application") version "8.5.2" apply false
     // Plugin de Kotlin indispensable para que el compilador entienda las tareas de compilación
     id("org.jetbrains.kotlin.android") version "1.9.24" apply false
 }
