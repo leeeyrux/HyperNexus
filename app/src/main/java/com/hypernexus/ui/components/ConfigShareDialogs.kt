@@ -39,60 +39,62 @@ fun ShareConfigDialog(
     // El código global ahora también trae los perfiles por juego.
     val code = remember(settings, gameProfiles) { ConfigShareCodec.encode(settings, gameProfiles) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF141416),
-        shape = RoundedCornerShape(22.dp),
-        title = { Text(strings.shareConfigTitle, color = Color.White, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(strings.shareConfigDesc, color = Color(0xFFB0B0B5), fontSize = 13.sp)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFF0F0F12), RoundedCornerShape(10.dp))
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = code,
-                        color = Color(0xFF30D158),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp
-                    )
-                }
+    GlassDialog(onDismissRequest = onDismiss) {
+        Text(strings.shareConfigTitle, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(strings.shareConfigDesc, color = Color(0xFFB0B0B5), fontSize = 13.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .background(Color(0xFF0F0F12), RoundedCornerShape(10.dp))
+                .padding(12.dp)
+        ) {
+            Text(
+                text = code,
+                color = Color(0xFF30D158),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(
+                onClick = {
+                    clipboard.setText(AnnotatedString(code))
+                    Toast.makeText(context, strings.shareCopiedToast, Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.weight(1f),
+                border = BorderStroke(1.dp, Color(0xFF007AFF))
+            ) {
+                Text(strings.copyBtn, color = Color(0xFF007AFF))
             }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(code))
-                        Toast.makeText(context, strings.shareCopiedToast, Toast.LENGTH_SHORT).show()
-                    },
-                    border = BorderStroke(1.dp, Color(0xFF007AFF))
-                ) {
-                    Text(strings.copyBtn, color = Color(0xFF007AFF))
-                }
-                Button(
-                    onClick = {
-                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, "Mi configuración HyperNexus v2.0:\n$code")
-                        }
-                        context.startActivity(Intent.createChooser(sendIntent, strings.shareBtn))
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
-                ) {
-                    Text(strings.shareBtn, fontWeight = FontWeight.Bold)
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(strings.cancelBtn, color = Color(0xFF8E8E93))
+            Button(
+                onClick = {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "Mi configuración HyperNexus v2.0:\n$code")
+                    }
+                    context.startActivity(Intent.createChooser(sendIntent, strings.shareBtn))
+                },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+            ) {
+                Text(strings.shareBtn, fontWeight = FontWeight.Bold)
             }
         }
-    )
+        TextButton(
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(strings.cancelBtn, color = Color(0xFF8E8E93))
+        }
+    }
 }
 
 @Composable
@@ -107,71 +109,68 @@ fun SearchConfigDialog(
         if (inputCode.isBlank()) null else ConfigShareCodec.decode(inputCode)
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF141416),
-        shape = RoundedCornerShape(22.dp),
-        title = { Text(strings.searchConfigTitle, color = Color.White, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedTextField(
-                    value = inputCode,
-                    onValueChange = { inputCode = it },
-                    placeholder = { Text(strings.searchConfigHint, color = Color(0xFF636366), fontSize = 12.sp) },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF007AFF),
-                        unfocusedBorderColor = Color(0xFF2C2C2E)
-                    ),
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                when (decodedResult) {
-                    is DecodeConfigResult.Success -> {
-                        Text(strings.previewWillActivate, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        decodedResult.config.toReadableList(strings).forEach { line ->
-                            Text("• $line", color = Color(0xFF30D158), fontSize = 11.sp)
-                        }
+    GlassDialog(onDismissRequest = onDismiss, heightFraction = null) {
+        Text(strings.searchConfigTitle, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedTextField(
+            value = inputCode,
+            onValueChange = { inputCode = it },
+            placeholder = { Text(strings.searchConfigHint, color = Color(0xFF636366), fontSize = 12.sp) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedBorderColor = Color(0xFF007AFF),
+                unfocusedBorderColor = Color(0xFF2C2C2E)
+            ),
+            maxLines = 4,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 320.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            when (decodedResult) {
+                is DecodeConfigResult.Success -> {
+                    Text(strings.previewWillActivate, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    decodedResult.config.toReadableList(strings).forEach { line ->
+                        Text("• $line", color = Color(0xFF30D158), fontSize = 11.sp)
                     }
-                    DecodeConfigResult.InvalidCode -> {
-                        Text(strings.invalidCodeError, color = Color(0xFFFF453A), fontSize = 12.sp)
-                    }
-                    DecodeConfigResult.NewerVersionRequired -> {
-                        Text(strings.newerVersionError, color = Color(0xFFFF9500), fontSize = 12.sp)
-                    }
-                    null -> {}
                 }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val res = decodedResult as? DecodeConfigResult.Success
-                    if (res != null) {
-                        onApply(res.config)
-                        onDismiss()
-                    }
-                },
-                enabled = decodedResult is DecodeConfigResult.Success,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-            ) {
-                Text(strings.applyConfigBtn, fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
-            ) {
-                Text(strings.cancelBtn, color = Color.White)
+                DecodeConfigResult.InvalidCode -> {
+                    Text(strings.invalidCodeError, color = Color(0xFFFF453A), fontSize = 12.sp)
+                }
+                DecodeConfigResult.NewerVersionRequired -> {
+                    Text(strings.newerVersionError, color = Color(0xFFFF9500), fontSize = 12.sp)
+                }
+                null -> {}
             }
         }
-    )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = {
+                val res = decodedResult as? DecodeConfigResult.Success
+                if (res != null) {
+                    onApply(res.config)
+                    onDismiss()
+                }
+            },
+            enabled = decodedResult is DecodeConfigResult.Success,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+        ) {
+            Text(strings.applyConfigBtn, fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
+        ) {
+            Text(strings.cancelBtn, color = Color.White)
+        }
+    }
 }
 
 /**

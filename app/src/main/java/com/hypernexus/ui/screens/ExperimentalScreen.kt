@@ -393,64 +393,64 @@ private fun AppSearchPickerDialog(
 
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF141416),
-        title = { Text(title, color = Color.White, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(strings.expSearchPlaceholder, color = Color(0xFF8E8E93), fontSize = 12.sp) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                LazyColumn(modifier = Modifier.height(260.dp)) {
-                    items(filtered, key = { it.packageName }, contentType = { "picker_app" }) { app ->
-                        Row(
+    GlassDialog(onDismissRequest = onDismiss) {
+        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(strings.expSearchPlaceholder, color = Color(0xFF8E8E93), fontSize = 12.sp) },
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+                items(filtered, key = { it.packageName }, contentType = { "picker_app" }) { app ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(app) }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Point 3: Show real app icon
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onSelect(app) }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            // Point 3: Show real app icon
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                app.icon?.let { icon ->
-                                    androidx.compose.foundation.Image(
-                                        bitmap = icon,
-                                        contentDescription = app.appName,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))
-                                    )
-                                } ?: Text(
-                                    text = app.appName.take(2).uppercase(),
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp
+                            app.icon?.let { icon ->
+                                androidx.compose.foundation.Image(
+                                    bitmap = icon,
+                                    contentDescription = app.appName,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))
                                 )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(app.appName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Text(app.packageName, color = Color(0xFF8E8E93), fontSize = 10.sp)
-                            }
+                            } ?: Text(
+                                text = app.appName.take(2).uppercase(),
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(app.appName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(app.packageName, color = Color(0xFF8E8E93), fontSize = 10.sp)
                         }
                     }
                 }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(strings.assistantCloseBtn, color = Color(0xFF8E8E93)) }
         }
-    )
+        Spacer(modifier = Modifier.height(12.dp))
+        TextButton(
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text(strings.assistantCloseBtn, color = Color(0xFF8E8E93)) }
+    }
 }

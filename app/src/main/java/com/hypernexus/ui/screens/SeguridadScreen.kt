@@ -46,6 +46,7 @@ import com.hypernexus.services.HyperNexusVpnService
 import com.hypernexus.ui.HyperNexusViewModel
 import com.hypernexus.ui.components.CyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
+import com.hypernexus.ui.components.GlassDialog
 import com.hypernexus.ui.components.IOSSwitch
 import com.hypernexus.ui.components.IOSSwitchTile
 import kotlinx.coroutines.Dispatchers
@@ -605,71 +606,67 @@ fun SeguridadScreen(
     }
 
     if (showGamePickerModal) {
-        AlertDialog(
-            onDismissRequest = { showGamePickerModal = false },
-            containerColor = Color(0xFF1C1C1E),
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.border(1.dp, Color(0xFF00E5FF).copy(alpha = 0.5f), RoundedCornerShape(20.dp)),
-            title = {
-                Text(
-                    text = "Elegir Juego (${memoizedGames.size} encontrados)",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 350.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(
-                        items = memoizedGames,
-                        key = { it.packageName },
-                        contentType = { "premium_node" }
-                    ) { game ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (selectedTargetGame?.packageName == game.packageName) Color(0xFF00E5FF).copy(alpha = 0.15f) else Color.Transparent)
-                                .clickable {
-                                    selectedTargetGame = game
-                                    viewModel.selectVpnTarget(game.packageName)
-                                    showGamePickerModal = false
-                                }
-                                .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (game.icon != null) {
-                                val bmp = game.icon
-                                Spacer(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .drawWithCache {
-                                            val dst = IntSize(size.width.toInt(), size.height.toInt())
-                                            onDrawBehind {
-                                                drawImage(image = bmp, dstSize = dst)
-                                            }
-                                        }
-                                )
-                            } else {
-                                Icon(Icons.Default.SportsEsports, null, tint = Color.White, modifier = Modifier.size(22.dp))
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(game.appName, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text(game.packageName, color = Color(0xFF8E8E93), fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                            }
+        GlassDialog(onDismissRequest = { showGamePickerModal = false }) {
+            Text(
+                text = "Elegir Juego (${memoizedGames.size} encontrados)",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+            items(
+                items = memoizedGames,
+                key = { it.packageName },
+                contentType = { "premium_node" }
+            ) { game ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (selectedTargetGame?.packageName == game.packageName) Color(0xFF00E5FF).copy(alpha = 0.15f) else Color.Transparent)
+                        .clickable {
+                            selectedTargetGame = game
+                            viewModel.selectVpnTarget(game.packageName)
+                            showGamePickerModal = false
                         }
+                        .padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (game.icon != null) {
+                        val bmp = game.icon
+                        Spacer(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .drawWithCache {
+                                    val dst = IntSize(size.width.toInt(), size.height.toInt())
+                                    onDrawBehind {
+                                        drawImage(image = bmp, dstSize = dst)
+                                    }
+                                }
+                        )
+                    } else {
+                        Icon(Icons.Default.SportsEsports, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(game.appName, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text(game.packageName, color = Color(0xFF8E8E93), fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showGamePickerModal = false }) {
-                    Text(strings.assistantCloseBtn, color = Color(0xFF00E5FF))
-                }
             }
-        )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(
+                onClick = { showGamePickerModal = false },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(strings.assistantCloseBtn, color = Color(0xFF00E5FF))
+            }
+        }
     }
 }

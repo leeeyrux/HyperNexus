@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -83,97 +84,102 @@ fun SmartAssistantDialog(
         if (enableLowPowerDoze) add("• Ahorro profundo en reposo (Doze)")
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF141416),
-        shape = RoundedCornerShape(22.dp),
-        icon = {
-            Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFF00E5FF), modifier = Modifier.size(32.dp))
-        },
-        title = {
-            Text(strings.assistantTitle, color = Color.White, fontWeight = FontWeight.Bold)
-        },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Detectado: ${totalRamGb}GB RAM • Android ${Build.VERSION.RELEASE} • Vulkan: ${if (supportsVulkan) "Sí" else "No"}",
-                    color = Color(0xFF00E5FF),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+    GlassDialog(onDismissRequest = onDismiss) {
+        Icon(
+            Icons.Default.AutoAwesome,
+            null,
+            tint = Color(0xFF00E5FF),
+            modifier = Modifier.size(32.dp).align(Alignment.CenterHorizontally)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            strings.assistantTitle,
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Detectado: ${totalRamGb}GB RAM • Android ${Build.VERSION.RELEASE} • Vulkan: ${if (supportsVulkan) "Sí" else "No"}",
+                color = Color(0xFF00E5FF),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold
+            )
 
-                Text(strings.assistantGoalQ, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                goals.forEach { goal ->
-                    val selected = selectedGoal == goal
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (selected) Color(0xFF007AFF).copy(alpha = 0.25f) else Color(0xFF2C2C2E))
-                            .clickable { selectedGoal = goal }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Text(goal, color = if (selected) Color.White else Color(0xFFB0B0B5), fontSize = 12.sp)
-                    }
-                }
-
-                Text(strings.assistantProblemQ, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                problems.forEach { prob ->
-                    val selected = selectedProblem == prob
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (selected) Color(0xFF30D158).copy(alpha = 0.25f) else Color(0xFF2C2C2E))
-                            .clickable { selectedProblem = prob }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Text(prob, color = if (selected) Color.White else Color(0xFFB0B0B5), fontSize = 12.sp)
-                    }
-                }
-
-                Text(
-                    text = simpleExplanation,
-                    color = Color(0xFF00E5FF),
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp
-                )
-
-                Text("Se va a activar:", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                previewItems.forEach { item ->
-                    Text(item, color = Color(0xFF30D158), fontSize = 11.sp, lineHeight = 14.sp)
+            Text(strings.assistantGoalQ, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            goals.forEach { goal ->
+                val selected = selectedGoal == goal
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (selected) Color(0xFF007AFF).copy(alpha = 0.25f) else Color(0xFF2C2C2E))
+                        .clickable { selectedGoal = goal }
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(goal, color = if (selected) Color.White else Color(0xFFB0B0B5), fontSize = 12.sp)
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    viewModel.applySmartAssistantProfile(
-                        renderer = recommendedRenderer,
-                        enableHwuiEgl = enableHwuiEgl,
-                        enableZram = enableZram,
-                        enableRamPurger = enableRamPurger,
-                        disableGlass = disableGlass,
-                        enableLowPowerDoze = enableLowPowerDoze
-                    )
-                    Toast.makeText(context, strings.assistantAppliedMsg, Toast.LENGTH_LONG).show()
-                    onDismiss()
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-            ) {
-                Text(strings.assistantApplyBtn, fontWeight = FontWeight.Bold)
+
+            Text(strings.assistantProblemQ, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            problems.forEach { prob ->
+                val selected = selectedProblem == prob
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (selected) Color(0xFF30D158).copy(alpha = 0.25f) else Color(0xFF2C2C2E))
+                        .clickable { selectedProblem = prob }
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(prob, color = if (selected) Color.White else Color(0xFFB0B0B5), fontSize = 12.sp)
+                }
             }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
-            ) {
-                Text(strings.assistantCloseBtn, color = Color.White)
+
+            Text(
+                text = simpleExplanation,
+                color = Color(0xFF00E5FF),
+                fontSize = 11.sp,
+                lineHeight = 15.sp
+            )
+
+            Text("Se va a activar:", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            previewItems.forEach { item ->
+                Text(item, color = Color(0xFF30D158), fontSize = 11.sp, lineHeight = 14.sp)
             }
         }
-    )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                viewModel.applySmartAssistantProfile(
+                    renderer = recommendedRenderer,
+                    enableHwuiEgl = enableHwuiEgl,
+                    enableZram = enableZram,
+                    enableRamPurger = enableRamPurger,
+                    disableGlass = disableGlass,
+                    enableLowPowerDoze = enableLowPowerDoze
+                )
+                Toast.makeText(context, strings.assistantAppliedMsg, Toast.LENGTH_LONG).show()
+                onDismiss()
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+        ) {
+            Text(strings.assistantApplyBtn, fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
+        ) {
+            Text(strings.assistantCloseBtn, color = Color.White)
+        }
+    }
 }

@@ -262,6 +262,18 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    /** Borra TODA la configuración por juego (perfiles + marcas + añadidos
+     *  + ocultos). Lo usa "Restablecer Todo" para que no quede ningún
+     *  ajuste aplicado en "Configura tu juego". */
+    suspend fun clearAllGameProfiles() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.GAME_PROFILES_JSON] = ""
+            prefs[Keys.OPTIMIZED_PACKAGES] = emptySet()
+            prefs[Keys.ADDED_GAME_PACKAGES] = emptySet()
+            prefs[Keys.HIDDEN_GAME_PACKAGES] = emptySet()
+        }
+    }
+
     /** Oculta un juego de la lista (para traerlo de vuelta: "+ Añadir juego"). */
     suspend fun hideGamePackage(packageName: String) {
         context.dataStore.edit { prefs ->

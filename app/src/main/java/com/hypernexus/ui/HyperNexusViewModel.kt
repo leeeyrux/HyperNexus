@@ -322,6 +322,10 @@ class HyperNexusViewModel(
             repository.updateFastTouch(false)
             repository.updateHighPerformance(false)
             togglePrivateDns(false)
+
+            // 6. Perfiles por juego: quita también los ajustes aplicados
+            // en "Configura tu juego" (perfiles, marcas y añadidos).
+            repository.clearAllGameProfiles()
         }
     }
 
