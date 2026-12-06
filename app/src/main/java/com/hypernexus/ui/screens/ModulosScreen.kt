@@ -48,6 +48,7 @@ fun ModulosScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val glassEffectEnabled = uiState.glassEffectEnabled
@@ -131,9 +132,9 @@ fun ModulosScreen(
 
                 val fileName = it.lastPathSegment?.substringAfterLast("/") ?: "custom_mod.sh"
                 viewModel.installCustomModule("$fileName:::$content")
-                Toast.makeText(context, "Módulo '$fileName' cargado con éxito", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, strings.modLoadedToast.format(fileName), Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(context, "Error al leer archivo: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, strings.modReadErrorToast.format(e.message), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -148,8 +149,8 @@ fun ModulosScreen(
         item(key = "mod_header", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 0, itemKey = "mod_header") {
                 Column {
-                    Text("Módulos", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Instala scripts .sh y ve su salida v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.modScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(strings.modScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -164,14 +165,14 @@ fun ModulosScreen(
                 ) {
                     Icon(Icons.Default.FileOpen, null)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text("Instalar Módulo desde Almacenamiento (.sh / .txt)", fontWeight = FontWeight.Bold)
+                    Text(strings.modInstallTitle, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
         if (uiState.installedModulePaths.isNotEmpty()) {
             item(key = "mod_custom_title", contentType = "premium_node") {
-                Text("Módulos Personalizados (${uiState.installedModulePaths.size})", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(strings.modCustomTitle.format(uiState.installedModulePaths.size), style = MaterialTheme.typography.titleMedium, color = Color.White)
             }
 
             items(
@@ -249,7 +250,7 @@ fun ModulosScreen(
         }
 
         item(key = "mod_presets_title", contentType = "premium_node") {
-            Text("Sugerencias de Inyección Rápida", style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(strings.modQuickTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
         }
 
         items(

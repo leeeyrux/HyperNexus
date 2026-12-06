@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
             val target = pendingVpnTargetPackage ?: ""
             executeVpnStart(target)
         } else {
-            Toast.makeText(this, "Permiso de túnel VPN cancelado", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.vpn_permission_toast), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
     private fun executeVpnStart(targetPackage: String) {
         try {
             viewModel.toggleVpnTunnel(this, targetPackage, true)
-            Toast.makeText(this, "Gaming VPN Conectado", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.vpn_connected_toast), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Timber.e(e, "Error al iniciar servicio VPN")
         }
@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
     private fun executeVpnStop() {
         try {
             viewModel.toggleVpnTunnel(this, "", false)
-            Toast.makeText(this, "Túnel VPN Desconectado", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.vpn_disconnected_toast), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Timber.e(e, "Error al detener servicio VPN")
         }
@@ -309,8 +309,8 @@ fun HyperNexusApp(
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { updateUrl = null },
                     containerColor = Color(0xFF141416),
-                    title = { Text("Actualización disponible ($updateVersionName)", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
-                    text = { Text("Hay una nueva versión de HyperNexus lista para descargar.", color = Color(0xFFB0B0B5)) },
+                    title = { Text(strings.dlgUpdateAvailable.format(updateVersionName), color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+                    text = { Text(strings.dlgUpdateText, color = Color(0xFFB0B0B5)) },
                     confirmButton = {
                         Button(
                             onClick = {
@@ -319,12 +319,12 @@ fun HyperNexusApp(
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
                         ) {
-                            Text("Actualizar", color = Color.White)
+                            Text(strings.dlgUpdateBtn, color = Color.White)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { updateUrl = null }) {
-                            Text("Luego", color = Color(0xFF8E8E93))
+                            Text(strings.dlgUpdateLater, color = Color(0xFF8E8E93))
                         }
                     }
                 )
@@ -359,7 +359,7 @@ fun HyperNexusApp(
             ) {
                 Icon(
                     imageVector = androidx.compose.material.icons.Icons.Default.AutoAwesome,
-                    contentDescription = "Asistente Inteligente",
+                    contentDescription = strings.assistantTitle,
                     modifier = Modifier.size(24.dp)
                 )
             }

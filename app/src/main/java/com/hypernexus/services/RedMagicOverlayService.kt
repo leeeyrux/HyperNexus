@@ -83,7 +83,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
         createNotificationChannel()
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("HyperNexus Red Magic HUD")
-            .setContentText("Overlay de métricas activo")
+            .setContentText(getString(R.string.overlay_metrics_active))
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setOngoing(true)
             .build()

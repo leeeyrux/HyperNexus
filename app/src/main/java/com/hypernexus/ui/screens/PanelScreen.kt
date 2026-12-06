@@ -49,6 +49,7 @@ fun PanelScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val hardwareMonitor = remember { HardwareMonitor(context) }
     val specs = remember { hardwareMonitor.getStaticSpecs() }
     val glassEffectEnabled = viewModel.uiState.collectAsState().value?.glassEffectEnabled ?: false
@@ -86,7 +87,7 @@ fun PanelScreen(
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "No se encontró navegador", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, strings.panelNoBrowser, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -132,7 +133,7 @@ fun PanelScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("HyperNexus", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("Hub de Telemetría v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                            Text(strings.panelHubTitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                         }
                     }
                 }
@@ -143,7 +144,7 @@ fun PanelScreen(
             CyberGlowEntranceWrapper(index = 1, itemKey = "panel_social") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
-                        Text("Canales Oficiales y Soporte", style = MaterialTheme.typography.labelMedium, color = Color(0xFF8E8E93))
+                        Text(strings.panelChannelsTitle, style = MaterialTheme.typography.labelMedium, color = Color(0xFF8E8E93))
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -187,14 +188,14 @@ fun PanelScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Wifi, null, tint = electricBlue, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Telemetría de Conectividad en Vivo", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.panelLiveTelemetry, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
 
                         val netData = telemetrySnapshot?.networkData
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
-                                Text("Latencia Ping", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
+                                Text(strings.panelPingLatency, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
                                 val pingVal = netData?.pingMs ?: -1
                                 Text(
                                     text = if (pingVal > 0) "$pingVal ms" else "-- ms",
@@ -204,11 +205,11 @@ fun PanelScreen(
                                 )
                             }
                             Column {
-                                Text("Potencia de Señal", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
+                                Text(strings.panelSignalPower, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
                                 Text(netData?.signalStrengthDbm ?: "- dBm", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                             }
                             Column {
-                                Text("Tipo de Enlace", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
+                                Text(strings.panelLinkType, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
                                 Text(netData?.connectionType ?: "Verificando...", style = MaterialTheme.typography.titleMedium, color = electricBlue, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -225,7 +226,7 @@ fun PanelScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.BatteryChargingFull, null, tint = accentGreen, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Telemetría Energética de Batería", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.panelBatteryTelemetry, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -244,7 +245,7 @@ fun PanelScreen(
                                 TelemetryField(label = "Tecnología Química", value = b.technology)
                                 TelemetryField(label = "Capacidad Máx.", value = "4,500 - 5,000 mAh")
                             }
-                        } ?: Text("Cargando sensores de energía...", color = Color(0xFF8E8E93), fontSize = 12.sp)
+                        } ?: Text(strings.panelLoadingSensors, color = Color(0xFF8E8E93), fontSize = 12.sp)
                     }
                 }
             }
@@ -258,7 +259,7 @@ fun PanelScreen(
                         Icon(Icons.Default.Memory, null, tint = electricBlue, modifier = Modifier.size(32.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Memoria RAM", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.panelRamTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "$ramUsedMb MB / $ramTotalMb MB",

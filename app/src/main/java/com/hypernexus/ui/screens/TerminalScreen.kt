@@ -39,6 +39,7 @@ fun TerminalScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val glassEffectEnabled = uiState.glassEffectEnabled
@@ -160,14 +161,14 @@ fun TerminalScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Consola Shizuku v2.0.0", style = MaterialTheme.typography.titleSmall, color = Color.White)
+                            Text(strings.termScreenTitle, style = MaterialTheme.typography.titleSmall, color = Color.White)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
                                 val termContext = LocalContext.current
                                 IconButton(
                                     onClick = {
                                         clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(consoleLogs))
-                                        Toast.makeText(termContext, "Salida copiada", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(termContext, strings.termCopiedToast, Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.size(24.dp)
                                 ) {
@@ -233,7 +234,7 @@ fun TerminalScreen(
                     OutlinedTextField(
                         value = inputCommand,
                         onValueChange = { inputCommand = it },
-                        placeholder = { Text("Ej. setprop debug.sf.hw 1", fontSize = 12.sp, color = Color(0xFF636366)) },
+                        placeholder = { Text(strings.termExamplePlaceholder, fontSize = 12.sp, color = Color(0xFF636366)) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -252,7 +253,7 @@ fun TerminalScreen(
                         onClick = {
                             if (inputCommand.isNotBlank()) {
                                 viewModel.toggleFavoriteCommand(inputCommand.trim())
-                                Toast.makeText(context, "Favorito actualizado", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, strings.termFavUpdatedToast, Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier
@@ -263,7 +264,7 @@ fun TerminalScreen(
                         val isFav = uiState.favoriteCommands.contains(inputCommand.trim())
                         Icon(
                             imageVector = if (isFav) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Favorito",
+                            contentDescription = strings.termFavDesc,
                             tint = if (isFav) Color(0xFFFF9500) else Color.White
                         )
                     }
@@ -292,7 +293,7 @@ fun TerminalScreen(
 
         if (uiState.favoriteCommands.isNotEmpty()) {
             item(key = "term_favs_title", contentType = "premium_node") {
-                Text("Comandos Guardados", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(strings.termSavedTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
             }
             items(
                 items = uiState.favoriteCommands.toList(),
@@ -324,7 +325,7 @@ fun TerminalScreen(
         }
 
         item(key = "term_presets_title", contentType = "premium_node") {
-            Text("Comandos Útiles Predefinidos", style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(strings.termPredefinedTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
         }
 
         items(

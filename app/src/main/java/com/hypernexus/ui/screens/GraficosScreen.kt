@@ -38,6 +38,7 @@ fun GraficosScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
@@ -77,8 +78,8 @@ fun GraficosScreen(
         item(key = "graf_header", contentType = "premium_card_node") {
             CyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
                 Column {
-                    Text("Gráficos", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Motor gráfico v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.gfxScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(strings.gfxScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -113,7 +114,7 @@ fun GraficosScreen(
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Motor de Renderizado", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.gfxRendererTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                             Text(uiState.graphicsRenderer ?: "Ninguno", color = Color(0xFF007AFF), fontSize = 12.sp)
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -128,7 +129,7 @@ fun GraficosScreen(
                                     .background(if (isSelected) Color(0xFF007AFF).copy(alpha = 0.15f) else Color(0xFF1C1C1E))
                                     .clickable {
                                         viewModel.setGraphicsRenderer(key)
-                                        Toast.makeText(context, "Motor: $key", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.gfxEngineToast.format(key), Toast.LENGTH_SHORT).show()
                                     }
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -157,7 +158,7 @@ fun GraficosScreen(
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Cómo Dibuja la Pantalla", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.gfxCompositionTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                             Text(uiState.compositionType ?: "Ninguna", color = Color(0xFF007AFF), fontSize = 12.sp)
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -167,7 +168,7 @@ fun GraficosScreen(
                                 Button(
                                     onClick = {
                                         viewModel.setCompositionType(comp)
-                                        Toast.makeText(context, "Modo: $comp", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.gfxModeToast.format(comp), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f).height(40.dp),
                                     shape = RoundedCornerShape(10.dp),

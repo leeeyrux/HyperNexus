@@ -24,6 +24,7 @@ import com.hypernexus.data.DecodeConfigResult
 import com.hypernexus.data.GameProfile
 import com.hypernexus.data.NexusSettings
 import com.hypernexus.data.SharedConfigData
+import com.hypernexus.ui.theme.AppStrings
 import com.hypernexus.ui.theme.LocalAppStrings
 
 @Composable
@@ -66,7 +67,7 @@ fun ShareConfigDialog(
                 OutlinedButton(
                     onClick = {
                         clipboard.setText(AnnotatedString(code))
-                        Toast.makeText(context, "Código copiado", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.shareCopiedToast, Toast.LENGTH_SHORT).show()
                     },
                     border = BorderStroke(1.dp, Color(0xFF007AFF))
                 ) {
@@ -133,7 +134,7 @@ fun SearchConfigDialog(
                 when (decodedResult) {
                     is DecodeConfigResult.Success -> {
                         Text(strings.previewWillActivate, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        decodedResult.config.toReadableList().forEach { line ->
+                        decodedResult.config.toReadableList(strings).forEach { line ->
                             Text("• $line", color = Color(0xFF30D158), fontSize = 11.sp)
                         }
                     }
@@ -171,4 +172,35 @@ fun SearchConfigDialog(
             }
         }
     )
+}
+
+/**
+ * Vista previa de "Esto va a activar" en el idioma de la app. Antes vivía
+ * en la capa de datos con los textos en español fijo; ahora se construye
+ * aquí, donde sí hay acceso a los strings traducidos.
+ */
+private fun SharedConfigData.toReadableList(strings: AppStrings): List<String> = buildList {
+    if (refreshRate > 0) add(strings.previewHz.format(refreshRate))
+    windowScale?.let { add(strings.previewWinAnim.format(if (it == 0f) "0x" else "${it}x")) }
+    transitionScale?.let { add(strings.previewTransAnim.format(if (it == 0f) "0x" else "${it}x")) }
+    animatorScale?.let { add(strings.previewAnimAnim.format(if (it == 0f) "0x" else "${it}x")) }
+    if (disableHwOverlays) add(strings.previewNoOverlays)
+    if (hwuiEglOptimized) add(strings.previewHwuiEgl)
+    if (fixedPerformanceMode) add(strings.previewFixedPerf)
+    if (compositionType.isNotBlank() && compositionType != "default") add(strings.previewComposition.format(compositionType.uppercase()))
+    if (graphicsRenderer.isNotBlank() && graphicsRenderer != "default") add(strings.previewRenderer.format(graphicsRenderer))
+    if (sfHardwareAccel) add(strings.previewSfAccel)
+    if (fluidGraphics) add(strings.previewFluid)
+    if (zramGamer) add(strings.previewZram)
+    if (thresholdRamPurger) add(strings.previewRamPurger)
+    if (privateDnsEnabled) add(strings.previewDns)
+    if (dohAntiThrottling) add(strings.previewDoh)
+    gameProfiles.forEach { (pkg, profile) ->
+        val shortName = pkg.substringAfterLast(".")
+        val res = if (profile.resolution == "auto") strings.autoOption else profile.resolution
+        val hz = if (profile.hz == 0) strings.autoOption else "${profile.hz}Hz"
+        val fps = if (profile.fps == 0) strings.autoOption else "${profile.fps} FPS"
+        add(strings.previewGame.format(shortName, res, hz, fps))
+    }
+    if (isEmpty()) add(strings.previewEmpty)
 }

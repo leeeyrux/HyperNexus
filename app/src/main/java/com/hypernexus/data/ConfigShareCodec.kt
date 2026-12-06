@@ -28,33 +28,7 @@ data class SharedConfigData(
     val dohAntiThrottling: Boolean,
     /** Perfiles por juego (puede venir vacío en códigos viejos). */
     val gameProfiles: Map<String, GameProfile> = emptyMap()
-) {
-    fun toReadableList(): List<String> = buildList {
-        if (refreshRate > 0) add("Hz de Pantalla: ${refreshRate}Hz")
-        windowScale?.let { add("Animación Ventanas: ${if (it == 0f) "0x" else "${it}x"}") }
-        transitionScale?.let { add("Animación Transición: ${if (it == 0f) "0x" else "${it}x"}") }
-        animatorScale?.let { add("Animación General: ${if (it == 0f) "0x" else "${it}x"}") }
-        if (disableHwOverlays) add("GPU Directa (sin capas)")
-        if (hwuiEglOptimized) add("Optimización Extrema HWUI / EGL")
-        if (fixedPerformanceMode) add("Rendimiento Fijo (Android 11+)")
-        if (compositionType.isNotBlank() && compositionType != "default") add("Dibujo de Pantalla: ${compositionType.uppercase()}")
-        if (graphicsRenderer.isNotBlank() && graphicsRenderer != "default") add("Renderizado: $graphicsRenderer")
-        if (sfHardwareAccel) add("Aceleración Hardware (SF)")
-        if (fluidGraphics) add("Gráficos Fluidos (VSync)")
-        if (zramGamer) add("ZRAM para Juegos")
-        if (thresholdRamPurger) add("Limpieza Auto (RAM < 15%)")
-        if (privateDnsEnabled) add("DNS Privado Rápido (1.1.1.1)")
-        if (dohAntiThrottling) add("Anti-Lentitud Red (DoH)")
-        gameProfiles.forEach { (pkg, profile) ->
-            val shortName = pkg.substringAfterLast(".")
-            val res = if (profile.resolution == "auto") "Auto" else profile.resolution
-            val hz = if (profile.hz == 0) "Auto" else "${profile.hz}Hz"
-            val fps = if (profile.fps == 0) "Auto" else "${profile.fps} FPS"
-            add("Juego $shortName: $res, $hz, $fps")
-        }
-        if (isEmpty()) add("Configuración base (sin tweaks activos)")
-    }
-}
+)
 
 object ConfigShareCodec {
     private const val CURRENT_FORMAT_VERSION = 2

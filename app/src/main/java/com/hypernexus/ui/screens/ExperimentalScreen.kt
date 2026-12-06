@@ -203,7 +203,7 @@ fun ExperimentalScreen(
                         )
                         Icon(
                             Icons.Default.ChevronRight, 
-                            contentDescription = "Navegar a perfil de ${game.appName}",
+                            contentDescription = strings.expNavigateProfile.format(game.appName),
                             tint = Color(0xFF8E8E93)
                         )
                     }

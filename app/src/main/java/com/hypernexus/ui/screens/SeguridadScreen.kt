@@ -61,6 +61,7 @@ fun SeguridadScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
@@ -188,8 +189,8 @@ fun SeguridadScreen(
         item(key = "seg_header", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 0, itemKey = "seg_header") {
                 Column {
-                    Text("Seguridad & Red", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Limpieza, DNS, VPN v2.0.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.secScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(strings.secScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -227,7 +228,7 @@ fun SeguridadScreen(
                                         }
                                         scannedAppPackageName = "cache-limpiada: Sistema optimizado"
                                         isBoosterClearing = false
-                                        Toast.makeText(context, "Gaming Booster: Memoria Depurada", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.secBoosterToast, Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
@@ -560,28 +561,28 @@ fun SeguridadScreen(
                                 viewModel.privilegedActions.killBackgroundApps()
                                 viewModel.privilegedActions.clearSmartCache()
                                 storageData = hardwareMonitor.getStorageTelemetry()
-                                Toast.makeText(context, "RAM Liberada", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, strings.secRamFreedToast, Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
                     ) {
-                        Text("Limpiar RAM", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(strings.secCleanRamBtn, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Button(
                         onClick = {
                             scope.launch {
                                 viewModel.privilegedActions.enableGamingMode()
-                                Toast.makeText(context, "Modo Juego Activado", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, strings.secGameModeToast, Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9500))
                     ) {
-                        Text("Modo Juego", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(strings.secGameModeBtn, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Button(
@@ -594,7 +595,7 @@ fun SeguridadScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676))
                     ) {
-                        Text("Optimizar Ping", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                        Text(strings.secOptimizePingBtn, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Black)
                     }
                 }
             }
@@ -666,7 +667,7 @@ fun SeguridadScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showGamePickerModal = false }) {
-                    Text("Cerrar", color = Color(0xFF00E5FF))
+                    Text(strings.assistantCloseBtn, color = Color(0xFF00E5FF))
                 }
             }
         )
