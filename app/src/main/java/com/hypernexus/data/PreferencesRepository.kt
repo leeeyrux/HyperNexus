@@ -63,7 +63,8 @@ data class NexusSettings(
     val gameProfilesJson: String = "",
     val hibernatedApps: Set<String> = emptySet(),
     val addedGamePackages: Set<String> = emptySet(),
-    val optimizedPackages: Set<String> = emptySet()
+    val optimizedPackages: Set<String> = emptySet(),
+    val hiddenGamePackages: Set<String> = emptySet()
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -119,6 +120,7 @@ class PreferencesRepository(private val context: Context) {
         val HIBERNATED_APPS = stringSetPreferencesKey("hibernated_apps")
         val ADDED_GAME_PACKAGES = stringSetPreferencesKey("added_game_packages")
         val OPTIMIZED_PACKAGES = stringSetPreferencesKey("optimized_packages")
+        val HIDDEN_GAME_PACKAGES = stringSetPreferencesKey("hidden_game_packages")
     }
 
     val settingsFlow: Flow<NexusSettings> = context.dataStore.data
@@ -176,7 +178,8 @@ class PreferencesRepository(private val context: Context) {
                 gameProfilesJson = prefs[Keys.GAME_PROFILES_JSON] ?: "",
                 hibernatedApps = prefs[Keys.HIBERNATED_APPS] ?: emptySet(),
                 addedGamePackages = prefs[Keys.ADDED_GAME_PACKAGES] ?: emptySet(),
-                optimizedPackages = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet()
+                optimizedPackages = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet(),
+                hiddenGamePackages = prefs[Keys.HIDDEN_GAME_PACKAGES] ?: emptySet()
             )
         }
 
@@ -242,8 +245,10 @@ class PreferencesRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             val current = GameProfileStore.parse(prefs[Keys.GAME_PROFILES_JSON] ?: "")
             prefs[Keys.GAME_PROFILES_JSON] = GameProfileStore.serialize(current + (packageName to profile))
+            // La marca "Optimizado" sigue al interruptor: si el perfil está
+            // desactivado (applyOnLaunch = false) el juego NO queda optimizado.
             val opt = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet()
-            prefs[Keys.OPTIMIZED_PACKAGES] = opt + packageName
+            prefs[Keys.OPTIMIZED_PACKAGES] = if (profile.applyOnLaunch) opt + packageName else opt - packageName
         }
     }
 
@@ -257,10 +262,28 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    /** Oculta un juego de la lista (para traerlo de vuelta: "+ Añadir juego"). */
+    suspend fun hideGamePackage(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val cur = prefs[Keys.HIDDEN_GAME_PACKAGES] ?: emptySet()
+            prefs[Keys.HIDDEN_GAME_PACKAGES] = cur + packageName
+        }
+    }
+
+    suspend fun unhideGamePackage(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val cur = prefs[Keys.HIDDEN_GAME_PACKAGES] ?: emptySet()
+            prefs[Keys.HIDDEN_GAME_PACKAGES] = cur - packageName
+        }
+    }
+
     suspend fun addAddedGamePackage(packageName: String) {
         context.dataStore.edit { prefs ->
             val cur = prefs[Keys.ADDED_GAME_PACKAGES] ?: emptySet()
             prefs[Keys.ADDED_GAME_PACKAGES] = cur + packageName
+            // Volver a añadir un juego oculto lo trae de vuelta a la lista.
+            val hidden = prefs[Keys.HIDDEN_GAME_PACKAGES] ?: emptySet()
+            prefs[Keys.HIDDEN_GAME_PACKAGES] = hidden - packageName
         }
     }
 

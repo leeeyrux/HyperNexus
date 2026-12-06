@@ -137,11 +137,14 @@ class HyperNexusViewModel(
         }
     }
 
-    /** Quita la configuración de un juego (perfil + marca Optimizado + añadido). */
+    /** Quita un juego de "Configura tu juego" (perfil + marca Optimizado +
+     *  añadido) y lo oculta de la lista. Para traerlo de vuelta, basta
+     *  añadirlo de nuevo con "+ Añadir juego". */
     fun removeGameConfig(packageName: String) {
         viewModelScope.launch {
             repository.removeGameProfile(packageName)
             repository.removeAddedGamePackage(packageName)
+            repository.hideGamePackage(packageName)
         }
     }
 

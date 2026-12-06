@@ -21,6 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.hypernexus.data.GameProfile
 import com.hypernexus.domain.GameTargetApp
 import com.hypernexus.ui.HyperNexusViewModel
@@ -61,221 +63,234 @@ fun GameProfileDialog(
     var applyOnLaunch by remember(app.packageName) { mutableStateOf(savedProfile?.applyOnLaunch ?: true) }
     var showBanInfo by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    // Diálogo grande (casi pantalla completa): el AlertDialog era estrecho
+    // y cortaba los botones de abajo; así cabe todo cómodo.
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF141416),
-        shape = RoundedCornerShape(22.dp),
-        title = {
-            // Cabecera con el logo real del juego (más cálida, estilo de la app)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
-                    contentAlignment = Alignment.Center
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight(0.92f),
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF141416)
+        ) {
+            Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+                // Cabecera con el logo real del juego (más cálida, estilo de la app)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    app.icon?.let { icon ->
-                        androidx.compose.foundation.Image(
-                            bitmap = icon,
-                            contentDescription = app.appName,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
-                        )
-                    } ?: Text(
-                        text = app.appName.take(2).uppercase(),
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(app.appName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
-                    Text(strings.gameProfileApplyOnLaunch, color = Color(0xFF8E8E93), fontSize = 11.sp, maxLines = 1)
-                }
-                IOSSwitch(
-                    checked = applyOnLaunch,
-                    onCheckedChange = { applyOnLaunch = it }
-                )
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // Rendimiento
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(strings.gameProfilePerformance, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    ProfileStepRow(
-                        label = strings.gameProfileResolution,
-                        options = listOf("auto" to strings.autoOption, "720p" to strings.res720p, "1080p" to strings.res1080p),
-                        selectedKey = resolution,
-                        onSelected = { resolution = it }
-                    )
-                    ProfileStepRow(
-                        label = strings.gameProfileHz,
-                        options = listOf("auto" to strings.autoOption, "60" to "60 Hz", "90" to "90 Hz", "120" to "120 Hz", "144" to "144 Hz"),
-                        selectedKey = hz,
-                        onSelected = { hz = it }
-                    )
-                    ProfileStepRow(
-                        label = strings.gameProfileFpsTarget,
-                        options = listOf("auto" to strings.autoOption, "60" to strings.fps60, "90" to strings.fps90, "120" to strings.fps120, "144" to strings.fps144),
-                        selectedKey = fps,
-                        onSelected = { fps = it }
-                    )
-                    ProfileToggleRow(
-                        label = strings.gameProfileDex2oat,
-                        checked = dex2oat,
-                        onCheckedChange = { dex2oat = it }
-                    )
-                    ProfileStepRow(
-                        label = strings.gameProfileAnimations,
-                        options = listOf("auto" to strings.autoOption, "0x" to strings.scale0x, "0.5x" to strings.scale05x, "1x" to strings.scale1x),
-                        selectedKey = animScale,
-                        onSelected = { animScale = it }
-                    )
-                }
-
-                // Red
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(strings.gameProfileNetwork, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    ProfileToggleRow(
-                        label = strings.gameProfileVpnGaming,
-                        checked = vpnGaming,
-                        onCheckedChange = { vpnGaming = it }
-                    )
-                    ProfileToggleRow(
-                        label = strings.gameProfileDoh,
-                        checked = dohEnabled,
-                        onCheckedChange = { dohEnabled = it }
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch(Dispatchers.IO) { viewModel.privilegedActions.optimizePing() }
-                            Toast.makeText(context, strings.expPingOptimized, Toast.LENGTH_SHORT).show()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, Color(0xFF007AFF))
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(strings.gameProfileOptimizePing, color = Color(0xFF007AFF), fontSize = 12.sp)
+                        app.icon?.let { icon ->
+                            androidx.compose.foundation.Image(
+                                bitmap = icon,
+                                contentDescription = app.appName,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                            )
+                        } ?: Text(
+                            text = app.appName.take(2).uppercase(),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
                     }
-                }
-
-                // Antes de jugar
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(strings.gameProfileBeforePlay, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    ProfileToggleRow(
-                        label = strings.gameProfileCleanRam,
-                        checked = cleanRam,
-                        onCheckedChange = { cleanRam = it }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(app.appName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+                        Text(strings.gameProfileApplyOnLaunch, color = Color(0xFF8E8E93), fontSize = 11.sp, maxLines = 1)
+                    }
+                    IOSSwitch(
+                        checked = applyOnLaunch,
+                        onCheckedChange = { applyOnLaunch = it }
                     )
                 }
-
-                // Avanzado
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(strings.gameProfileAdvanced, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    ProfileStepRow(
-                        label = strings.gameProfileGraphicsEngine,
-                        options = listOf("default" to strings.gfxEngineDefault, "angle" to strings.gfxEngineAngle, "original" to strings.gfxEngineOriginal),
-                        selectedKey = graphicsEngine,
-                        onSelected = { graphicsEngine = it }
-                    )
-                    // El controlador tiene textos largos: en vertical a ancho
-                    // completo para que no se recorten ("El de" / "Quitar lo").
-                    ProfileStepRow(
-                        label = strings.gameProfileGameDriver,
-                        options = listOf(
-                            "always" to strings.gameProfileDriverAlways,
-                            "original" to strings.gameProfileDriverOriginal,
-                            "angle" to strings.gameProfileDriverAngle,
-                            "remove" to strings.gameProfileDriverRemove
-                        ),
-                        selectedKey = gameDriver,
-                        onSelected = { gameDriver = it },
-                        vertical = true
-                    )
-                }
-
-                // ¿Es baneable?
+                Spacer(modifier = Modifier.height(16.dp))
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF0F2B1A))
-                        .clickable { showBanInfo = !showBanInfo }
-                        .padding(12.dp)
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Shield, null, tint = Color(0xFF30D158), modifier = Modifier.size(20.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(strings.gameProfileBanTitle, color = Color(0xFF30D158), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(if (showBanInfo) "−" else "+", color = Color(0xFF30D158), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text(strings.gameProfileBanText, color = Color(0xFFB0B0B5), fontSize = 11.sp)
-                    Text(
-                        strings.gameProfileBanWhy,
-                        color = Color(0xFF007AFF),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (showBanInfo) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(strings.gameProfileBanDialogText, color = Color(0xFFB0B0B5), fontSize = 11.sp)
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onShare,
-                    border = BorderStroke(1.dp, Color(0xFFFFD60A))
-                ) {
-                    Text(strings.gameProfileShare, color = Color(0xFFFFD60A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-                Button(
-                    onClick = {
-                        val profile = GameProfile(
-                            resolution = resolution,
-                            hz = if (hz == "auto") 0 else hz.toIntOrNull() ?: 0,
-                            fps = if (fps == "auto") 0 else fps.toIntOrNull() ?: 0,
-                            dex2oat = dex2oat,
-                            animations = animScale,
-                            vpnGaming = vpnGaming,
-                            doh = dohEnabled,
-                            cleanRam = cleanRam,
-                            graphicsEngine = graphicsEngine,
-                            gameDriver = gameDriver,
-                            applyOnLaunch = applyOnLaunch
+                    // Rendimiento
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(strings.gameProfilePerformance, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        ProfileStepRow(
+                            label = strings.gameProfileResolution,
+                            options = listOf("auto" to strings.autoOption, "720p" to strings.res720p, "1080p" to strings.res1080p),
+                            selectedKey = resolution,
+                            onSelected = { resolution = it }
                         )
-                        scope.launch(Dispatchers.IO) {
-                            viewModel.privilegedActions.applyGameMode(app.packageName, profile.effectiveFps(), profile.downscaleFactor())
-                            if (dex2oat) viewModel.privilegedActions.compileAppSpeed(app.packageName)
-                            if (cleanRam) viewModel.privilegedActions.clearSmartCache()
-                            if (profile.hz != 0) viewModel.setRefreshRate(context, profile.hz)
+                        ProfileStepRow(
+                            label = strings.gameProfileHz,
+                            options = listOf("auto" to strings.autoOption, "60" to "60 Hz", "90" to "90 Hz", "120" to "120 Hz", "144" to "144 Hz"),
+                            selectedKey = hz,
+                            onSelected = { hz = it }
+                        )
+                        ProfileStepRow(
+                            label = strings.gameProfileFpsTarget,
+                            options = listOf("auto" to strings.autoOption, "60" to strings.fps60, "90" to strings.fps90, "120" to strings.fps120, "144" to strings.fps144),
+                            selectedKey = fps,
+                            onSelected = { fps = it }
+                        )
+                        ProfileToggleRow(
+                            label = strings.gameProfileDex2oat,
+                            checked = dex2oat,
+                            onCheckedChange = { dex2oat = it }
+                        )
+                        ProfileStepRow(
+                            label = strings.gameProfileAnimations,
+                            options = listOf("auto" to strings.autoOption, "0x" to strings.scale0x, "0.5x" to strings.scale05x, "1x" to strings.scale1x),
+                            selectedKey = animScale,
+                            onSelected = { animScale = it }
+                        )
+                    }
+
+                    // Red
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(strings.gameProfileNetwork, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        ProfileToggleRow(
+                            label = strings.gameProfileVpnGaming,
+                            checked = vpnGaming,
+                            onCheckedChange = { vpnGaming = it }
+                        )
+                        ProfileToggleRow(
+                            label = strings.gameProfileDoh,
+                            checked = dohEnabled,
+                            onCheckedChange = { dohEnabled = it }
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch(Dispatchers.IO) { viewModel.privilegedActions.optimizePing() }
+                                Toast.makeText(context, strings.expPingOptimized, Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, Color(0xFF007AFF))
+                        ) {
+                            Text(strings.gameProfileOptimizePing, color = Color(0xFF007AFF), fontSize = 12.sp)
                         }
-                        Toast.makeText(context, strings.gameProfileSaved.format(app.appName), Toast.LENGTH_SHORT).show()
-                        onSaved(profile)
-                        onDismiss()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-                ) {
-                    Text(strings.gameProfileSave, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+
+                    // Antes de jugar
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(strings.gameProfileBeforePlay, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        ProfileToggleRow(
+                            label = strings.gameProfileCleanRam,
+                            checked = cleanRam,
+                            onCheckedChange = { cleanRam = it }
+                        )
+                    }
+
+                    // Avanzado
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(strings.gameProfileAdvanced, color = Color(0xFF00E5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        ProfileStepRow(
+                            label = strings.gameProfileGraphicsEngine,
+                            options = listOf("default" to strings.gfxEngineDefault, "angle" to strings.gfxEngineAngle, "original" to strings.gfxEngineOriginal),
+                            selectedKey = graphicsEngine,
+                            onSelected = { graphicsEngine = it }
+                        )
+                        // El controlador tiene textos largos: en vertical a ancho
+                        // completo para que no se recorten ("El de" / "Quitar lo").
+                        ProfileStepRow(
+                            label = strings.gameProfileGameDriver,
+                            options = listOf(
+                                "always" to strings.gameProfileDriverAlways,
+                                "original" to strings.gameProfileDriverOriginal,
+                                "angle" to strings.gameProfileDriverAngle,
+                                "remove" to strings.gameProfileDriverRemove
+                            ),
+                            selectedKey = gameDriver,
+                            onSelected = { gameDriver = it },
+                            vertical = true
+                        )
+                    }
+
+                    // ¿Es baneable?
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFF0F2B1A))
+                            .clickable { showBanInfo = !showBanInfo }
+                            .padding(12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Shield, null, tint = Color(0xFF30D158), modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(strings.gameProfileBanTitle, color = Color(0xFF30D158), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Spacer(modifier = Modifier.weight(1f))
+                            Text(if (showBanInfo) "−" else "+", color = Color(0xFF30D158), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(strings.gameProfileBanText, color = Color(0xFFB0B0B5), fontSize = 11.sp)
+                        Text(
+                            strings.gameProfileBanWhy,
+                            color = Color(0xFF007AFF),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (showBanInfo) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(strings.gameProfileBanDialogText, color = Color(0xFFB0B0B5), fontSize = 11.sp)
+                        }
+                    }
                 }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(strings.gameProfileClose, color = Color(0xFF8E8E93))
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = onShare,
+                        border = BorderStroke(1.dp, Color(0xFFFFD60A))
+                    ) {
+                        Text(strings.gameProfileShare, color = Color(0xFFFFD60A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            val profile = GameProfile(
+                                resolution = resolution,
+                                hz = if (hz == "auto") 0 else hz.toIntOrNull() ?: 0,
+                                fps = if (fps == "auto") 0 else fps.toIntOrNull() ?: 0,
+                                dex2oat = dex2oat,
+                                animations = animScale,
+                                vpnGaming = vpnGaming,
+                                doh = dohEnabled,
+                                cleanRam = cleanRam,
+                                graphicsEngine = graphicsEngine,
+                                gameDriver = gameDriver,
+                                applyOnLaunch = applyOnLaunch
+                            )
+                            scope.launch(Dispatchers.IO) {
+                                viewModel.privilegedActions.applyGameMode(app.packageName, profile.effectiveFps(), profile.downscaleFactor())
+                                if (dex2oat) viewModel.privilegedActions.compileAppSpeed(app.packageName)
+                                if (cleanRam) viewModel.privilegedActions.clearSmartCache()
+                                if (profile.hz != 0) viewModel.setRefreshRate(context, profile.hz)
+                            }
+                            Toast.makeText(context, strings.gameProfileSaved.format(app.appName), Toast.LENGTH_SHORT).show()
+                            onSaved(profile)
+                            onDismiss()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+                    ) {
+                        Text(strings.gameProfileSave, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(strings.gameProfileClose, color = Color(0xFF8E8E93))
+                }
             }
         }
-    )
+    }
 }
 
 @Composable

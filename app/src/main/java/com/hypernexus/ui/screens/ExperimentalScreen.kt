@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -48,8 +49,8 @@ fun ExperimentalScreen(
     var allInstalledApps by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
     // Persistencia real (DataStore): antes estos 3 vivían en remember y se
     // perdían al cambiar de pestaña.
-    val optimizedPackages = uiState.optimizedPackages
     val addedGamePackages = uiState.addedGamePackages
+    val hiddenGamePackages = uiState.hiddenGamePackages
     val hibernatedPackages = uiState.hibernatedApps
     val gameProfiles by viewModel.gameProfiles.collectAsState()
 
@@ -71,7 +72,7 @@ fun ExperimentalScreen(
 
     // Lista de juegos = detectados + los que el usuario añadió a mano.
     // Derivada del estado guardado: ya no se resetea al cambiar de pestaña.
-    val gameList = remember(allInstalledApps, addedGamePackages) {
+    val gameList = remember(allInstalledApps, addedGamePackages, hiddenGamePackages) {
         val detected = allInstalledApps.filter { app ->
             knownGameKeywords.any { kw ->
                 app.packageName.contains(kw, ignoreCase = true) || app.appName.contains(kw, ignoreCase = true)
@@ -81,6 +82,7 @@ fun ExperimentalScreen(
             allInstalledApps.firstOrNull { it.packageName == pkg }
         }
         (added + detected).distinctBy { it.packageName }
+            .filterNot { hiddenGamePackages.contains(it.packageName) }
     }
 
     // Apps dormidas resueltas desde las instaladas (se guarda el paquete).
@@ -143,8 +145,12 @@ fun ExperimentalScreen(
             }
         }
 
-        items(gameList, key = { "game_${it.packageName}" }) { game ->
-            val isOpt = optimizedPackages.contains(game.packageName)
+        itemsIndexed(gameList, key = { _, game -> "game_${game.packageName}" }, contentType = { _, _ -> "game_row" }) { index, game ->
+            // "Optimizado" = tiene perfil ACTIVO (interruptor encendido).
+            val isOpt = gameProfiles[game.packageName]?.applyOnLaunch == true
+            // Misma animación de entrada que el resto de la app
+            // (fade + subida, escalonada por posición).
+            CyberGlowEntranceWrapper(index = 2 + index, itemKey = "game_${game.packageName}") {
             GlassCard(glassEnabled = glassEffectEnabled) {
                 Row(
                     modifier = Modifier
@@ -152,9 +158,9 @@ fun ExperimentalScreen(
                         .combinedClickable(
                             onClick = { selectedGameForProfile = game },
                             onLongClick = {
-                                // Quita la configuración del juego (perfil + marca).
-                                // Si es detectado, sigue en la lista como "Sin
-                                // configurar"; si solo estaba añadido, desaparece.
+                                // Quita el juego de la lista (perfil + marca) y lo
+                                // oculta; se puede volver a añadir con el botón
+                                // "+ Añadir juego".
                                 viewModel.removeGameConfig(game.packageName)
                                 Toast.makeText(context, "${game.appName} ${strings.expRemovedFromConfig}", Toast.LENGTH_SHORT).show()
                             }
@@ -208,6 +214,7 @@ fun ExperimentalScreen(
                         )
                     }
                 }
+            }
             }
         }
 
@@ -401,7 +408,7 @@ private fun AppSearchPickerDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 LazyColumn(modifier = Modifier.height(260.dp)) {
-                    items(filtered, key = { it.packageName }) { app ->
+                    items(filtered, key = { it.packageName }, contentType = { "picker_app" }) { app ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

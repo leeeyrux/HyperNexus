@@ -89,4 +89,8 @@ dependencies {
 
     // Tests unitarios (se corren con ./gradlew testDebugUnitTest)
     testImplementation("junit:junit:4.13.2")
+    // org.json real para los tests: en la JVM el org.json de Android es solo
+    // un "stub" que lanza RuntimeException; sin esta librería los 10 tests
+    // que tocan JSONObject fallan aunque la app esté bien.
+    testImplementation("org.json:json:20240303")
 }
