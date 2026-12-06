@@ -97,8 +97,9 @@ fun GlassDialog(
         // y el oscurecido con dimAmount. Sin esto el blur nunca se
         // activaba y el diálogo se veía igual que antes.
         val density = LocalDensity.current
+        val view = LocalView.current
         SideEffect {
-            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+            val window = (view.parent as? DialogWindowProvider)?.window
             if (window != null) {
                 val attrs = window.attributes
                 if (blurSupported) {
