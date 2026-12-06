@@ -69,7 +69,7 @@ fun RendimientoScreen(
 
     val dpiOptions = remember { listOf(320, 340, 360, 380, 400, 420, 440, 460, 480, 500) }
     val scaleOptions = remember { listOf(0.0f, 0.5f, 1.0f, 1.5f, 2.0f) }
-    val refreshRates: List<Pair<Int, String>> = remember { listOf(0 to strings.autoOption, 60 to strings.hz_60, 90 to strings.hz_90, 120 to strings.hz_120, 144 to strings.hz_144) }
+    val refreshRates: List<Pair<Int, String>> = remember { listOf(0 to strings.autoOption, 60 to strings.hz60, 90 to strings.hz90, 120 to strings.hz120, 144 to strings.hz144) }
 
     val safeAspectResolutions = remember {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -109,8 +109,6 @@ fun RendimientoScreen(
     // Use persistent state from DataStore instead of volatile memory
     val inputLagBypassActive = uiState.inputLagBypass
     val glassEffectEnabled = uiState.glassEffectEnabled
-
-    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     var showShareConfigDialog by remember { mutableStateOf(false) }
     var showSearchConfigDialog by remember { mutableStateOf(false) }
 

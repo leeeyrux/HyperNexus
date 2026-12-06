@@ -167,6 +167,12 @@ data class AppStrings(
     val fps120: String,
     val fps144: String,
 
+    // Hz options
+    val hz60: String,
+    val hz90: String,
+    val hz120: String,
+    val hz144: String,
+
     // Graphics engine options
     val gfxEngineDefault: String,
     val gfxEngineAngle: String,
@@ -355,6 +361,12 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         fps120 = res.getString(R.string.fps_120),
         fps144 = res.getString(R.string.fps_144),
 
+        // Hz options
+        hz60 = res.getString(R.string.hz_60),
+        hz90 = res.getString(R.string.hz_90),
+        hz120 = res.getString(R.string.hz_120),
+        hz144 = res.getString(R.string.hz_144),
+
         // Graphics engine options
         gfxEngineDefault = res.getString(R.string.gfx_engine_default),
         gfxEngineAngle = res.getString(R.string.gfx_engine_angle),
@@ -465,9 +477,9 @@ val LocalAppStrings = staticCompositionLocalOf {
         gameProfileShare = "Compartir",
         gameProfileSave = "Guardar perfil",
         gameProfileClose = "Cerrar",
-        gameProfileSaved = "Perfil guardado para %1$s",
+        gameProfileSaved = "Perfil guardado para %%1$s",
         expConfigureGame = "Configura tu juego",
-        expConfigureGameSubtitle = "Toca un juego para ver sus opciones v%1$s",
+        expConfigureGameSubtitle = "Toca un juego para ver sus opciones v%%1$s",
         expRefreshGames = "Actualizar juegos",
         expAddGame = "+ Añadir juego",
         expOptimized = "Optimizado",
@@ -521,6 +533,14 @@ val LocalAppStrings = staticCompositionLocalOf {
         fps90 = "90",
         fps120 = "120",
         fps144 = "144",
+
+        // Hz options
+        hz60 = "60Hz",
+        hz90 = "90Hz",
+        hz120 = "120Hz",
+        hz144 = "144Hz",
+
+        // Graphics engine options
         gfxEngineDefault = "El de siempre",
         gfxEngineAngle = "ANGLE",
         gfxEngineOriginal = "El original",
