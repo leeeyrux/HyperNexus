@@ -1,7 +1,7 @@
 package com.hypernexus.ui.components
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -145,7 +145,7 @@ fun MainNavigationCapsule(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
                         .clip(RoundedCornerShape(100.dp))
-                        .background(pillColor, RoundedCornerShape(100.dp)),
+                        .background(color = pillColor, shape = RoundedCornerShape(100.dp)),
                     text = {
                         Text(
                             text = node.title,

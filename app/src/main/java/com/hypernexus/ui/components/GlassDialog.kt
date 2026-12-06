@@ -1,6 +1,7 @@
 package com.hypernexus.ui.components
 
 import android.os.Build
+import android.view.WindowManager
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,10 +22,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 
 /**
  * Diálogo flotante con efecto cristal, el mismo principio que el bar de
@@ -82,13 +87,30 @@ fun GlassDialog(
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            // API oficial de Compose 1.7: blur detrás + scrim suave.
-            // Reemplaza el SideEffect manual con WindowManager (v9/v10).
-            blurBehindRadius = if (blurSupported) blurBehindRadius else Dp.Unspecified,
-            scrimAlpha = if (blurSupported) 0.25f else Float.NaN
+            usePlatformDefaultWidth = false
         )
     ) {
+        // Blur-behind real (API 31+): DialogProperties NO tiene
+        // blurBehindRadius ni scrimAlpha (ese fue mi error en v11:
+        // esos parámetros no existen). El blur se configura en la
+        // ventana del diálogo (FLAG_BLUR_BEHIND + blurBehindRadius)
+        // y el oscurecido con dimAmount. Sin esto el blur nunca se
+        // activaba y el diálogo se veía igual que antes.
+        val density = LocalDensity.current
+        SideEffect {
+            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+            if (window != null) {
+                val attrs = window.attributes
+                if (blurSupported) {
+                    attrs.dimAmount = 0.25f
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        attrs.blurBehindRadius = with(density) { blurBehindRadius.toPx().toInt() }
+                        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                    }
+                }
+                window.attributes = attrs
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth(widthFraction)
