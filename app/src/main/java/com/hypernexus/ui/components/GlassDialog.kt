@@ -35,7 +35,9 @@ import androidx.compose.ui.window.DialogWindowProvider
  *        pantalla completa, como el perfil de juego); null = el diálogo
  *        se ajusta a su contenido (para diálogos cortos como Buscar).
  * @param blurBehindRadius radio del desenfoque detrás del diálogo, en px
- *        (API 31+). 30 es un blur bien visible sin pasarse.
+ *        (API 31+). 100 es un blur bien visible (para diálogos chicos);
+ *        los grandes (perfil de juego, asistente) usan 60 para que no
+ *        cueste tanto renderizar toda la superficie.
  */
 @Composable
 fun GlassDialog(
@@ -43,7 +45,7 @@ fun GlassDialog(
     widthFraction: Float = 0.94f,
     heightFraction: Float? = 0.92f,
     glassEnabled: Boolean? = null,
-    blurBehindRadius: Int = 30,
+    blurBehindRadius: Int = 100,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val glassOn = glassEnabled ?: LocalGlassEffectEnabled.current

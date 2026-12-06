@@ -204,7 +204,7 @@ fun RendimientoScreen(
 
         item(key = "rend_hz", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 1, itemKey = "rend_hz") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -245,7 +245,7 @@ fun RendimientoScreen(
 
         item(key = "rend_dpi", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 2, itemKey = "rend_dpi") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(strings.dpiTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
@@ -341,7 +341,7 @@ fun RendimientoScreen(
 
         item(key = "rend_resolution", contentType = "premium_node") {
             CyberGlowEntranceWrapper(index = 7, itemKey = "rend_resolution") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -525,7 +525,7 @@ private fun StepOptionCard(
     onSelected: (Float) -> Unit,
     glassEnabled: Boolean = true
 ) {
-    GlassCard(glassEnabled = glassEnabled) {
+    GlassCard(glassEnabled = glassEnabled, blurRadius = 12.dp) {
         Column {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)

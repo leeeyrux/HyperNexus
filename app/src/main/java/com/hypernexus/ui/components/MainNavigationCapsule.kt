@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeChild
 
 data class NavNode(val title: String, val icon: ImageVector)
 
@@ -31,7 +33,8 @@ val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 fun MainNavigationCapsule(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hazeState: HazeState
 ) {
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val navNodes = remember(strings) {
@@ -59,6 +62,14 @@ fun MainNavigationCapsule(
                 ambientColor = Color.Black.copy(alpha = 0.6f),
                 spotColor = Color.Black.copy(alpha = 0.8f)
             )
+            // Liquid glass real (Haze): desenfoca el contenido de la
+            // pantalla que pasa por detrás del bar. Es pequeño, así que
+            // el blur va FUERTE (30.dp) para que se note una banda.
+            .hazeChild(state = hazeState) {
+                blurRadius = 30.dp
+                backgroundColor = Color.Transparent
+                noiseFactor = 0f
+            }
     ) {
         // CAPA 1: GLASS PURO CERO BLUR (SUPERFICIE OSCURA TRANSLÚCIDA ULTRA LIGERA)
         Box(

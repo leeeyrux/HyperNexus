@@ -84,7 +84,9 @@ fun SmartAssistantDialog(
         if (enableLowPowerDoze) add("• Ahorro profundo en reposo (Doze)")
     }
 
-    GlassDialog(onDismissRequest = onDismiss) {
+    // Blur suave (60) porque el diálogo es grande: menos refracción para
+    // no castigar la GPU al renderizar toda la superficie.
+    GlassDialog(onDismissRequest = onDismiss, blurBehindRadius = 60) {
         Icon(
             Icons.Default.AutoAwesome,
             null,

@@ -63,7 +63,9 @@ fun GameProfileDialog(
 
     // Diálogo grande (casi pantalla completa): el AlertDialog era estrecho
     // y cortaba los botones de abajo; así cabe todo cómodo.
-    GlassDialog(onDismissRequest = onDismiss) {
+    // Blur suave (60) porque el diálogo es grande: menos refracción para
+    // no castigar la GPU al renderizar toda la superficie.
+    GlassDialog(onDismissRequest = onDismiss, blurBehindRadius = 60) {
         // Cabecera con el logo real del juego (más cálida, estilo de la app)
         Row(
             verticalAlignment = Alignment.CenterVertically,

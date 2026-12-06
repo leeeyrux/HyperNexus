@@ -19,10 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.hypernexus.data.PreferencesRepository
 import com.hypernexus.services.HyperNexusVpnService
 import com.hypernexus.ui.HyperNexusViewModel
+import com.hypernexus.ui.components.GlassDialog
 import com.hypernexus.ui.components.MainNavigationCapsule
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import com.hypernexus.ui.screens.*
 import com.hypernexus.ui.theme.HyperNexusTheme
 import timber.log.Timber
@@ -138,6 +142,9 @@ fun HyperNexusApp(
     onRequestVpnStop: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf(0) }
+    // Estado Haze (liquid glass real): captura el contenido de las pantallas
+    // para que el bar lo desenfoque. Se comparte con MainNavigationCapsule.
+    val hazeState = remember { HazeState() }
     val isConnected by shizukuBridge.isConnected.collectAsState()
     val hasPermission by shizukuBridge.hasPermission.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
@@ -270,31 +277,31 @@ fun HyperNexusApp(
 
             if (!uiState.shizukuOnboardingDone && !isConnected) {
                 val onbContext = androidx.compose.ui.platform.LocalContext.current
-                androidx.compose.material3.AlertDialog(
+                GlassDialog(
                     onDismissRequest = { viewModel.completeShizukuOnboarding() },
-                    containerColor = Color(0xFF141416),
-                    title = { Text(strings.onboardingTitle, color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
-                    confirmButton = {
-                        Button(
-                            onClick = { viewModel.completeShizukuOnboarding() },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-                        ) {
-                            Text(strings.onboardingYes, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                        }
-                    },
-                    dismissButton = {
-                        OutlinedButton(
-                            onClick = {
-                                viewModel.completeShizukuOnboarding()
-                                val tutorialUrl = "https://youtu.be/dyJ4_vdfJ-w?si=-dnJkSe4ofAX0SMx"
-                                onbContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
-                            },
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF007AFF))
-                        ) {
-                            Text(strings.onboardingNo, color = Color(0xFF007AFF), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        }
+                    heightFraction = null
+                ) {
+                    Text(strings.onboardingTitle, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = { viewModel.completeShizukuOnboarding() },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
+                    ) {
+                        Text(strings.onboardingYes, fontWeight = FontWeight.Bold)
                     }
-                )
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.completeShizukuOnboarding()
+                            val tutorialUrl = "https://youtu.be/dyJ4_vdfJ-w?si=-dnJkSe4ofAX0SMx"
+                            onbContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF007AFF))
+                    ) {
+                        Text(strings.onboardingNo, color = Color(0xFF007AFF), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                }
             }
 
             if (showSmartAssistant) {
@@ -330,7 +337,8 @@ fun HyperNexusApp(
                 )
             }
 
-            Box(modifier = Modifier.fillMaxSize()) {
+            // Contenido de las pantallas: es la fuente del blur del bar.
+            Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
                 when (selectedTab) {
                     0 -> PanelScreen(viewModel = viewModel)
                     1 -> RendimientoScreen(viewModel = viewModel)
@@ -368,6 +376,7 @@ fun HyperNexusApp(
             MainNavigationCapsule(
                 selectedTab = selectedTab,
                 onTabSelected = { selectedTab = it },
+                hazeState = hazeState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
