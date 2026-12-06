@@ -298,7 +298,7 @@ private fun ProfileStepRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (selected) Color(0xFF30D158) else Color(0xFF2C2C2E))
+                                .background(if (selected) Color(0xFF007AFF) else Color(0xFF2C2C2E))
                                 .clickable { onSelected(key) }
                                 .padding(horizontal = 12.dp, vertical = 9.dp)
                         ) {
@@ -314,7 +314,7 @@ private fun ProfileStepRow(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (selected) Color(0xFF30D158) else Color(0xFF2C2C2E))
+                                .background(if (selected) Color(0xFF007AFF) else Color(0xFF2C2C2E))
                                 .clickable { onSelected(key) }
                                 .padding(horizontal = 4.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
