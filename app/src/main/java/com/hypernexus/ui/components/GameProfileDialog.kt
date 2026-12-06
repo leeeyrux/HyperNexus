@@ -258,7 +258,7 @@ fun GameProfileDialog(
                             viewModel.privilegedActions.applyGameMode(app.packageName, profile.effectiveFps(), profile.downscaleFactor())
                             if (dex2oat) viewModel.privilegedActions.compileAppSpeed(app.packageName)
                             if (cleanRam) viewModel.privilegedActions.clearSmartCache()
-                            if (profile.hz != 0) viewModel.privilegedActions.setRefreshRate(profile.hz)
+                            if (profile.hz != 0) viewModel.setRefreshRate(context, profile.hz)
                         }
                         Toast.makeText(context, strings.gameProfileSaved.format(app.appName), Toast.LENGTH_SHORT).show()
                         onSaved(profile)

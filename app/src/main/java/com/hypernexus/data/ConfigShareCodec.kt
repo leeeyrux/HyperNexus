@@ -1,6 +1,5 @@
 package com.hypernexus.data
 
-import android.util.Base64
 import org.json.JSONObject
 
 sealed class DecodeConfigResult {
@@ -55,8 +54,20 @@ object ConfigShareCodec {
             // Perfiles por juego: mismo código global, ahora también trae los juegos.
             if (gameProfiles.isNotEmpty()) put("gp", GameProfileStore.toJsonArray(gameProfiles))
         }
-        val encoded = Base64.encodeToString(json.toString().toByteArray(Charsets.UTF_8), Base64.NO_WRAP or Base64.URL_SAFE)
+        val encoded = java.util.Base64.getUrlEncoder().encodeToString(json.toString().toByteArray(Charsets.UTF_8))
         return "$PREFIX$encoded"
+    }
+
+    /**
+     * Decodifica base64 URL-safe con la misma tolerancia que android.util.Base64
+     * (acepta espacios y códigos sin padding). El cambio a java.util.Base64
+     * mantiene el formato exacto, así los códigos viejos siguen funcionando,
+     * y además el codec ya se puede probar en tests unitarios de JVM.
+     */
+    private fun decodeBase64Url(payload: String): ByteArray {
+        val cleaned = payload.filterNot { it.isWhitespace() }
+        val padded = cleaned + "=".repeat((4 - cleaned.length % 4) % 4)
+        return java.util.Base64.getUrlDecoder().decode(padded)
     }
 
     fun decode(rawCode: String): DecodeConfigResult {
@@ -64,7 +75,7 @@ object ConfigShareCodec {
         if (!trimmed.startsWith(PREFIX)) return DecodeConfigResult.InvalidCode
         return try {
             val payload = trimmed.removePrefix(PREFIX)
-            val jsonStr = String(Base64.decode(payload, Base64.NO_WRAP or Base64.URL_SAFE), Charsets.UTF_8)
+            val jsonStr = String(decodeBase64Url(payload), Charsets.UTF_8)
             val json = JSONObject(jsonStr)
             val version = json.optInt("v", 0)
             if (version <= 0) return DecodeConfigResult.InvalidCode

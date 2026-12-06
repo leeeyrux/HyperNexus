@@ -1,127 +1,34 @@
-# =============================================================================
-# REGLAS DE OPTIMIZACIÓN Y ESTABILIDAD PARA HYPERNEXUS (PROGUARD / R8)
-# =============================================================================
+# HyperNexus — reglas de ProGuard / R8
+# El archivo por defecto (proguard-android-optimize.txt) ya cubre lo estándar;
+# aquí van solo los keeps específicos de la app. Sin un keep amplio de
+# "toda la app" (eso anularía el encogido y el APK saldría enorme).
 
-# 1. Blindaje del Núcleo y Puentes de Privilegios (Shizuku)
-# Evita que el optimizador altere o recorte las clases encargadas de la comunicación raíz
--keep class com.hypernexus.ShizukuBridge { *; }
--keep class com.hypernexus.PrivilegedActions { *; }
+# Necesario para DataStore / serialización y para que R8 no renombre
+# cosas que se leen por nombre.
+-keepattributes Signature, *Annotation*, Exceptions, InnerClasses, EnclosingMethod
 
-# 2. Preservación del Entorno Gráfico (UI) y Jetpack Compose
-# Mantiene intactas las pantallas, componentes y estados mutables para evitar cierres en Release
--keep class com.hypernexus.ui.** { *; }
-
-# 3. Supresión de Alertas de Compilación (Silenciar Advertencias Externas)
-# Evita que el compilador se detenga por referencias faltantes en las librerías oficiales de Shizuku
--dontwarn rikka.shizuku.**
--dontwarn com.hypernexus.**
-
-# 4. Reglas Genéricas de Estabilidad para Kotlin y Atributos Críticos
-# Conserva anotaciones y firmas genéricas necesarias para la inyección de dependencias y reflexión
--keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
-
-# =============================================================================
-# REGLAS ESPECÍFICAS POR LIBRERÍA
-# =============================================================================
-
-# --- Kotlin Coroutines & Flows ---
-# Necesario para que suspend functions y StateFlow/SharedFlow no se rompan en Release
--keep class kotlinx.coroutines.** { *; }
--keepclassmembers class kotlinx.coroutines.** { *; }
--dontwarn kotlinx.coroutines.**
-
-# --- Kotlinx Serialization (si se usa en futuro) ---
-# -keep class kotlinx.serialization.** { *; }
-
-# --- Jetpack Compose & Material3 ---
-# Preserva @Composable, @Preview, remember, mutableStateOf, CompositionLocal
--keep class androidx.compose.** { *; }
--keepclassmembers class androidx.compose.** { *; }
--keep class androidx.compose.material3.** { *; }
--keepclassmembers class androidx.compose.material3.** { *; }
--dontwarn androidx.compose.**
-
-# --- Jetpack Lifecycle & ViewModel ---
-# ViewModelProvider.Factory, SavedStateHandle, ViewModelStore
--keep class androidx.lifecycle.** { *; }
--keepclassmembers class androidx.lifecycle.** { *; }
--dontwarn androidx.lifecycle.**
-
-# --- DataStore (Preferences) ---
-# Serialización de preferencias y Flow
--keep class androidx.datastore.** { *; }
--keepclassmembers class androidx.datastore.** { *; }
--dontwarn androidx.datastore.**
-
-# --- Activity & Fragment (ComponentActivity, Fragment) ---
--keep class androidx.activity.** { *; }
--keepclassmembers class androidx.activity.** { *; }
--dontwarn androidx.activity.**
-
-# --- Shizuku (ya cubierto arriba, pero expandido) ---
-# API pública, Provider, Binder
+# Shizuku usa reflexión y binder: si R8 lo toca, la conexión con Shizuku muere.
+-keep class rikka.shizuku.** { *; }
+-keep class rikka.sui.** { *; }
 -keep class moe.shizuku.** { *; }
--keepclassmembers class moe.shizuku.** { *; }
+-dontwarn rikka.shizuku.**
+-dontwarn rikka.sui.**
 -dontwarn moe.shizuku.**
 
-# --- Room (si se usa en futuro) ---
-# -keep class androidx.room.** { *; }
-# -keepclassmembers class androidx.room.** { *; }
-
-# --- WorkManager (si se usa en futuro) ---
-# -keep class androidx.work.** { *; }
-
-# =============================================================================
-# REGLAS PARA EL CÓDIGO PROPIO DE HYPERNEXUS
-# =============================================================================
-
-# Data classes y sealed classes usadas en prefs / viewmodels / domain
--keep class com.hypernexus.data.** { *; }
--keepclassmembers class com.hypernexus.data.** { *; }
--keep class com.hypernexus.domain.** { *; }
--keepclassmembers class com.hypernexus.domain.** { *; }
-
-# ViewModels y StateFlows
--keep class com.hypernexus.ui.HyperNexusViewModel { *; }
--keepclassmembers class com.hypernexus.ui.HyperNexusViewModel { *; }
-
-# Servicios (FPS overlay, Refresh rate keeper, VPN)
+# Servicios en primer plano (se referencian en el Manifest, pero explícito es mejor).
 -keep class com.hypernexus.services.** { *; }
--keepclassmembers class com.hypernexus.services.** { *; }
+-keep class com.hypernexus.HyperNexusApplication { *; }
 
-# Componentes UI personalizados (GlassCard, IOSSwitch, etc.)
--keep class com.hypernexus.ui.components.** { *; }
--keepclassmembers class com.hypernexus.ui.components.** { *; }
+# Corrutinas: sus reglas ya vienen en la librería, estos keeps son defensa extra
+# para el dispatcher principal y el manejo de errores.
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+-keep class kotlinx.coroutines.android.AndroidDispatcherFactory { *; }
 
-# Temas y strings
--keep class com.hypernexus.ui.theme.** { *; }
--keepclassmembers class com.hypernexus.ui.theme.** { *; }
+# Timber: sus reglas ya vienen en la librería.
+-dontwarn com.jakewharton.timber.**
 
-# =============================================================================
-# OPTIMIZACIONES R8 (ya activas por defecto en AGP 8+, pero explícitas)
-# =============================================================================
-
-# Eliminar código muerto (unused resources, unused code)
-# -assumenosideeffects class android.util.Log { *; }  # Quita logs en release si se desea
-
-# Ofuscación segura para Reflection/Serialization
--keepattributes EnclosingMethod,InnerClasses,Signature,*Annotation*
-
-# Permitir shrinking de recursos no usados (R8 lo hace automáticamente)
-# -shrinkresources (en build.gradle.kts: isShrinkResources = true)
-
-# =============================================================================
-# DEBUGGING: Conservar nombres de línea para stack traces legibles
-# =============================================================================
--keepattributes SourceFile,LineNumberTable
-
-# Renombrar paquetes ofuscados a un solo nivel (más legible en crashes)
--repackageclasses 'com.hypernexus.obf'
-
-# =============================================================================
-# ADVERTENCIAS SILENCIADAS (ruido conocido inofensivo)
-# =============================================================================
--dontwarn org.jetbrains.annotations.**
--dontwarn kotlin.jvm.internal.**
--dontwarn kotlin.coroutines.**
--dontwarn sun.misc.Unsafe
+# Sin avisos ruidosos de librerías que no se pueden arreglar desde aquí.
+-dontwarn okio.**
+-dontwarn retrofit2.**
+-dontwarn com.google.common.**

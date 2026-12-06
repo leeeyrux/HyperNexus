@@ -86,4 +86,7 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // Tests unitarios (se corren con ./gradlew testDebugUnitTest)
+    testImplementation("junit:junit:4.13.2")
 }

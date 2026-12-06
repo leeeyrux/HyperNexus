@@ -14,6 +14,7 @@ import android.view.*
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import com.hypernexus.R
 import kotlinx.coroutines.*
 import java.io.File
 import java.io.RandomAccessFile
