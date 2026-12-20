@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
             val target = pendingVpnTargetPackage ?: ""
             executeVpnStart(target)
         } else {
-            Toast.makeText(this, getString(R.string.vpn_permission_toast), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, (try { getString(R.string.vpn_permission_toast) } catch (_: Throwable) { null })?.takeIf { it.isNotBlank() } ?: "Permiso VPN necesario", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
     private fun executeVpnStart(targetPackage: String) {
         try {
             viewModel.toggleVpnTunnel(this, targetPackage, true)
-            Toast.makeText(this, getString(R.string.vpn_connected_toast), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, (try { getString(R.string.vpn_connected_toast) } catch (_: Throwable) { null })?.takeIf { it.isNotBlank() } ?: "VPN conectado", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Timber.e(e, "Error al iniciar servicio VPN")
         }
@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
     private fun executeVpnStop() {
         try {
             viewModel.toggleVpnTunnel(this, "", false)
-            Toast.makeText(this, getString(R.string.vpn_disconnected_toast), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, (try { getString(R.string.vpn_disconnected_toast) } catch (_: Throwable) { null })?.takeIf { it.isNotBlank() } ?: "VPN desconectado", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Timber.e(e, "Error al detener servicio VPN")
         }

@@ -74,6 +74,11 @@ fun RendimientoScreen(
     val scaleOptions = remember { listOf(0.0f, 0.5f, 1.0f, 1.5f, 2.0f) }
     val refreshRates: List<Pair<Int, String>> = remember { listOf(0 to strings.autoOption, 60 to strings.hz60, 90 to strings.hz90, 120 to strings.hz120, 144 to strings.hz144) }
 
+    fun resolutionLabel(id: Int, w: Int, h: Int): String {
+        val value: String? = try { context.getString(id, w, h) } catch (_: Throwable) { null }
+        return value?.takeIf { it.isNotBlank() } ?: "${w}x$h"
+    }
+
     val safeAspectResolutions = remember {
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val (w, h) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -90,19 +95,19 @@ fun RendimientoScreen(
         val ratio = if (realW > 0) realH.toFloat() / realW.toFloat() else 20f / 9f
 
         buildList {
-            add(context.getString(R.string.resolution_native, realW, realH) to (0 to 0))
+            add(resolutionLabel(R.string.resolution_native, realW, realH) to (0 to 0))
             if (realW > 1080) {
                 val h1080 = (1080 * ratio).toInt()
-                add(context.getString(R.string.resolution_1080p, 1080, h1080) to (1080 to h1080))
+                add(resolutionLabel(R.string.resolution_1080p, 1080, h1080) to (1080 to h1080))
             }
             if (realW >= 720) {
                 val h720 = (720 * ratio).toInt()
-                add(context.getString(R.string.resolution_720p, 720, h720) to (720 to h720))
+                add(resolutionLabel(R.string.resolution_720p, 720, h720) to (720 to h720))
             }
             val h540 = (540 * ratio).toInt()
-            add(context.getString(R.string.resolution_540p, 540, h540) to (540 to h540))
+            add(resolutionLabel(R.string.resolution_540p, 540, h540) to (540 to h540))
             val h480 = (480 * ratio).toInt()
-            add(context.getString(R.string.resolution_480p, 480, h480) to (480 to h480))
+            add(resolutionLabel(R.string.resolution_480p, 480, h480) to (480 to h480))
         }
     }
 

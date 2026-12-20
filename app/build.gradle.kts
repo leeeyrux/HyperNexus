@@ -21,7 +21,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
-            isShrinkResources = true
+            // Estabilidad > tamaño: el logcat v21 mostró strings null al arrancar
+            // en release. Sin shrinkResources, AAPT no reemplaza recursos.
+            isShrinkResources = false
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
