@@ -17,7 +17,9 @@ class GameProfileTest {
         val profile = GameProfile(
             resolution = "720p", hz = 120, fps = 90, dex2oat = true,
             animations = "0.5x", vpnGaming = true, doh = true, cleanRam = true,
-            graphicsEngine = "angle", gameDriver = "remove", applyOnLaunch = false
+            graphicsEngine = "angle", gameDriver = "remove", renderScale = 70,
+            priorityMode = true, compactBeforePlay = true, doNotDisturb = true,
+            keepScreenOn = true, lockRotation = true, applyOnLaunch = false
         )
         val restored = GameProfile.fromJson(profile.toJson())
         assertEquals(profile, restored)
@@ -70,6 +72,16 @@ class GameProfileTest {
         assertEquals(0.8f, GameProfile(resolution = "720p").downscaleFactor(), 0.001f)
         assertEquals(1.0f, GameProfile(resolution = "1080p").downscaleFactor(), 0.001f)
         assertEquals(1.0f, GameProfile(resolution = "auto").downscaleFactor(), 0.001f)
+    }
+
+    @Test
+    fun downscaleFactor_renderScaleDoesNotMask720p() {
+        // Regresión 2.1: renderScale por defecto (100) tapaba el 0.8 de 720p.
+        assertEquals(0.8f, GameProfile(resolution = "720p", renderScale = 100).downscaleFactor(), 0.001f)
+        assertEquals(0.7f, GameProfile(resolution = "auto", renderScale = 70).downscaleFactor(), 0.001f)
+        assertEquals(0.5f, GameProfile(resolution = "720p", renderScale = 50).downscaleFactor(), 0.001f)
+        assertEquals(0.8f, GameProfile(resolution = "720p", renderScale = 90).downscaleFactor(), 0.001f)
+        assertEquals(1.0f, GameProfile(resolution = "1080p", renderScale = 100).downscaleFactor(), 0.001f)
     }
 
     @Test

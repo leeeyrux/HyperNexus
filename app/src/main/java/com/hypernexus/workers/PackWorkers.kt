@@ -20,6 +20,7 @@ import com.hypernexus.data.PreferencesRepository
 import com.hypernexus.ui.PackEngine
 import com.hypernexus.ui.PackResult
 import kotlinx.coroutines.delay
+import timber.log.Timber
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -37,29 +38,27 @@ object PackWorkScheduler {
         val periodic = PeriodicWorkRequestBuilder<SmartCleanupWorker>(12, TimeUnit.HOURS)
             .setConstraints(constraints)
             .build()
-        WorkManager.getInstance(context.applicationContext)
-            .enqueueUniquePeriodicWork(CLEANUP, ExistingPeriodicWorkPolicy.UPDATE, periodic)
+        runCatching { WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(CLEANUP, ExistingPeriodicWorkPolicy.UPDATE, periodic) }.onFailure { Timber.e(it, "WorkManager cleanup schedule falló") }
         if (runNow) {
             val once = OneTimeWorkRequestBuilder<SmartCleanupWorker>()
                 .setConstraints(constraints)
                 .build()
-            WorkManager.getInstance(context.applicationContext).enqueue(once)
+            runCatching { WorkManager.getInstance(context.applicationContext).enqueue(once) }.onFailure { Timber.e(it, "WorkManager cleanup once falló") }
         }
     }
 
     fun cancelCleanup(context: Context) {
-        WorkManager.getInstance(context.applicationContext).cancelUniqueWork(CLEANUP)
+        runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork(CLEANUP) }.onFailure { Timber.e(it, "WorkManager cleanup cancel falló") }
     }
 
     fun scheduleSilenceVerify(context: Context) {
         val periodic = PeriodicWorkRequestBuilder<SilenceVerifyWorker>(15, TimeUnit.MINUTES)
             .build()
-        WorkManager.getInstance(context.applicationContext)
-            .enqueueUniquePeriodicWork(SILENCE, ExistingPeriodicWorkPolicy.UPDATE, periodic)
+        runCatching { WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(SILENCE, ExistingPeriodicWorkPolicy.UPDATE, periodic) }.onFailure { Timber.e(it, "WorkManager silence schedule falló") }
     }
 
     fun cancelSilenceVerify(context: Context) {
-        WorkManager.getInstance(context.applicationContext).cancelUniqueWork(SILENCE)
+        runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork(SILENCE) }.onFailure { Timber.e(it, "WorkManager silence cancel falló") }
     }
 }
 

@@ -32,3 +32,21 @@
 -dontwarn okio.**
 -dontwarn retrofit2.**
 -dontwarn com.google.common.**
+
+# 2.1 crashfix: WorkManager instancia workers por nombre/reflexión.
+-keep class com.hypernexus.workers.** { *; }
+-keep class * extends androidx.work.ListenableWorker {
+    <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class androidx.work.** { *; }
+-dontwarn androidx.work.**
+
+# ProfileInstaller / Baseline Profile.
+-keep class androidx.profileinstaller.** { *; }
+-dontwarn androidx.profileinstaller.**
+
+# Motor de packs y registro de crash (nombres estables en release).
+-keep class com.hypernexus.ui.PackEngine { *; }
+-keep class com.hypernexus.ui.PackResult { *; }
+-keep class com.hypernexus.ui.components.SessionEntranceKt { *; }
+-keep class com.hypernexus.CrashLog { *; }

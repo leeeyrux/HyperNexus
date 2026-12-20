@@ -353,4 +353,7 @@
     <string name="pack_sensitivity_high">Alta</string>
     <string name="pack_battery_hunter_undo">Desfazer restrições</string>
     <string name="game_session_restore">Restaurar Não perturbe, tela e rotação</string>
+    <string name="crash_previous_title">Fechou da última vez</string>
+    <string name="crash_previous_text">O HyperNexus salvou o último erro: %1$s</string>
+    <string name="crash_previous_close">Fechar</string>
 </resources>

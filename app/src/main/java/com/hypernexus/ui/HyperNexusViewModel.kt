@@ -54,13 +54,21 @@ class HyperNexusViewModel(
 
     init {
         viewModelScope.launch {
-            repository.settingsFlow.collectLatest { settings ->
-                if (settings.thresholdRamPurger && thresholdJob == null) {
-                    startMemoryThresholdMonitoring()
-                } else if (!settings.thresholdRamPurger && thresholdJob != null) {
-                    thresholdJob?.cancel()
-                    thresholdJob = null
+            try {
+                repository.settingsFlow.collectLatest { settings ->
+                    try {
+                        if (settings.thresholdRamPurger && thresholdJob == null) {
+                            startMemoryThresholdMonitoring()
+                        } else if (!settings.thresholdRamPurger && thresholdJob != null) {
+                            thresholdJob?.cancel()
+                            thresholdJob = null
+                        }
+                    } catch (e: Throwable) {
+                        Timber.e(e, "Monitor RAM falló; se ignora en arranque")
+                    }
                 }
+            } catch (e: Throwable) {
+                Timber.e(e, "settingsFlow falló en init")
             }
         }
     }
@@ -77,51 +85,75 @@ class HyperNexusViewModel(
     private var silenceDelayJob: Job? = null
     private var gameWatcherJob: Job? = null
 
-    /** Conecta watchers de proceso y trabajos periódicos. Idempotente. */
+    /** Conecta watchers de proceso y trabajos periódicos. Idempotente y defensivo. */
     fun bindAppContext(context: Context) {
         if (appContext != null) return
-        val ctx = context.applicationContext
+        val ctx = try { context.applicationContext } catch (_: Throwable) { context }
         appContext = ctx
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(receiverContext: Context, intent: Intent) {
-                when (intent.action) {
-                    Intent.ACTION_SCREEN_OFF -> scheduleSilenceApply()
-                    Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
-                        silenceDelayJob?.cancel()
-                        silenceDelayJob = null
-                        viewModelScope.launch(Dispatchers.IO) { revertSilenceIfApplied() }
+        try {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(receiverContext: Context, intent: Intent) {
+                    try {
+                        when (intent.action) {
+                            Intent.ACTION_SCREEN_OFF -> scheduleSilenceApply()
+                            Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                                silenceDelayJob?.cancel()
+                                silenceDelayJob = null
+                                viewModelScope.launch(Dispatchers.IO) {
+                                    try { revertSilenceIfApplied() }
+                                    catch (e: Throwable) { Timber.e(e, "Revertir Silencio falló") }
+                                }
+                            }
+                        }
+                    } catch (e: Throwable) {
+                        Timber.e(e, "Receiver de pantalla falló")
                     }
                 }
             }
-        }
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_USER_PRESENT)
-        }
-        if (Build.VERSION.SDK_INT >= 33) {
-            ctx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            ctx.registerReceiver(receiver, filter)
-        }
-        screenReceiver = receiver
-        viewModelScope.launch(Dispatchers.IO) {
-            val settings = repository.settingsFlow.first()
-            if (settings.packSilence) PackWorkScheduler.scheduleSilenceVerify(ctx)
-            if (settings.packSmartCleanup) PackWorkScheduler.scheduleCleanup(ctx)
-            if (settings.gameSessionJson.isNotBlank() && settings.gameSessionJson != "{}") {
-                startGameWatcher()
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
             }
-            val power = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
-            if (settings.packSilence && !power.isInteractive) scheduleSilenceApply()
-            if (settings.packSilence && power.isInteractive) revertSilenceIfApplied()
+            if (Build.VERSION.SDK_INT >= 33) {
+                ctx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                ctx.registerReceiver(receiver, filter)
+            }
+            screenReceiver = receiver
+        } catch (e: Throwable) {
+            // Un receiver fallido no debe tumbar la entrada a la app.
+            Timber.e(e, "No se pudo registrar receiver de pantalla")
+            screenReceiver = null
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val settings = repository.settingsFlow.first()
+                if (settings.packSilence) {
+                    try { PackWorkScheduler.scheduleSilenceVerify(ctx) }
+                    catch (e: Throwable) { Timber.e(e, "WorkManager Silencio falló") }
+                }
+                if (settings.packSmartCleanup) {
+                    try { PackWorkScheduler.scheduleCleanup(ctx) }
+                    catch (e: Throwable) { Timber.e(e, "WorkManager Limpieza falló") }
+                }
+                if (settings.gameSessionJson.isNotBlank() && settings.gameSessionJson != "{}") {
+                    try { startGameWatcher() }
+                    catch (e: Throwable) { Timber.e(e, "Watcher de juego falló") }
+                }
+                val power = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                if (power != null && settings.packSilence && !power.isInteractive) scheduleSilenceApply()
+                if (power != null && settings.packSilence && power.isInteractive) revertSilenceIfApplied()
+            } catch (e: Throwable) {
+                Timber.e(e, "bindAppContext en segundo plano falló")
+            }
         }
     }
 
     private fun hasSilenceException(): Boolean {
         val ctx = appContext ?: return false
-        val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         if (audio.mode != AudioManager.MODE_NORMAL || audio.isMusicActive) return true
         val foreground = foregroundPackage()
         return foreground in setOf("com.google.android.apps.maps", "com.waze")
@@ -134,7 +166,7 @@ class HyperNexusViewModel(
             if (!settings.packSilence) return@launch
             delay(settings.packSilenceDelayMinutes.coerceIn(0, 30) * 60_000L)
             val ctx = appContext ?: return@launch
-            val power = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val power = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return@launch
             if (!power.isInteractive && !hasSilenceException()) applySilenceNow()
         }
     }

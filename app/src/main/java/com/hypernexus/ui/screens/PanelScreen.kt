@@ -53,12 +53,12 @@ fun PanelScreen(
     val context = LocalContext.current
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val hardwareMonitor = remember { HardwareMonitor(context) }
-    val specs = remember { hardwareMonitor.getStaticSpecs() }
+    val specs = remember { runCatching { hardwareMonitor.getStaticSpecs() }.getOrElse { DeviceStaticSpecs("", "", "", "") } }
     val glassEffectEnabled by remember(viewModel) {
         viewModel.uiState.map { it.glassEffectEnabled }.distinctUntilChanged()
     }.collectAsState(initial = false)
 
-    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var isResumed by remember { mutableStateOf(true) }
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->

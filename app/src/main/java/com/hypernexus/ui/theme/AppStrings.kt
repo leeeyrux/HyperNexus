@@ -313,7 +313,10 @@ data class AppStrings(
     val gameCacheCleared: String,
     val gameDnd: String,
     val gameKeepScreen: String,
-    val gameLockRotation: String
+    val gameLockRotation: String,
+    val crashPreviousTitle: String,
+    val crashPreviousText: String,
+    val crashPreviousClose: String
 )
 
 fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
@@ -634,7 +637,10 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         gameCacheCleared = res.getString(R.string.game_cache_cleared),
         gameDnd = res.getString(R.string.game_dnd),
         gameKeepScreen = res.getString(R.string.game_keep_screen),
-        gameLockRotation = res.getString(R.string.game_lock_rotation)
+        gameLockRotation = res.getString(R.string.game_lock_rotation),
+        crashPreviousTitle = res.getString(R.string.crash_previous_title),
+        crashPreviousText = res.getString(R.string.crash_previous_text),
+        crashPreviousClose = res.getString(R.string.crash_previous_close)
     )
 }
 
@@ -930,6 +936,9 @@ val LocalAppStrings = staticCompositionLocalOf {
         gameCacheCleared = "Caché del juego limpiada",
         gameDnd = "No molestar al jugar",
         gameKeepScreen = "Pantalla encendida",
-        gameLockRotation = "Bloquear rotación horizontal"
+        gameLockRotation = "Bloquear rotación horizontal",
+        crashPreviousTitle = "Se cerró la vez anterior",
+        crashPreviousText = "HyperNexus guardó el último error: %1${'$'}s",
+        crashPreviousClose = "Cerrar"
     )
 }

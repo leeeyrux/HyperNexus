@@ -57,6 +57,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try { CrashLog.install(applicationContext) } catch (_: Throwable) {}
+        val previousCrash = try {
+            CrashLog.consumeLastCrashSummary(applicationContext)
+        } catch (_: Throwable) { null }
 
         // Lock a 60Hz para asegurar fluidez sin tirones
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -71,7 +75,12 @@ class MainActivity : ComponentActivity() {
         privilegedActions = PrivilegedActions(shizukuBridge)
         val repository = PreferencesRepository(applicationContext)
         viewModel = HyperNexusViewModel(privilegedActions, repository)
-        viewModel.bindAppContext(applicationContext)
+        // Watchers/WorkManager nunca deben impedir entrar a la app.
+        try {
+            viewModel.bindAppContext(applicationContext)
+        } catch (e: Throwable) {
+            Timber.e(e, "bindAppContext falló; la app sigue sin watchers")
+        }
 
         setContent {
             HyperNexusTheme {
@@ -82,6 +91,7 @@ class MainActivity : ComponentActivity() {
                     HyperNexusApp(
                         shizukuBridge = shizukuBridge,
                         viewModel = viewModel,
+                        previousCrash = previousCrash,
                         onRequestVpnStart = { pkg -> requestVpnActivation(pkg) },
                         onRequestVpnStop = { executeVpnStop() }
                     )
@@ -125,17 +135,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        shizukuBridge.bindService()
+        try { if (::shizukuBridge.isInitialized) shizukuBridge.bindService() }
+        catch (e: Throwable) { Timber.e(e, "Shizuku bindService falló") }
     }
 
     override fun onPause() {
         super.onPause()
-        shizukuBridge.unbindService()
+        try { if (::shizukuBridge.isInitialized) shizukuBridge.unbindService() }
+        catch (e: Throwable) { Timber.e(e, "Shizuku unbindService falló") }
     }
 
     override fun onDestroy() {
+        try { if (::shizukuBridge.isInitialized) shizukuBridge.cleanup() }
+        catch (e: Throwable) { Timber.e(e, "Shizuku cleanup falló") }
         super.onDestroy()
-        shizukuBridge.cleanup()
     }
 }
 
@@ -144,6 +157,7 @@ class MainActivity : ComponentActivity() {
 fun HyperNexusApp(
     shizukuBridge: ShizukuBridge,
     viewModel: HyperNexusViewModel,
+    previousCrash: String? = null,
     onRequestVpnStart: (String) -> Unit,
     onRequestVpnStop: () -> Unit
 ) {
@@ -273,14 +287,29 @@ fun HyperNexusApp(
                             val remoteCode = json.optInt("versionCode", 0)
                             val remoteName = json.optString("versionName", "")
                             val dlUrl = json.optString("downloadUrl", "")
-                            if (remoteCode > 8 && dlUrl.isNotBlank()) {
+                            if (remoteCode > 9 && dlUrl.isNotBlank()) {
                                 updateVersionName = remoteName
                                 updateUrl = dlUrl
                             }
                         }
                         conn.disconnect()
-                    } catch (_: Exception) {}
+                    } catch (_: Throwable) {}
                 }
+            }
+
+            var crashSummary by remember { mutableStateOf(previousCrash) }
+            if (crashSummary != null) {
+                AlertDialog(
+                    onDismissRequest = { crashSummary = null },
+                    containerColor = Color(0xFF141416),
+                    title = { Text(strings.crashPreviousTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+                    text = { Text(strings.crashPreviousText.format(crashSummary), color = Color(0xFFB0B0B5)) },
+                    confirmButton = {
+                        TextButton(onClick = { crashSummary = null }) {
+                            Text(strings.crashPreviousClose, color = Color(0xFF007AFF))
+                        }
+                    }
+                )
             }
 
             if (!uiState.shizukuOnboardingDone && !isConnected) {
@@ -346,12 +375,13 @@ fun HyperNexusApp(
             }
 
             // Contenido de las pantallas: es la fuente del blur del bar.
-            // Pager con 1 vecino precargado: cambio fluido sin mantener
-            // las 7 pantallas pesadas vivas a la vez.
+            // Crashfix v21: sin precargar la pantalla vecina al arrancar.
+            // Rendimiento/PacksSection ya no se componen hasta visitarlos;
+            // se mantiene swipe y barra, se pierde solo precarga anticipada.
             Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = 0,
                     modifier = Modifier.fillMaxSize()
                 ) { tab ->
                     when (tab) {
@@ -393,7 +423,7 @@ fun HyperNexusApp(
             // Cápsula flotante estilo HyperCool: 14dp laterales para que
             // los 7 destinos quepan sin scroll y la etiqueta activa respire.
             MainNavigationCapsule(
-                blurEnabled = !pagerState.isScrollInProgress,
+                blurEnabled = true,
                 selectedTab = selectedTab,
                 onTabSelected = { tab -> pagerScope.launch { pagerState.animateScrollToPage(tab) } },
                 hazeState = hazeState,

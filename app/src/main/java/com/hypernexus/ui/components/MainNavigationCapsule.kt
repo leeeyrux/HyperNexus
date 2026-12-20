@@ -116,7 +116,7 @@ fun MainNavigationCapsule(
             // El mismo blur que ya usa HyperNexus. No se cambia el motor
             // ni la intensidad: Haze a 30.dp sobre el contenido de detrás.
             .hazeChild(state = hazeState) {
-                blurRadius = if (blurEnabled) 30.dp else 12.dp
+                blurRadius = 30.dp // fijo en crashfix: no cambiar radio dinámicamente
                 backgroundColor = Color.Transparent
                 noiseFactor = 0f
             }

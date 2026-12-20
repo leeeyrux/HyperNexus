@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import timber.log.Timber
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "hypernexus_settings")
 
@@ -164,7 +165,9 @@ class PreferencesRepository(private val context: Context) {
 
     val settingsFlow: Flow<NexusSettings> = context.dataStore.data
         .catch { exception ->
-            if (exception is IOException) emit(emptyPreferences()) else throw exception
+            // Crashfix: DataStore corrupto o tipo inesperado no tumba arranque.
+            Timber.e(exception, "DataStore falló; usando preferencias vacías")
+            emit(emptyPreferences())
         }
         .map { prefs ->
             NexusSettings(
@@ -239,6 +242,10 @@ class PreferencesRepository(private val context: Context) {
                 packBatteryHunterSensitivity = prefs[Keys.PACK_HUNTER_SENSITIVITY] ?: "normal",
                 gameSessionJson = prefs[Keys.GAME_SESSION_JSON] ?: "{}"
             )
+        }
+        .catch { exception ->
+            Timber.e(exception, "Mapeo de preferencias falló; usando valores por defecto")
+            emit(NexusSettings())
         }
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {

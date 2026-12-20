@@ -33,11 +33,20 @@ data class GameProfile(
     val lockRotation: Boolean = false,
     val applyOnLaunch: Boolean = true
 ) {
-    /** Escala de render del perfil; 720p conserva su reducción histórica. */
-    fun downscaleFactor(): Float = when {
-        renderScale in listOf(50, 60, 70, 80, 90, 100) -> renderScale / 100f
-        resolution == "720p" -> 0.8f
-        else -> 1.0f
+    /**
+     * Escala efectiva: combina resolución histórica y renderScale explícito.
+     * renderScale=100 es el valor por defecto y NO debe tapar 720p (0.8).
+     * Si ambos reducen, gana la reducción menor (más baja) para no perder
+     * ninguna de las dos intenciones del perfil.
+     */
+    fun downscaleFactor(): Float {
+        val resolutionFactor = if (resolution == "720p") 0.8f else 1.0f
+        val explicitFactor = if (renderScale in listOf(50, 60, 70, 80, 90)) {
+            renderScale / 100f
+        } else {
+            1.0f
+        }
+        return minOf(resolutionFactor, explicitFactor)
     }
 
     /** FPS objetivo real que se aplica (Auto = 120). */
@@ -104,7 +113,7 @@ object GameProfileStore {
                     put(pkg, GameProfile.fromJson(obj))
                 }
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             emptyMap()
         }
     }
@@ -127,7 +136,7 @@ object GameProfileStore {
                     if (pkg.isNotBlank()) put(pkg, GameProfile.fromJson(obj))
                 }
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             emptyMap()
         }
     }
