@@ -10,6 +10,9 @@ import com.hypernexus.data.GameProfile
 import com.hypernexus.data.GameProfileStore
 import com.hypernexus.data.NexusSettings
 import com.hypernexus.data.PreferencesRepository
+import com.hypernexus.domain.AppFilterManager
+import com.hypernexus.domain.GameTargetApp
+import org.json.JSONObject
 import com.hypernexus.services.HyperNexusVpnService
 import com.hypernexus.services.RefreshRateKeeperService
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +57,271 @@ class HyperNexusViewModel(
                     thresholdJob = null
                 }
             }
+        }
+    }
+
+
+    // ---------- 2.1: caché compartida de apps + packs ----------
+    private val packEngine = PackEngine { command ->
+        privilegedActions.bridge.executeShellCommand(command)
+    }
+
+    private val _installedApps = MutableStateFlow<List<GameTargetApp>>(emptyList())
+    val installedApps: StateFlow<List<GameTargetApp>> = _installedApps.asStateFlow()
+    private var installedAppsLoading = false
+
+    /** Carga las apps una sola vez; Experimental y Seguridad comparten caché. */
+    fun ensureInstalledApps(context: Context, force: Boolean = false) {
+        if (installedAppsLoading) return
+        if (!force && _installedApps.value.isNotEmpty()) return
+        installedAppsLoading = true
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val apps = AppFilterManager(appContext, privilegedActions.bridge)
+                    .getInstalledUserApplications()
+                if (apps.isNotEmpty() || force) _installedApps.value = apps
+            } catch (_: Throwable) {
+                // La UI conserva la caché anterior si la lectura falla.
+            } finally {
+                installedAppsLoading = false
+            }
+        }
+    }
+
+    /** Estado de packs aislado para no recomponer pantallas completas. */
+    val packState: StateFlow<NexusSettings> = repository.settingsFlow
+        .distinctUntilChanged { old, new ->
+            old.packDeepRest == new.packDeepRest &&
+                old.packDeepRestLevel == new.packDeepRestLevel &&
+                old.packSilence == new.packSilence &&
+                old.packExtremeSaver == new.packExtremeSaver &&
+                old.packSmartCleanup == new.packSmartCleanup &&
+                old.packSilentPrivacy == new.packSilentPrivacy &&
+                old.packBatteryHunter == new.packBatteryHunter &&
+                old.multitaskMode == new.multitaskMode &&
+                old.advancedBloatware == new.advancedBloatware &&
+                old.advancedGoogleAds == new.advancedGoogleAds &&
+                old.advancedGmsDoze == new.advancedGmsDoze &&
+                old.advancedAnalytics == new.advancedAnalytics &&
+                old.advancedLightUi == new.advancedLightUi &&
+                old.packHistoryJson == new.packHistoryJson
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NexusSettings())
+
+    fun setPackDeepRestLevel(level: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updatePackDeepRestLevel(level)
+            if (uiState.value.packDeepRest) {
+                // Reaplicar con el nuevo nivel conservando el respaldo original.
+                applyPackInternal("deep_rest", level)
+            }
+        }
+    }
+
+    fun togglePack(id: String, enable: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (enable) applyPackInternal(id, uiState.value.packDeepRestLevel)
+            else revertPackInternal(id, uiState.value.packDeepRestLevel)
+        }
+    }
+
+    private suspend fun applyPackInternal(id: String, level: String) {
+        val settings = uiState.value
+        val result = if (id == "battery_hunter") {
+            val scan = packEngine.batteryHunterScan()
+            val applied = packEngine.apply(id, level, settings.packBackupsJson)
+            PackResult(
+                applied = applied.applied,
+                total = applied.total,
+                backupJson = applied.backupJson,
+                detail = scan.detail
+            )
+        } else {
+            packEngine.apply(id, level, settings.packBackupsJson)
+        }
+        val history = updatedHistory(settings.packHistoryJson, id, result, true)
+        repository.updatePackRecord(
+            id = id,
+            active = result.success,
+            backupJson = result.backupJson,
+            historyJson = history
+        )
+    }
+
+    private suspend fun revertPackInternal(id: String, level: String) {
+        val settings = uiState.value
+        val result = packEngine.revert(id, level, settings.packBackupsJson)
+        val history = updatedHistory(settings.packHistoryJson, id, result, false)
+        repository.updatePackRecord(
+            id = id,
+            // Si no se restauró todo, el switch sigue encendido para reintentar.
+            active = !(result.total == 0 || result.applied == result.total),
+            backupJson = result.backupJson,
+            historyJson = history
+        )
+    }
+
+    private fun updatedHistory(
+        currentJson: String,
+        id: String,
+        result: PackResult,
+        enabling: Boolean
+    ): String {
+        val root = try {
+            if (currentJson.isBlank()) JSONObject() else JSONObject(currentJson)
+        } catch (_: Exception) {
+            JSONObject()
+        }
+        root.put(
+            id,
+            JSONObject()
+                .put("applied", result.applied)
+                .put("total", result.total)
+                .put("enabling", enabling)
+                .put("detail", result.detail)
+                .put("at", System.currentTimeMillis())
+        )
+        return root.toString()
+    }
+
+
+    private suspend fun resetPacksInternal() {
+        val settings = uiState.value
+        var backups = settings.packBackupsJson
+        var history = settings.packHistoryJson
+        val activeIds = listOf(
+            "deep_rest" to settings.packDeepRest,
+            "silence" to settings.packSilence,
+            "extreme_saver" to settings.packExtremeSaver,
+            "smart_cleanup" to settings.packSmartCleanup,
+            "silent_privacy" to settings.packSilentPrivacy,
+            "battery_hunter" to settings.packBatteryHunter,
+            "adv_bloatware" to settings.advancedBloatware,
+            "adv_google_ads" to settings.advancedGoogleAds,
+            "adv_gms_doze" to settings.advancedGmsDoze,
+            "adv_analytics" to settings.advancedAnalytics,
+            "adv_light_ui" to settings.advancedLightUi
+        ).filter { it.second }.map { it.first }
+        activeIds.forEach { id ->
+            val result = packEngine.revert(id, settings.packDeepRestLevel, backups)
+            backups = result.backupJson
+            history = updatedHistory(history, id, result, false)
+            repository.updatePackRecord(
+                id = id,
+                active = !(result.total == 0 || result.applied == result.total),
+                backupJson = backups,
+                historyJson = history
+            )
+        }
+        if (settings.multitaskMode != "balanced") setMultitaskMode("balanced")
+    }
+
+    fun compactBackgroundNow(onDone: (PackResult) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val packages = _installedApps.value.map { it.packageName }
+            val result = packEngine.compactBackground(packages)
+            val settings = uiState.value
+            repository.updatePackRecord(
+                id = "compact",
+                active = null,
+                backupJson = settings.packBackupsJson,
+                historyJson = updatedHistory(settings.packHistoryJson, "compact", result, true)
+            )
+            onDone(result)
+        }
+    }
+
+    fun setMultitaskMode(mode: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val settings = uiState.value
+            val backups = try {
+                JSONObject(settings.packBackupsJson.ifBlank { "{}" })
+            } catch (_: Exception) {
+                JSONObject()
+            }
+            val key = "multitask.activity_manager_constants"
+            if (!backups.has(key)) {
+                val original = privilegedActions.bridge
+                    .executeShellCommand("settings get global activity_manager_constants")
+                    .second.trim().lineSequence().firstOrNull()?.trim().orEmpty()
+                backups.put(key, if (original == "null") "" else original)
+            }
+            val command = when (mode) {
+                "ram" -> "settings put global activity_manager_constants 'max_cached_processes=16,max_phantom_processes=32'"
+                "apps" -> "settings put global activity_manager_constants 'max_cached_processes=96,max_phantom_processes=64'"
+                else -> {
+                    val original = backups.optString(key, "")
+                    if (original.isBlank()) {
+                        "settings delete global activity_manager_constants"
+                    } else {
+                        "settings put global activity_manager_constants '" +
+                            original.replace("'", "'\\''") + "'"
+                    }
+                }
+            }
+            val (ok, _) = privilegedActions.bridge.executeShellCommand(command)
+            repository.updateMultitaskMode(if (ok) mode else settings.multitaskMode)
+            repository.updatePackRecord(
+                id = "multitask",
+                active = null,
+                backupJson = backups.toString(),
+                historyJson = settings.packHistoryJson
+            )
+        }
+    }
+
+    /** Aplica un perfil de juego completo vía Shizuku. */
+    fun applyGameProfile(context: Context, packageName: String, profile: GameProfile) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val bridge = privilegedActions.bridge
+            val downscale = profile.downscaleFactor()
+            val fps = profile.effectiveFps()
+            // Android 14+ acepta --user 0; en versiones anteriores se prueba
+            // la sintaxis clásica. Solo se cuenta éxito si una responde bien.
+            val userPart = if (Build.VERSION.SDK_INT >= 34) "--user 0 " else ""
+            val custom = bridge.executeShellCommand(
+                "cmd game set --mode custom --downscale $downscale --fps $fps $userPart$packageName"
+            )
+            if (!custom.first) {
+                bridge.executeShellCommand(
+                    "cmd game set --mode custom --downscale $downscale --fps $fps $packageName"
+                )
+            }
+            if (profile.priorityMode) {
+                bridge.executeShellCommand("cmd activity set-standby-bucket $packageName active")
+                bridge.executeShellCommand("cmd deviceidle whitelist +$packageName")
+                bridge.executeShellCommand("appops set $packageName RUN_IN_BACKGROUND allow")
+            }
+            if (profile.compactBeforePlay || profile.cleanRam) {
+                val packages = _installedApps.value
+                    .map { it.packageName }
+                    .filter { it != packageName }
+                if (packages.isNotEmpty()) packEngine.compactBackground(packages)
+                else privilegedActions.clearSmartCache()
+            }
+            if (profile.doNotDisturb) {
+                bridge.executeShellCommand("settings put global zen_mode 1")
+            }
+            if (profile.keepScreenOn) {
+                bridge.executeShellCommand("settings put system screen_off_timeout 2147483647")
+            }
+            if (profile.lockRotation) {
+                bridge.executeShellCommand("settings put system accelerometer_rotation 0")
+                bridge.executeShellCommand("settings put system user_rotation 1")
+            }
+            if (profile.dex2oat) privilegedActions.compileAppSpeed(packageName)
+            if (profile.hz != 0) setRefreshRate(context, profile.hz)
+        }
+    }
+
+    fun clearGameCache(packageName: String, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val first = privilegedActions.bridge
+                .executeShellCommand("pm clear --cache-only $packageName")
+            val ok = if (first.first) true else privilegedActions.bridge
+                .executeShellCommand("cmd package clear --cache-only $packageName").first
+            onDone(ok)
         }
     }
 
@@ -326,6 +594,9 @@ class HyperNexusViewModel(
             // 6. Perfiles por juego: quita también los ajustes aplicados
             // en "Configura tu juego" (perfiles, marcas y añadidos).
             repository.clearAllGameProfiles()
+
+            // 7. Packs 2.1 y zona avanzada: revertir con sus respaldos.
+            resetPacksInternal()
         }
     }
 

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 data class PanelTelemetryState(
     val liveMetrics: LiveHardwareMetrics,
@@ -46,17 +47,36 @@ data class PanelTelemetryState(
 @Composable
 fun PanelScreen(
     viewModel: HyperNexusViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isActive: Boolean = true
 ) {
     val context = LocalContext.current
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val hardwareMonitor = remember { HardwareMonitor(context) }
     val specs = remember { hardwareMonitor.getStaticSpecs() }
-    val glassEffectEnabled = viewModel.uiState.collectAsState().value?.glassEffectEnabled ?: false
+    val glassEffectEnabled by remember(viewModel) {
+        viewModel.uiState.map { it.glassEffectEnabled }.distinctUntilChanged()
+    }.collectAsState(initial = false)
 
-    // FLUJO DE TELEMETRÍA CADA 800ms (balance batería/precisión)
-    val telemetryFlow = remember {
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    var isResumed by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            isResumed = event == androidx.lifecycle.Lifecycle.Event.ON_RESUME ||
+                event == androidx.lifecycle.Lifecycle.Event.ON_START
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE ||
+                event == androidx.lifecycle.Lifecycle.Event.ON_STOP
+            ) isResumed = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Telemetría cada 1 s solo con Panel visible y app en primer plano.
+    // distinctUntilChanged evita recomponer si la lectura no cambió.
+    val telemetryFlow = remember(isActive, isResumed) {
         flow {
+            if (!isActive || !isResumed) return@flow
             while (true) {
                 try {
                     val m = hardwareMonitor.getLiveMetrics()
@@ -64,7 +84,7 @@ fun PanelScreen(
                     val n = hardwareMonitor.getNetworkTelemetry()
                     emit(PanelTelemetryState(m, b, n))
                 } catch (_: Throwable) {}
-                delay(800)
+                delay(1000)
             }
         }.flowOn(Dispatchers.Default).conflate().distinctUntilChanged()
     }

@@ -44,9 +44,7 @@ fun ExperimentalScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
-    val appFilterManager = remember { AppFilterManager(context, viewModel.privilegedActions.bridge) }
-
-    var allInstalledApps by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
+    val allInstalledApps by viewModel.installedApps.collectAsState()
     // Persistencia real (DataStore): antes estos 3 vivían en remember y se
     // perdían al cambiar de pestaña.
     val addedGamePackages = uiState.addedGamePackages
@@ -64,10 +62,7 @@ fun ExperimentalScreen(
     }
 
     fun refreshGames() {
-        scope.launch {
-            val apps = withContext(Dispatchers.IO) { appFilterManager.getInstalledUserApplications() }
-            allInstalledApps = apps
-        }
+        viewModel.ensureInstalledApps(context, force = true)
     }
 
     // Lista de juegos = detectados + los que el usuario añadió a mano.
@@ -93,7 +88,7 @@ fun ExperimentalScreen(
         }
     }
 
-    LaunchedEffect(Unit) { refreshGames() }
+    LaunchedEffect(Unit) { viewModel.ensureInstalledApps(context) }
 
     val glassEffectEnabled = uiState.glassEffectEnabled
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
@@ -109,7 +104,7 @@ fun ExperimentalScreen(
             CyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
                 Column {
                     Text(strings.expConfigureGame, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(strings.expConfigureGameSubtitle.format("2.0.0"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.expConfigureGameSubtitle.format("2.1.0"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
@@ -318,6 +313,12 @@ fun ExperimentalScreen(
                         )
                     }
                 }
+            }
+        }
+
+        item(key = "exp_advanced_zone", contentType = "premium_node") {
+            CyberGlowEntranceWrapper(index = 6, itemKey = "exp_advanced_zone") {
+                AdvancedZoneSection(viewModel = viewModel)
             }
         }
 

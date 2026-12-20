@@ -37,6 +37,7 @@ import com.hypernexus.ui.HyperNexusViewModel
 import com.hypernexus.ui.components.CyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.IOSSwitchTile
+import com.hypernexus.ui.components.SmartPacksSection
 import com.hypernexus.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -199,6 +200,12 @@ fun RendimientoScreen(
                         Text(strings.resetAllBtn, color = Color(0xFFFF453A), fontWeight = FontWeight.SemiBold)
                     }
                 }
+            }
+        }
+
+        item(key = "rend_smart_packs", contentType = "premium_node") {
+            CyberGlowEntranceWrapper(index = 1, itemKey = "rend_smart_packs") {
+                SmartPacksSection(viewModel = viewModel)
             }
         }
 

@@ -58,6 +58,12 @@ fun GameProfileDialog(
     var cleanRam by remember(app.packageName) { mutableStateOf(savedProfile?.cleanRam ?: true) }
     var graphicsEngine by remember(app.packageName) { mutableStateOf(savedProfile?.graphicsEngine ?: "default") }
     var gameDriver by remember(app.packageName) { mutableStateOf(savedProfile?.gameDriver ?: "always") }
+    var renderScale by remember(app.packageName) { mutableStateOf((savedProfile?.renderScale ?: 100).toString()) }
+    var priorityMode by remember(app.packageName) { mutableStateOf(savedProfile?.priorityMode ?: false) }
+    var compactBeforePlay by remember(app.packageName) { mutableStateOf(savedProfile?.compactBeforePlay ?: false) }
+    var doNotDisturb by remember(app.packageName) { mutableStateOf(savedProfile?.doNotDisturb ?: false) }
+    var keepScreenOn by remember(app.packageName) { mutableStateOf(savedProfile?.keepScreenOn ?: false) }
+    var lockRotation by remember(app.packageName) { mutableStateOf(savedProfile?.lockRotation ?: false) }
     var applyOnLaunch by remember(app.packageName) { mutableStateOf(savedProfile?.applyOnLaunch ?: true) }
     var showBanInfo by remember { mutableStateOf(false) }
 
@@ -129,6 +135,15 @@ fun GameProfileDialog(
                     selectedKey = fps,
                     onSelected = { fps = it }
                 )
+                ProfileStepRow(
+                    label = strings.gameRenderScale,
+                    options = listOf(
+                        "100" to "100%", "90" to "90%", "80" to "80%",
+                        "70" to "70%", "60" to "60%", "50" to "50%"
+                    ),
+                    selectedKey = renderScale,
+                    onSelected = { renderScale = it }
+                )
                 ProfileToggleRow(
                     label = strings.gameProfileDex2oat,
                     checked = dex2oat,
@@ -175,6 +190,41 @@ fun GameProfileDialog(
                     checked = cleanRam,
                     onCheckedChange = { cleanRam = it }
                 )
+                ProfileToggleRow(
+                    label = strings.gamePriority,
+                    checked = priorityMode,
+                    onCheckedChange = { priorityMode = it }
+                )
+                ProfileToggleRow(
+                    label = strings.gameCompactBefore,
+                    checked = compactBeforePlay,
+                    onCheckedChange = { compactBeforePlay = it }
+                )
+                ProfileToggleRow(
+                    label = strings.gameDnd,
+                    checked = doNotDisturb,
+                    onCheckedChange = { doNotDisturb = it }
+                )
+                ProfileToggleRow(
+                    label = strings.gameKeepScreen,
+                    checked = keepScreenOn,
+                    onCheckedChange = { keepScreenOn = it }
+                )
+                ProfileToggleRow(
+                    label = strings.gameLockRotation,
+                    checked = lockRotation,
+                    onCheckedChange = { lockRotation = it }
+                )
+                OutlinedButton(
+                    onClick = {
+                        viewModel.clearGameCache(app.packageName)
+                        Toast.makeText(context, strings.gameCacheCleared, Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, Color(0xFF007AFF))
+                ) {
+                    Text(strings.gameClearCache, color = Color(0xFF007AFF), fontSize = 12.sp)
+                }
             }
 
             // Avanzado
@@ -254,14 +304,15 @@ fun GameProfileDialog(
                         cleanRam = cleanRam,
                         graphicsEngine = graphicsEngine,
                         gameDriver = gameDriver,
+                        renderScale = renderScale.toIntOrNull() ?: 100,
+                        priorityMode = priorityMode,
+                        compactBeforePlay = compactBeforePlay,
+                        doNotDisturb = doNotDisturb,
+                        keepScreenOn = keepScreenOn,
+                        lockRotation = lockRotation,
                         applyOnLaunch = applyOnLaunch
                     )
-                    scope.launch(Dispatchers.IO) {
-                        viewModel.privilegedActions.applyGameMode(app.packageName, profile.effectiveFps(), profile.downscaleFactor())
-                        if (dex2oat) viewModel.privilegedActions.compileAppSpeed(app.packageName)
-                        if (cleanRam) viewModel.privilegedActions.clearSmartCache()
-                        if (profile.hz != 0) viewModel.setRefreshRate(context, profile.hz)
-                    }
+                    viewModel.applyGameProfile(context, app.packageName, profile)
                     Toast.makeText(context, strings.gameProfileSaved.format(app.appName), Toast.LENGTH_SHORT).show()
                     onSaved(profile)
                     onDismiss()

@@ -1,5 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <!-- General -->
     <string name="app_name">HyperNexus</string>
     <string name="shizuku_connected">Shizuku conectado</string>
     <string name="shizuku_disconnected">Shizuku desconectado</string>
@@ -25,8 +25,6 @@
     <string name="assistant_problem_q">2. ¿Cuál es tu problema principal?</string>
     <string name="assistant_apply_btn">Aplicar Recomendación</string>
     <string name="assistant_close_btn">Cerrar</string>
-
-    <!-- Navigation tabs -->
     <string name="tab_panel">Panel</string>
     <string name="tab_rendimiento">Rendimiento</string>
     <string name="tab_graficos">Gráficos</string>
@@ -34,26 +32,21 @@
     <string name="tab_modulos">Módulos</string>
     <string name="tab_terminal">Terminal</string>
     <string name="tab_experimental">Experimental</string>
-
-    <!-- Performance Screen -->
     <string name="perf_title">Rendimiento</string>
     <string name="perf_subtitle">Ajustes para exprimir tu dispositivo</string>
     <string name="universal_config_btn">Configuración Universal Óptima</string>
     <string name="share_config_btn">Compartir config</string>
     <string name="search_config_btn">Buscar config</string>
     <string name="reset_all_btn">Restablecer todo</string>
-
     <string name="screen_hz">Hz de Pantalla</string>
     <string name="auto_option">Auto</string>
     <string name="hz_60">60Hz</string>
     <string name="hz_90">90Hz</string>
     <string name="hz_120">120Hz</string>
     <string name="hz_144">144Hz</string>
-
     <string name="dpi_title">Tamaño de Interfaz (DPI)</string>
     <string name="dpi_choose_safe">Elige un valor seguro</string>
     <string name="dpi_unit">DPI</string>
-
     <string name="transition_anim">Animación de Transición</string>
     <string name="animator_anim">Animación General</string>
     <string name="window_anim">Animación de Ventanas</string>
@@ -62,10 +55,8 @@
     <string name="scale_1x">1x</string>
     <string name="scale_15x">1.5x</string>
     <string name="scale_2x">2x</string>
-
     <string name="input_lag_bypass_title">Respuesta Táctil Rápida</string>
     <string name="input_lag_bypass_subtitle">Elimina el retraso al tocar la pantalla</string>
-
     <string name="resolution_title">Resolución de Pantalla</string>
     <string name="resolution_note">Basado en 720x1600 para que no fallen botones ni gestos.</string>
     <string name="resolution_native">Nativa (Restablecer %1$dx%2$d)</string>
@@ -73,26 +64,18 @@
     <string name="resolution_720p">720p (%1$dx%2$d - Base)</string>
     <string name="resolution_540p">540p (%1$dx%2$d)</string>
     <string name="resolution_480p">480p (%1$dx%2$d - Máximo FPS)</string>
-
     <string name="hw_overlays_title">GPU Directa (sin capas)</string>
     <string name="hw_overlays_subtitle">La GPU dibuja directo, más fluidez</string>
-
     <string name="msaa_title">Suavizado 4x (bordes)</string>
     <string name="msaa_subtitle">Bordes lisos en todo el sistema</string>
-
     <string name="governor_title">CPU al Máximo</string>
     <string name="governor_subtitle">Todos los núcleos a tope siempre</string>
-
     <string name="glass_effect_title">Efecto Cristal en Tarjetas</string>
     <string name="glass_effect_subtitle">Apágalo en móviles básicos para ganar FPS. Sin desenfoque = más velocidad.</string>
-
     <string name="fixed_perf_title">Rendimiento Fijo (Android 11+)</string>
     <string name="fixed_perf_subtitle">Mantiene frecuencias estables sin caídas agresivas</string>
-
     <string name="hwui_egl_title">Optimización Extrema HWUI / EGL</string>
     <string name="hwui_egl_subtitle">Desactiva VSync, sombras y filtros pesados para máximos FPS</string>
-
-    <!-- Game Profile Dialog -->
     <string name="game_profile_apply_on_launch">Aplicar al abrir el juego</string>
     <string name="game_profile_performance">RENDIMIENTO</string>
     <string name="game_profile_resolution">Resolución</string>
@@ -100,49 +83,40 @@
     <string name="game_profile_fps_target">FPS objetivo</string>
     <string name="game_profile_dex2oat">Compilación optimizada (DEX2OAT)</string>
     <string name="game_profile_animations">Animaciones</string>
-
     <string name="game_profile_network">RED</string>
     <string name="game_profile_vpn_gaming">VPN Gaming</string>
     <string name="game_profile_doh">DoH anti-lentitud</string>
     <string name="game_profile_optimize_ping">Optimizar Ping</string>
-
     <string name="game_profile_before_play">ANTES DE JUGAR</string>
     <string name="game_profile_clean_ram">Limpiar RAM al abrir</string>
-
     <string name="game_profile_advanced">AVANZADO</string>
-    <string name="game_profile_graphics_engine">Gráficos</string>
+    <string name="game_profile_graphics_engine">Motor de gráficos</string>
     <string name="game_profile_game_driver">Controlador del juego</string>
-    <string name="game_profile_driver_always">El de siempre (recomendado)</string>
-    <string name="game_profile_driver_original">El original del teléfono</string>
+    <string name="game_profile_driver_always">Default (Game Driver)</string>
+    <string name="game_profile_driver_original">Original</string>
     <string name="game_profile_driver_angle">ANGLE</string>
-    <string name="game_profile_driver_remove">Quitar lo personalizado</string>
+    <string name="game_profile_driver_remove">Quitar personalizado</string>
     <string name="game_profile_reset_game">Volver a como estaba</string>
-
     <string name="game_profile_ban_title">¿Es baneable?</string>
     <string name="game_profile_ban_text">No. HyperNexus no toca tu juego, solo cambia ajustes de tu teléfono.</string>
     <string name="game_profile_ban_why">Ver por qué</string>
     <string name="game_profile_ban_dialog_title">¿Por qué no es baneable?</string>
     <string name="game_profile_ban_dialog_text">Los baneos son por trampas dentro del juego, como aimbots o archivos modificados. HyperNexus no entra al juego, no lee sus archivos y no te da ventaja dentro de la partida. Solo deja tu teléfono listo: resolución, Hz, RAM, internet.</string>
     <string name="game_profile_ban_dialog_ok">Entendido</string>
-
     <string name="game_profile_share">Compartir</string>
     <string name="game_profile_save">Guardar perfil</string>
     <string name="game_profile_close">Cerrar</string>
     <string name="game_profile_saved">Perfil guardado para %1$s</string>
-
-    <!-- Experimental Screen -->
     <string name="exp_configure_game">Configura tu juego</string>
     <string name="exp_configure_game_subtitle">Toca un juego para ver sus opciones v%1$s</string>
     <string name="exp_refresh_games">Actualizar juegos</string>
     <string name="exp_add_game">+ Añadir juego</string>
     <string name="exp_optimized">Optimizado</string>
     <string name="exp_not_configured">Sin configurar</string>
-
     <string name="exp_zram_title">ZRAM para Juegos</string>
     <string name="exp_zram_subtitle">Mantiene texturas en RAM, pasa apps en segundo plano a swap. Menos tirones.</string>
     <string name="exp_zram_on">ZRAM Activada (texturas en RAM)</string>
     <string name="exp_zram_off">ZRAM Restablecida</string>
-
     <string name="exp_hibernate_title">Hibernar apps</string>
     <string name="exp_hibernate_count">%1$d dormidas</string>
     <string name="exp_hibernate_subtitle">Duerme las apps que no usas para que no gasten batería ni RAM. Siguen instaladas, y al abrirlas despiertan.</string>
@@ -153,15 +127,12 @@
     <string name="exp_hibernate_all_woken">Todas las apps despertadas</string>
     <string name="exp_hibernate_app_woken">%1$s dormida</string>
     <string name="exp_hibernate_warning">Ojo: si duermes WhatsApp, no te llegan los mensajes hasta que la abras.</string>
-
     <string name="exp_add_game_title">Añadir juego o app</string>
     <string name="exp_hibernate_picker_title">Hibernar una app</string>
     <string name="exp_search_placeholder">Buscar app…</string>
     <string name="exp_games_refreshed">Lista de juegos actualizada</string>
     <string name="exp_ping_optimized">Ping optimizado</string>
     <string name="exp_removed_from_config">eliminado de la configuración</string>
-
-    <!-- Graphics Screen -->
     <string name="gfx_title">Gráficos</string>
     <string name="gfx_subtitle">Motor de renderizado y composición</string>
     <string name="gfx_renderer">Motor de gráficos</string>
@@ -192,8 +163,6 @@
     <string name="gfx_high_perf">Alto rendimiento</string>
     <string name="gfx_fast_touch">Tacto rápido</string>
     <string name="gfx_silent_logging">Logs silenciosos</string>
-
-    <!-- Security Screen -->
     <string name="sec_title">Seguridad</string>
     <string name="sec_subtitle">Privacidad, red y antivirus</string>
     <string name="sec_private_dns">DNS Privado (1.1.1.1)</string>
@@ -209,8 +178,6 @@
     <string name="sec_antivirus_subtitle">Escanea apps instaladas en busca de amenazas</string>
     <string name="sec_booster">Booster</string>
     <string name="sec_booster_subtitle">Limpia caché, RAM y compila apps</string>
-
-    <!-- Modules Screen -->
     <string name="mod_title">Módulos</string>
     <string name="mod_subtitle">Scripts personalizados con Shizuku</string>
     <string name="mod_add_custom">+ Añadir módulo</string>
@@ -218,8 +185,6 @@
     <string name="mod_uninstall">Desinstalar</string>
     <string name="mod_active">Activo</string>
     <string name="mod_inactive">Inactivo</string>
-
-    <!-- Terminal Screen -->
     <string name="term_title">Terminal Shizuku</string>
     <string name="term_subtitle">Ejecuta comandos con privilegios</string>
     <string name="term_placeholder">Escribe un comando…</string>
@@ -228,8 +193,6 @@
     <string name="term_copy">Copiar salida</string>
     <string name="term_favorites">Favoritos</string>
     <string name="term_add_fav">Añadir a favoritos</string>
-
-    <!-- Dialogs & Toasts -->
     <string name="dlg_warning_title">¡ADVERTENCIA GRAVE!</string>
     <string name="dlg_warning_text">Si no sabe a lo que le va a mover, mejor déjele ahí. Esta es una herramienta avanzada; un mal valor puede corromper la pantalla o forzar un formateo de fábrica. El creador de la app NO se hace responsable de dispositivos dañados por mal uso. ¿Está absolutamente seguro de proceder?</string>
     <string name="dlg_warning_confirm">Sí, asumo el riesgo</string>
@@ -240,7 +203,6 @@
     <string name="dlg_update_text">Hay una nueva versión de HyperNexus lista para descargar.</string>
     <string name="dlg_update_btn">Actualizar</string>
     <string name="dlg_update_later">Luego</string>
-
     <string name="toast_universal_applied">Configuración Universal Óptima Activada</string>
     <string name="toast_all_reset">Todo restablecido</string>
     <string name="toast_freq_set">Frecuencia: %1$s</string>
@@ -253,23 +215,16 @@
     <string name="toast_vpn_connected">Gaming VPN Conectado</string>
     <string name="toast_vpn_disconnected">Túnel VPN Desconectado</string>
     <string name="toast_vpn_cancelled">Permiso de túnel VPN cancelado</string>
-
-    <!-- FPS options -->
     <string name="fps_60">60</string>
     <string name="fps_90">90</string>
     <string name="fps_120">120</string>
     <string name="fps_144">144</string>
-
-    <!-- Graphics engine options -->
-    <string name="gfx_engine_default">El de siempre</string>
-    <string name="gfx_engine_angle">ANGLE</string>
-    <string name="gfx_engine_original">El original</string>
-
-    <!-- Resolution options for GameProfileDialog -->
+    <string name="gfx_engine_default">Default (OpenGL)</string>
+    <string name="gfx_engine_angle">OpenGL (ANGLE)</string>
+    <string name="gfx_engine_original">Original</string>
     <string name="res_720p">720p</string>
     <string name="res_1080p">1080p</string>
     <string name="res_native">Nativa</string>
-
     <string name="panel_no_browser">No se encontró navegador</string>
     <string name="panel_hub_title">Hub de Telemetría v2.0.0</string>
     <string name="panel_channels_title">Canales Oficiales y Soporte</string>
@@ -331,4 +286,58 @@
     <string name="preview_game">Juego %1$s: %2$s, %3$s, %4$s</string>
     <string name="preview_empty">Configuración base (sin tweaks activos)</string>
     <string name="overlay_metrics_active">Overlay de métricas activo</string>
+    <string name="packs_title">Packs inteligentes</string>
+    <string name="packs_subtitle">Un interruptor por pack. HyperNexus guarda tus valores originales y los restaura al apagar.</string>
+    <string name="pack_deep_rest_title">Reposo Profundo</string>
+    <string name="pack_deep_rest_subtitle">Doze, App Standby, congelador de caché, alarmas y trabajos en segundo plano.</string>
+    <string name="pack_level_soft">Suave</string>
+    <string name="pack_level_strong">Fuerte</string>
+    <string name="pack_silence_title">Silencio al Apagar Pantalla</string>
+    <string name="pack_silence_subtitle">Reduce Fast Pair y escaneos Bluetooth con ajustes persistentes seguros.</string>
+    <string name="pack_extreme_saver_title">Ahorro Extremo</string>
+    <string name="pack_extreme_saver_subtitle">Battery Saver más fuerte. Smart Pixels solo si tu ROM lo soporta.</string>
+    <string name="pack_clean_title">Limpieza Inteligente</string>
+    <string name="pack_clean_subtitle">Caché y ART con guardas de batería y temperatura al activarlo.</string>
+    <string name="pack_privacy_title">Privacidad Silenciosa</string>
+    <string name="pack_privacy_subtitle">Menos telemetría, estadísticas, registros y servicios de anuncios.</string>
+    <string name="pack_battery_hunter_title">Cazabatería</string>
+    <string name="pack_battery_hunter_subtitle">Revisa alarmas y wake locks y guarda un historial simple.</string>
+    <string name="pack_compact_title">Compactar fondo</string>
+    <string name="pack_compact_subtitle">Compacta apps en segundo plano ahora, sin cerrarlas a la fuerza.</string>
+    <string name="pack_compact_action">Compactar ahora</string>
+    <string name="pack_multitask_title">Multitarea</string>
+    <string name="pack_multitask_subtitle">Elige cuántas apps en caché conserva Android.</string>
+    <string name="pack_multitask_ram">Más RAM libre</string>
+    <string name="pack_multitask_balanced">Equilibrado</string>
+    <string name="pack_multitask_apps">Más apps abiertas</string>
+    <string name="pack_result_applied">Aplicado: %1$d de %2$d ajustes</string>
+    <string name="pack_result_reverted">Restaurado: %1$d de %2$d ajustes</string>
+    <string name="pack_result_failed">No se pudo aplicar. Revisa Shizuku.</string>
+    <string name="pack_history_title">Último resultado</string>
+    <string name="advanced_zone_title">Zona avanzada</string>
+    <string name="advanced_zone_subtitle">Individuales y reversibles. Activa solo si sabes qué hacen.</string>
+    <string name="advanced_zone_warning">Algunas opciones pueden retrasar notificaciones o desactivar servicios. Todo se puede deshacer apagando el interruptor.</string>
+    <string name="advanced_show">Mostrar zona avanzada</string>
+    <string name="advanced_hide">Ocultar zona avanzada</string>
+    <string name="advanced_bloat_title">Desactivar bloatware seguro</string>
+    <string name="advanced_bloat_subtitle">Solo paquetes conocidos de una lista corta y reversible.</string>
+    <string name="advanced_google_ads_title">Congelar anuncios de Google</string>
+    <string name="advanced_google_ads_subtitle">Desactiva componentes de anuncios y medición de Google.</string>
+    <string name="advanced_gms_doze_title">GMS Doze</string>
+    <string name="advanced_gms_doze_subtitle">Puede retrasar notificaciones push.</string>
+    <string name="advanced_analytics_title">Desactivar analítica y anuncios</string>
+    <string name="advanced_analytics_subtitle">Paquetes conocidos de analítica/anuncios, si existen.</string>
+    <string name="advanced_light_ui_title">Interfaz ligera</string>
+    <string name="advanced_light_ui_subtitle">Reduce el blur del sistema si la ROM lo expone.</string>
+    <string name="advanced_confirm_title">Activar opción avanzada</string>
+    <string name="advanced_confirm_text">%1$s puede afectar servicios o notificaciones. HyperNexus guardará el estado original para revertirlo.</string>
+    <string name="advanced_confirm_yes">Activar</string>
+    <string name="game_render_scale">Escala de render</string>
+    <string name="game_priority">Prioridad / no dormir</string>
+    <string name="game_compact_before">Compactar fondo antes de jugar</string>
+    <string name="game_clear_cache">Limpiar caché del juego</string>
+    <string name="game_cache_cleared">Caché del juego limpiada</string>
+    <string name="game_dnd">No molestar al jugar</string>
+    <string name="game_keep_screen">Pantalla encendida</string>
+    <string name="game_lock_rotation">Bloquear rotación horizontal</string>
 </resources>

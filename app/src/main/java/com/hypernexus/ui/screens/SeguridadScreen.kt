@@ -81,8 +81,8 @@ fun SeguridadScreen(
     var scannedAppPackageName by remember { mutableStateOf("") }
     var antivirusProgress by remember { mutableStateOf(1f) }
 
-    var rawGames by remember { mutableStateOf<List<GameTargetApp>>(emptyList()) }
-    val memoizedGames by remember { derivedStateOf { rawGames } }
+    val rawGames by viewModel.installedApps.collectAsState()
+    val memoizedGames = rawGames
 
     var selectedTargetGame by remember { mutableStateOf<GameTargetApp?>(null) }
     var showGamePickerModal by remember { mutableStateOf(false) }
@@ -93,7 +93,7 @@ fun SeguridadScreen(
 
     LaunchedEffect(Unit) {
         storageData = hardwareMonitor.getStorageTelemetry()
-        rawGames = appFilterManager.getInstalledUserApplications()
+        viewModel.ensureInstalledApps(context)
     }
 
     // Selección del juego VPN: espera a que DataStore emita el paquete guardado

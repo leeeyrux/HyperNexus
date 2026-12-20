@@ -64,7 +64,23 @@ data class NexusSettings(
     val hibernatedApps: Set<String> = emptySet(),
     val addedGamePackages: Set<String> = emptySet(),
     val optimizedPackages: Set<String> = emptySet(),
-    val hiddenGamePackages: Set<String> = emptySet()
+    val hiddenGamePackages: Set<String> = emptySet(),
+    // 2.1: packs seguros, zona avanzada y respaldo de valores originales.
+    val packDeepRest: Boolean = false,
+    val packDeepRestLevel: String = "soft",
+    val packSilence: Boolean = false,
+    val packExtremeSaver: Boolean = false,
+    val packSmartCleanup: Boolean = false,
+    val packSilentPrivacy: Boolean = false,
+    val packBatteryHunter: Boolean = false,
+    val multitaskMode: String = "balanced",
+    val advancedBloatware: Boolean = false,
+    val advancedGoogleAds: Boolean = false,
+    val advancedGmsDoze: Boolean = false,
+    val advancedAnalytics: Boolean = false,
+    val advancedLightUi: Boolean = false,
+    val packBackupsJson: String = "{}",
+    val packHistoryJson: String = "{}"
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -121,6 +137,21 @@ class PreferencesRepository(private val context: Context) {
         val ADDED_GAME_PACKAGES = stringSetPreferencesKey("added_game_packages")
         val OPTIMIZED_PACKAGES = stringSetPreferencesKey("optimized_packages")
         val HIDDEN_GAME_PACKAGES = stringSetPreferencesKey("hidden_game_packages")
+        val PACK_DEEP_REST = booleanPreferencesKey("pack_deep_rest")
+        val PACK_DEEP_REST_LEVEL = stringPreferencesKey("pack_deep_rest_level")
+        val PACK_SILENCE = booleanPreferencesKey("pack_silence")
+        val PACK_EXTREME_SAVER = booleanPreferencesKey("pack_extreme_saver")
+        val PACK_SMART_CLEANUP = booleanPreferencesKey("pack_smart_cleanup")
+        val PACK_SILENT_PRIVACY = booleanPreferencesKey("pack_silent_privacy")
+        val PACK_BATTERY_HUNTER = booleanPreferencesKey("pack_battery_hunter")
+        val MULTITASK_MODE = stringPreferencesKey("multitask_mode")
+        val ADV_BLOATWARE = booleanPreferencesKey("advanced_bloatware")
+        val ADV_GOOGLE_ADS = booleanPreferencesKey("advanced_google_ads")
+        val ADV_GMS_DOZE = booleanPreferencesKey("advanced_gms_doze")
+        val ADV_ANALYTICS = booleanPreferencesKey("advanced_analytics")
+        val ADV_LIGHT_UI = booleanPreferencesKey("advanced_light_ui")
+        val PACK_BACKUPS_JSON = stringPreferencesKey("pack_backups_json")
+        val PACK_HISTORY_JSON = stringPreferencesKey("pack_history_json")
     }
 
     val settingsFlow: Flow<NexusSettings> = context.dataStore.data
@@ -179,7 +210,22 @@ class PreferencesRepository(private val context: Context) {
                 hibernatedApps = prefs[Keys.HIBERNATED_APPS] ?: emptySet(),
                 addedGamePackages = prefs[Keys.ADDED_GAME_PACKAGES] ?: emptySet(),
                 optimizedPackages = prefs[Keys.OPTIMIZED_PACKAGES] ?: emptySet(),
-                hiddenGamePackages = prefs[Keys.HIDDEN_GAME_PACKAGES] ?: emptySet()
+                hiddenGamePackages = prefs[Keys.HIDDEN_GAME_PACKAGES] ?: emptySet(),
+                packDeepRest = prefs[Keys.PACK_DEEP_REST] ?: false,
+                packDeepRestLevel = prefs[Keys.PACK_DEEP_REST_LEVEL] ?: "soft",
+                packSilence = prefs[Keys.PACK_SILENCE] ?: false,
+                packExtremeSaver = prefs[Keys.PACK_EXTREME_SAVER] ?: false,
+                packSmartCleanup = prefs[Keys.PACK_SMART_CLEANUP] ?: false,
+                packSilentPrivacy = prefs[Keys.PACK_SILENT_PRIVACY] ?: false,
+                packBatteryHunter = prefs[Keys.PACK_BATTERY_HUNTER] ?: false,
+                multitaskMode = prefs[Keys.MULTITASK_MODE] ?: "balanced",
+                advancedBloatware = prefs[Keys.ADV_BLOATWARE] ?: false,
+                advancedGoogleAds = prefs[Keys.ADV_GOOGLE_ADS] ?: false,
+                advancedGmsDoze = prefs[Keys.ADV_GMS_DOZE] ?: false,
+                advancedAnalytics = prefs[Keys.ADV_ANALYTICS] ?: false,
+                advancedLightUi = prefs[Keys.ADV_LIGHT_UI] ?: false,
+                packBackupsJson = prefs[Keys.PACK_BACKUPS_JSON] ?: "{}",
+                packHistoryJson = prefs[Keys.PACK_HISTORY_JSON] ?: "{}"
             )
         }
 
@@ -355,4 +401,29 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.ACTIVE_MODULES] = active - path
         }
     }
+    // ---------- 2.1 packs / avanzados ----------
+    suspend fun updatePackDeepRestLevel(level: String) = set(Keys.PACK_DEEP_REST_LEVEL, level)
+    suspend fun updateMultitaskMode(mode: String) = set(Keys.MULTITASK_MODE, mode)
+
+    /** Guarda estado + respaldo + historial de un pack en una sola edición. */
+    suspend fun updatePackRecord(id: String, active: Boolean?, backupJson: String, historyJson: String) {
+        context.dataStore.edit { prefs ->
+            when (id) {
+                "deep_rest" -> active?.let { prefs[Keys.PACK_DEEP_REST] = it }
+                "silence" -> active?.let { prefs[Keys.PACK_SILENCE] = it }
+                "extreme_saver" -> active?.let { prefs[Keys.PACK_EXTREME_SAVER] = it }
+                "smart_cleanup" -> active?.let { prefs[Keys.PACK_SMART_CLEANUP] = it }
+                "silent_privacy" -> active?.let { prefs[Keys.PACK_SILENT_PRIVACY] = it }
+                "battery_hunter" -> active?.let { prefs[Keys.PACK_BATTERY_HUNTER] = it }
+                "adv_bloatware" -> active?.let { prefs[Keys.ADV_BLOATWARE] = it }
+                "adv_google_ads" -> active?.let { prefs[Keys.ADV_GOOGLE_ADS] = it }
+                "adv_gms_doze" -> active?.let { prefs[Keys.ADV_GMS_DOZE] = it }
+                "adv_analytics" -> active?.let { prefs[Keys.ADV_ANALYTICS] = it }
+                "adv_light_ui" -> active?.let { prefs[Keys.ADV_LIGHT_UI] = it }
+            }
+            prefs[Keys.PACK_BACKUPS_JSON] = backupJson
+            prefs[Keys.PACK_HISTORY_JSON] = historyJson
+        }
+    }
+
 }

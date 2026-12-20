@@ -25,11 +25,18 @@ data class GameProfile(
     val cleanRam: Boolean = false,
     val graphicsEngine: String = "default",
     val gameDriver: String = "always",
+    val renderScale: Int = 100,
+    val priorityMode: Boolean = false,
+    val compactBeforePlay: Boolean = false,
+    val doNotDisturb: Boolean = false,
+    val keepScreenOn: Boolean = false,
+    val lockRotation: Boolean = false,
     val applyOnLaunch: Boolean = true
 ) {
-    /** Factor de reducción de resolución que usa Game API (1.0 = sin bajar). */
-    fun downscaleFactor(): Float = when (resolution) {
-        "720p" -> 0.8f
+    /** Escala de render del perfil; 720p conserva su reducción histórica. */
+    fun downscaleFactor(): Float = when {
+        renderScale in listOf(50, 60, 70, 80, 90, 100) -> renderScale / 100f
+        resolution == "720p" -> 0.8f
         else -> 1.0f
     }
 
@@ -47,6 +54,12 @@ data class GameProfile(
         if (cleanRam) put("ram", 1)
         put("gfx", graphicsEngine)
         put("drv", gameDriver)
+        if (renderScale != 100) put("rs", renderScale)
+        if (priorityMode) put("pri", 1)
+        if (compactBeforePlay) put("cmp", 1)
+        if (doNotDisturb) put("dnd", 1)
+        if (keepScreenOn) put("scr", 1)
+        if (lockRotation) put("rot", 1)
         if (!applyOnLaunch) put("apl", 0)
     }
 
@@ -62,6 +75,12 @@ data class GameProfile(
             cleanRam = json.optInt("ram", 0) == 1,
             graphicsEngine = json.optString("gfx", "default").takeIf { it in listOf("default", "angle", "original") } ?: "default",
             gameDriver = json.optString("drv", "always").takeIf { it in listOf("always", "original", "angle", "remove") } ?: "always",
+            renderScale = json.optInt("rs", 100).takeIf { it in listOf(50, 60, 70, 80, 90, 100) } ?: 100,
+            priorityMode = json.optInt("pri", 0) == 1,
+            compactBeforePlay = json.optInt("cmp", 0) == 1,
+            doNotDisturb = json.optInt("dnd", 0) == 1,
+            keepScreenOn = json.optInt("scr", 0) == 1,
+            lockRotation = json.optInt("rot", 0) == 1,
             applyOnLaunch = json.optInt("apl", 1) == 1
         )
     }

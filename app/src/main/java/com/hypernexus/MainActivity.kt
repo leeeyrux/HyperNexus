@@ -9,15 +9,11 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.*
@@ -38,6 +34,7 @@ import dev.chrisbanes.haze.haze
 import com.hypernexus.ui.screens.*
 import com.hypernexus.ui.theme.HyperNexusTheme
 import timber.log.Timber
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -141,7 +138,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HyperNexusApp(
     shizukuBridge: ShizukuBridge,
@@ -149,7 +146,9 @@ fun HyperNexusApp(
     onRequestVpnStart: (String) -> Unit,
     onRequestVpnStop: () -> Unit
 ) {
-    var selectedTab by remember { mutableStateOf(0) }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 7 })
+    val pagerScope = rememberCoroutineScope()
+    val selectedTab = pagerState.currentPage
     // Estado Haze (liquid glass real): captura el contenido de las pantallas
     // para que el bar lo desenfoque. Se comparte con MainNavigationCapsule.
     val hazeState = remember { HazeState() }
@@ -346,29 +345,19 @@ fun HyperNexusApp(
             }
 
             // Contenido de las pantallas: es la fuente del blur del bar.
+            // Pager con 1 vecino precargado: cambio fluido sin mantener
+            // las 7 pantallas pesadas vivas a la vez.
             Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
-                // Cambio de apartado con animación: la pantalla nueva
-                // entra deslizándose hacia el lado del apartado y la
-                // vieja sale hacia el lado contrario, con desvanecido.
-                // Antes cambiaba de golpe, sin transición.
-                AnimatedContent(
-                    targetState = selectedTab,
-                    transitionSpec = {
-                        val direction = if (targetState > initialState) 1 else -1
-                        (slideInHorizontally(
-                            initialOffsetX = { it * direction / 4 },
-                            animationSpec = tween(300)
-                        ) + fadeIn(tween(300))) togetherWith
-                            (slideOutHorizontally(
-                                targetOffsetX = { -it * direction / 4 },
-                                animationSpec = tween(300)
-                            ) + fadeOut(tween(300)))
-                    },
-                    label = "tabContent",
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 1,
                     modifier = Modifier.fillMaxSize()
                 ) { tab ->
                     when (tab) {
-                        0 -> PanelScreen(viewModel = viewModel)
+                        0 -> PanelScreen(
+                            viewModel = viewModel,
+                            isActive = pagerState.currentPage == 0
+                        )
                         1 -> RendimientoScreen(viewModel = viewModel)
                         2 -> GraficosScreen(viewModel = viewModel)
                         3 -> SeguridadScreen(
@@ -382,7 +371,6 @@ fun HyperNexusApp(
                     }
                 }
             }
-
             // Botón flotante del Asistente Inteligente en todas las pestañas
             FloatingActionButton(
                 onClick = { showSmartAssistant = true },
@@ -405,7 +393,7 @@ fun HyperNexusApp(
             // los 7 destinos quepan sin scroll y la etiqueta activa respire.
             MainNavigationCapsule(
                 selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it },
+                onTabSelected = { tab -> pagerScope.launch { pagerState.animateScrollToPage(tab) } },
                 hazeState = hazeState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
