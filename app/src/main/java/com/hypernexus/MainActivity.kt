@@ -8,12 +8,15 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.*
@@ -161,7 +164,7 @@ fun HyperNexusApp(
     onRequestVpnStart: (String) -> Unit,
     onRequestVpnStop: () -> Unit
 ) {
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 7 })
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 5 })
     val pagerScope = rememberCoroutineScope()
     val selectedTab = pagerState.currentPage
     // Estado Haze (liquid glass real): captura el contenido de las pantallas
@@ -272,6 +275,7 @@ fun HyperNexusApp(
         ) {
             // Contenido completo pasando libremente detrás de la cápsula flotante
             var showSmartAssistant by remember { mutableStateOf(false) }
+            var advancedDestination by remember { mutableStateOf<String?>(null) }
             var updateUrl by remember { mutableStateOf<String?>(null) }
             var updateVersionName by remember { mutableStateOf("") }
 
@@ -375,13 +379,21 @@ fun HyperNexusApp(
             }
 
             // Contenido de las pantallas: es la fuente del blur del bar.
-            // Crashfix v21: sin precargar la pantalla vecina al arrancar.
-            // Rendimiento/PacksSection ya no se componen hasta visitarlos;
-            // se mantiene swipe y barra, se pierde solo precarga anticipada.
+            // v25: precarga de vecino restaurada (5 tabs). El crash de
+            // arranque era AppStrings (289 params), ya corregido en v23;
+            // PacksSection vive al fondo de un LazyColumn y no se compone
+            // hasta hacer scroll, así que precargar Rendimiento es seguro.
+            // Blur inteligente: 30dp en reposo, 12dp mientras el pager se
+            // mueve (menos trabajo de GPU), transición suave sin parpadeo.
+            val barBlurRadius by animateFloatAsState(
+                targetValue = if (pagerState.isScrollInProgress) 12f else 30f,
+                animationSpec = tween(durationMillis = 180),
+                label = "barBlur"
+            )
             Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 0,
+                    beyondViewportPageCount = 1,
                     modifier = Modifier.fillMaxSize()
                 ) { tab ->
                     when (tab) {
@@ -396,18 +408,46 @@ fun HyperNexusApp(
                             onRequestVpnStart = onRequestVpnStart,
                             onRequestVpnStop = onRequestVpnStop
                         )
-                        4 -> ModulosScreen(viewModel = viewModel)
-                        5 -> TerminalScreen(viewModel = viewModel)
-                        6 -> ExperimentalScreen(viewModel = viewModel)
+                        4 -> ExperimentalScreen(
+                            viewModel = viewModel,
+                            onOpenTerminal = { advancedDestination = "terminal" },
+                            onOpenModules = { advancedDestination = "modules" }
+                        )
                     }
                 }
             }
+            // v24: Terminal/Módulos como pantalla completa desde Zona
+            // avanzada, con volver. El pager queda debajo (estado intacto).
+            BackHandler(enabled = advancedDestination != null) { advancedDestination = null }
+            if (advancedDestination != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .padding(bottom = 84.dp)
+                ) {
+                    when (advancedDestination) {
+                        "terminal" -> TerminalScreen(viewModel = viewModel)
+                        "modules" -> ModulosScreen(viewModel = viewModel)
+                    }
+                    TextButton(
+                        onClick = { advancedDestination = null },
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = 8.dp, top = 4.dp)
+                            .background(Color(0xFF1C1C1E), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    ) {
+                        Text("‹ " + strings.advancedBack, color = Color(0xFF007AFF), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
             // Botón flotante del Asistente Inteligente en todas las pestañas
             FloatingActionButton(
                 onClick = { showSmartAssistant = true },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 18.dp, bottom = 96.dp)
+                    .padding(end = 18.dp, bottom = 82.dp)
                     .size(52.dp),
                 shape = androidx.compose.foundation.shape.CircleShape,
                 containerColor = Color(0xFF1C1C1E),
@@ -420,16 +460,16 @@ fun HyperNexusApp(
                 )
             }
 
-            // Cápsula flotante estilo HyperCool: 14dp laterales para que
-            // los 7 destinos quepan sin scroll y la etiqueta activa respire.
+            // Cápsula flotante estilo HyperCool, 5 destinos (v24).
             MainNavigationCapsule(
                 blurEnabled = true,
                 selectedTab = selectedTab,
                 onTabSelected = { tab -> pagerScope.launch { pagerState.animateScrollToPage(tab) } },
                 hazeState = hazeState,
+                blurRadiusDp = barBlurRadius,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
+                    .padding(start = 18.dp, end = 18.dp, bottom = 10.dp)
             )
         }
     }

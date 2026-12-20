@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -119,7 +119,7 @@ fun TerminalScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item(key = "term_banner", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "term_banner") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "term_banner") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -153,7 +153,7 @@ fun TerminalScreen(
 
         // CONSOLA MATRIX VERDE FÓSFORO AL 4%
         item(key = "term_console", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "term_console") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "term_console") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(
@@ -226,7 +226,7 @@ fun TerminalScreen(
         }
 
         item(key = "term_input_field", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "term_input_field") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "term_input_field") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -300,7 +300,7 @@ fun TerminalScreen(
                 key = { it },
                 contentType = { "premium_node" }
             ) { favCmd ->
-                CyberGlowEntranceWrapper(index = 3, itemKey = favCmd) {
+                SessionCyberGlowEntranceWrapper(index = 3, itemKey = favCmd) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -333,7 +333,7 @@ fun TerminalScreen(
             key = { it.second },
             contentType = { "premium_node" }
         ) { (title, cmd) ->
-            CyberGlowEntranceWrapper(index = 4, itemKey = cmd) {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = cmd) {
                 GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()

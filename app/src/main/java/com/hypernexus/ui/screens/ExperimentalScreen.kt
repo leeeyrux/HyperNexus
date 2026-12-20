@@ -39,7 +39,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun ExperimentalScreen(
     viewModel: HyperNexusViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenTerminal: () -> Unit = {},
+    onOpenModules: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -318,7 +320,7 @@ fun ExperimentalScreen(
 
         item(key = "exp_advanced_zone", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 6, itemKey = "exp_advanced_zone") {
-                AdvancedZoneSection(viewModel = viewModel)
+                AdvancedZoneSection(viewModel = viewModel, onOpenTerminal = onOpenTerminal, onOpenModules = onOpenModules)
             }
         }
 

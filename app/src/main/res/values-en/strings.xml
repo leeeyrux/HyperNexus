@@ -226,7 +226,7 @@
     <string name="res_1080p">1080p</string>
     <string name="res_native">Native</string>
     <string name="panel_no_browser">No browser found</string>
-    <string name="panel_hub_title">Telemetry Hub v2.0.0</string>
+    <string name="panel_hub_title">Telemetry Hub v2.1.0</string>
     <string name="panel_channels_title">Official Channels &amp; Support</string>
     <string name="panel_live_telemetry">Live Connectivity Telemetry</string>
     <string name="panel_ping_latency">Ping Latency</string>
@@ -236,7 +236,7 @@
     <string name="panel_loading_sensors">Loading energy sensors...</string>
     <string name="panel_ram_title">RAM Memory</string>
     <string name="gfx_screen_title">Graphics</string>
-    <string name="gfx_screen_subtitle">Graphics engine v2.0.0</string>
+    <string name="gfx_screen_subtitle">Graphics engine v2.1.0</string>
     <string name="gfx_renderer_title">Rendering Engine</string>
     <string name="gfx_engine_toast">Engine: %1$s</string>
     <string name="gfx_composition_title">How the Screen Draws</string>
@@ -244,11 +244,11 @@
     <string name="mod_loaded_toast">Module \'%1$s\' loaded successfully</string>
     <string name="mod_read_error_toast">Error reading file: %1$s</string>
     <string name="mod_screen_title">Modules</string>
-    <string name="mod_screen_subtitle">Install .sh scripts and see their output v2.0.0</string>
+    <string name="mod_screen_subtitle">Install .sh scripts and see their output v2.1.0</string>
     <string name="mod_install_title">Install Module from Storage (.sh / .txt)</string>
     <string name="mod_custom_title">Custom Modules (%1$d)</string>
     <string name="mod_quick_title">Quick Injection Suggestions</string>
-    <string name="term_screen_title">Shizuku Console v2.0.0</string>
+    <string name="term_screen_title">Shizuku Console v2.1.0</string>
     <string name="term_copied_toast">Output copied</string>
     <string name="term_example_placeholder">E.g. setprop debug.sf.hw 1</string>
     <string name="term_fav_updated_toast">Favorite updated</string>
@@ -256,7 +256,7 @@
     <string name="term_saved_title">Saved Commands</string>
     <string name="term_predefined_title">Useful Predefined Commands</string>
     <string name="sec_screen_title">Security &amp; Network</string>
-    <string name="sec_screen_subtitle">Cleaning, DNS, VPN v2.0.0</string>
+    <string name="sec_screen_subtitle">Cleaning, DNS, VPN v2.1.0</string>
     <string name="sec_booster_toast">Gaming Booster: Memory Cleaned</string>
     <string name="sec_ram_freed_toast">RAM Freed</string>
     <string name="sec_clean_ram_btn">Clean RAM</string>
@@ -356,4 +356,12 @@
     <string name="crash_previous_title">It closed last time</string>
     <string name="crash_previous_text">HyperNexus saved the last error: %1$s</string>
     <string name="crash_previous_close">Close</string>
+    <string name="game_save_and_open">Save profile and open game</string>
+    <string name="game_open_failed">Profile saved, but %1$s could not be opened</string>
+    <string name="pack_saved_need_shizuku">Saved. Enable Shizuku to apply it to the system.</string>
+    <string name="pack_multitask_applied">Multitasking applied</string>
+    <string name="advanced_terminal_subtitle">Shizuku console</string>
+    <string name="advanced_modules_subtitle">Install .sh scripts and see their output</string>
+    <string name="advanced_back">Back</string>
+    <string name="toast_dpi_failed">The ROM did not accept that DPI</string>
 </resources>

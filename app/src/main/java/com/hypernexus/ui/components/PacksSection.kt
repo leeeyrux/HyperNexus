@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,7 @@ fun SmartPacksSection(viewModel: HyperNexusViewModel) {
     val strings = LocalAppStrings.current
     val context = LocalContext.current
     val state by viewModel.packState.collectAsState()
+    PackMessageToasts(viewModel)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column {
@@ -178,7 +180,11 @@ fun SmartPacksSection(viewModel: HyperNexusViewModel) {
 }
 
 @Composable
-fun AdvancedZoneSection(viewModel: HyperNexusViewModel) {
+fun AdvancedZoneSection(
+    viewModel: HyperNexusViewModel,
+    onOpenTerminal: () -> Unit = {},
+    onOpenModules: () -> Unit = {}
+) {
     val strings = LocalAppStrings.current
     val state by viewModel.packState.collectAsState()
     var expanded by remember { mutableStateOf(false) }
@@ -220,6 +226,9 @@ fun AdvancedZoneSection(viewModel: HyperNexusViewModel) {
 
             if (expanded) {
                 Text(strings.advancedZoneWarning, color = Color(0xFFFFD60A), fontSize = 12.sp)
+                // v24: Terminal y Módulos viven aquí (salieron del bar).
+                AdvancedNavRow(strings.tabTerminal, strings.advancedTerminalSubtitle, onOpenTerminal)
+                AdvancedNavRow(strings.tabModules, strings.advancedModulesSubtitle, onOpenModules)
                 IOSSwitchTile(
                     title = strings.advancedBloatTitle,
                     subtitle = strings.advancedBloatSubtitle,
@@ -368,5 +377,51 @@ private fun PackHistoryText(historyJson: String) {
             color = Color(0xFFB0B0B5),
             fontSize = 12.sp
         )
+    }
+}
+
+/** Escucha avisos de packs y los muestra como Toast en el hilo principal
+ *  (LaunchedEffect corre en Main). Nunca Toast desde IO. */
+@Composable
+private fun PackMessageToasts(viewModel: HyperNexusViewModel) {
+    val strings = LocalAppStrings.current
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.packMessages.collect { key ->
+            val message = when {
+                key == "saved_need_shizuku" -> strings.packSavedNeedShizuku
+                key == "multitask_applied" -> strings.packMultitaskApplied
+                key.startsWith("applied:") -> {
+                    val p = key.split(":")
+                    strings.packResultApplied.format(p.getOrNull(1)?.toIntOrNull() ?: 0, p.getOrNull(2)?.toIntOrNull() ?: 0)
+                }
+                key.startsWith("reverted:") -> {
+                    val p = key.split(":")
+                    strings.packResultReverted.format(p.getOrNull(1)?.toIntOrNull() ?: 0, p.getOrNull(2)?.toIntOrNull() ?: 0)
+                }
+                else -> null
+            }
+            if (message != null) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+@Composable
+private fun AdvancedNavRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF2C2C2E))
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(subtitle, color = Color(0xFF8E8E93), fontSize = 12.sp)
+        }
+        Text("›", color = Color(0xFF8E8E93), fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }

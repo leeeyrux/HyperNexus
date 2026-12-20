@@ -208,12 +208,6 @@ fun RendimientoScreen(
             }
         }
 
-        item(key = "rend_smart_packs", contentType = "premium_node") {
-            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "rend_smart_packs") {
-                SmartPacksSection(viewModel = viewModel)
-            }
-        }
-
         item(key = "rend_hz", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 1, itemKey = "rend_hz") {
                 GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
@@ -277,8 +271,14 @@ fun RendimientoScreen(
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(if (isSelected) Color(0xFF007AFF) else Color(0xFF2C2C2E))
                                         .clickable {
-                                            viewModel.setDisplayDpi(dpi)
-                                            Toast.makeText(context, strings.toastDpiSet.format(dpi), Toast.LENGTH_SHORT).show()
+                                            viewModel.setDisplayDpi(dpi) { actual, ok ->
+                                                val msg = if (ok && actual != null) {
+                                                    strings.toastDpiSet.format(actual)
+                                                } else {
+                                                    strings.toastDpiFailed
+                                                }
+                                                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                            }
                                         }
                                         .padding(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
@@ -457,6 +457,13 @@ fun RendimientoScreen(
                     checked = uiState.hwuiEglOptimized,
                     onCheckedChange = { viewModel.toggleHwuiEglOptimized(it) }
                 )
+            }
+        }
+
+        // v24: packs inteligentes hasta abajo, como pidió Urieel.
+        item(key = "rend_smart_packs", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 14, itemKey = "rend_smart_packs") {
+                SmartPacksSection(viewModel = viewModel)
             }
         }
 

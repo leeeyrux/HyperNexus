@@ -25,7 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.hypernexus.services.RedMagicOverlayService
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.IOSSwitchTile
 import kotlinx.coroutines.Dispatchers
@@ -76,7 +76,7 @@ fun GraficosScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "graf_header", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
                 Column {
                     Text(strings.gfxScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
                     Text(strings.gfxScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
@@ -85,7 +85,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_hud_switch", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "graf_hud_switch") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "graf_hud_switch") {
                 IOSSwitchTile(
                     title = "HUD en Juego (FPS, Ping, Temp...)",
                     subtitle = "Flotante. Tap: solo FPS / barra completa [Hora, FPS, Ping, Temp, Batería]",
@@ -110,7 +110,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_renderer_card", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "graf_renderer_card") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "graf_renderer_card") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -154,7 +154,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_composition_card", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 3, itemKey = "graf_composition_card") {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = "graf_composition_card") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -186,7 +186,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_fluid_graphics", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "graf_fluid_graphics") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "graf_fluid_graphics") {
                 IOSSwitchTile(
                     title = "Gráficos Fluidos",
                     subtitle = "Mejor sincronización, menos tirones",
@@ -197,7 +197,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_sf_accel", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "graf_sf_accel") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "graf_sf_accel") {
                 IOSSwitchTile(
                     title = "Aceleración Hardware (SF)",
                     subtitle = "La GPU compone la pantalla, más rápido",
@@ -208,7 +208,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_pacing", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "graf_pacing") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "graf_pacing") {
                 IOSSwitchTile(
                     title = "Cadencia de Frames (GPU)",
                     subtitle = "Sincroniza frames para suavidad",
@@ -219,7 +219,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_thermal", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 7, itemKey = "graf_thermal") {
+            SessionCyberGlowEntranceWrapper(index = 7, itemKey = "graf_thermal") {
                 IOSSwitchTile(
                     title = "Límite Térmico (Juegos)",
                     subtitle = "Evita que el móvil baje rendimiento por calor",
@@ -230,7 +230,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_touch", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 8, itemKey = "graf_touch") {
+            SessionCyberGlowEntranceWrapper(index = 8, itemKey = "graf_touch") {
                 IOSSwitchTile(
                     title = "Táctil Optimizado",
                     subtitle = "Más respuesta al deslizar y tocar",
@@ -241,7 +241,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_booster_skia", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 9, itemKey = "graf_booster_skia") {
+            SessionCyberGlowEntranceWrapper(index = 9, itemKey = "graf_booster_skia") {
                 IOSSwitchTile(
                     title = "Refuerzo OpenGL (SkiaGL)",
                     subtitle = "Acelera gráficos 2D/3D del sistema",
@@ -252,7 +252,7 @@ fun GraficosScreen(
         }
 
         item(key = "graf_booster_vk", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 10, itemKey = "graf_booster_vk") {
+            SessionCyberGlowEntranceWrapper(index = 10, itemKey = "graf_booster_vk") {
                 IOSSwitchTile(
                     title = "Refuerzo Vulkan",
                     subtitle = "Más caché para Vulkan",

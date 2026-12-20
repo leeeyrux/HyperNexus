@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import timber.log.Timber
 
@@ -239,6 +240,13 @@ class HyperNexusViewModel(
         }
     }
 
+    /** Avisos de packs para la UI (claves neutras; la UI localiza y
+     *  muestra el Toast en el hilo principal). */
+    private val _packMessages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    val packMessages: SharedFlow<String> = _packMessages.asSharedFlow()
+
+    private fun emitPackMessage(key: String) { _packMessages.tryEmit(key) }
+
     /** Estado de packs aislado para no recomponer pantallas completas. */
     val packState: StateFlow<NexusSettings> = repository.settingsFlow
         .distinctUntilChanged { old, new ->
@@ -273,7 +281,16 @@ class HyperNexusViewModel(
 
     fun togglePack(id: String, enable: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
+          try {
             val ctx = appContext
+            // v24: la intención del usuario se guarda AL INSTANTE. Antes,
+            // sin Shizuku el motor devolvía fallo y el switch rebotaba a
+            // apagado: parecía muerto. Ahora queda encendido/apagado y se
+            // avisa que falta Shizuku para aplicarlo en el sistema.
+            if (id != "silence" && id != "smart_cleanup") {
+                val s0 = uiState.value
+                repository.updatePackRecord(id, enable, s0.packBackupsJson, s0.packHistoryJson)
+            }
             when {
                 id == "silence" && enable -> {
                     val settings = uiState.value
@@ -311,6 +328,10 @@ class HyperNexusViewModel(
                 enable -> applyPackInternal(id, uiState.value.packDeepRestLevel)
                 else -> revertPackInternal(id, uiState.value.packDeepRestLevel)
             }
+          } catch (e: Throwable) {
+            Timber.e(e, "togglePack $id falló")
+            emitPackMessage("saved_need_shizuku")
+          }
         }
     }
 
@@ -327,10 +348,12 @@ class HyperNexusViewModel(
         val history = updatedHistory(settings.packHistoryJson, id, result, true)
         repository.updatePackRecord(
             id = id,
-            active = result.success || id == "battery_hunter" || id == "smart_cleanup",
+            active = true,
             backupJson = result.backupJson,
             historyJson = history
         )
+        if (result.success) emitPackMessage("applied:${result.applied}:${result.total}")
+        else emitPackMessage("saved_need_shizuku")
     }
 
     private suspend fun revertPackInternal(id: String, level: String) {
@@ -339,11 +362,13 @@ class HyperNexusViewModel(
         val history = updatedHistory(settings.packHistoryJson, id, result, false)
         repository.updatePackRecord(
             id = id,
-            // Si no se restauró todo, el switch sigue encendido para reintentar.
-            active = !(result.total == 0 || result.applied == result.total),
+            active = false,
             backupJson = result.backupJson,
             historyJson = history
         )
+        if (result.total == 0 || result.applied == result.total) {
+            emitPackMessage("reverted:${result.applied}:${result.total}")
+        } else emitPackMessage("saved_need_shizuku")
     }
 
     private fun updatedHistory(
@@ -409,21 +434,35 @@ class HyperNexusViewModel(
 
     fun compactBackgroundNow(onDone: (PackResult) -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
-            val packages = _installedApps.value.map { it.packageName }
-            val result = packEngine.compactBackground(packages)
-            val settings = uiState.value
-            repository.updatePackRecord(
-                id = "compact",
-                active = null,
-                backupJson = settings.packBackupsJson,
-                historyJson = updatedHistory(settings.packHistoryJson, "compact", result, true)
-            )
-            onDone(result)
+            val result = try {
+                val packages = _installedApps.value.map { it.packageName }
+                packEngine.compactBackground(packages)
+            } catch (e: Throwable) {
+                Timber.e(e, "Compactar fondo falló")
+                PackResult(0, 0, uiState.value.packBackupsJson)
+            }
+            try {
+                val settings = uiState.value
+                repository.updatePackRecord(
+                    id = "compact",
+                    active = null,
+                    backupJson = settings.packBackupsJson,
+                    historyJson = updatedHistory(settings.packHistoryJson, "compact", result, true)
+                )
+            } catch (_: Throwable) {}
+            // v24: el callback toca UI (Toast). Debe correr en Main; en IO
+            // crasheaba con "Can't toast on a thread that has not called
+            // Looper.prepare()".
+            withContext(Dispatchers.Main) { onDone(result) }
         }
     }
 
     fun setMultitaskMode(mode: String) {
         viewModelScope.launch(Dispatchers.IO) {
+          try {
+            // v24: guardar la elección primero; antes, sin Shizuku el
+            // comando fallaba y el selector volvía solo a Equilibrado.
+            repository.updateMultitaskMode(mode)
             val settings = uiState.value
             val backups = try {
                 JSONObject(settings.packBackupsJson.ifBlank { "{}" })
@@ -451,13 +490,18 @@ class HyperNexusViewModel(
                 }
             }
             val (code, _) = privilegedActions.bridge.executeShellCommand(command)
-            repository.updateMultitaskMode(if (code == 0) mode else settings.multitaskMode)
             repository.updatePackRecord(
                 id = "multitask",
                 active = null,
                 backupJson = backups.toString(),
                 historyJson = settings.packHistoryJson
             )
+            if (code == 0) emitPackMessage("multitask_applied")
+            else emitPackMessage("saved_need_shizuku")
+          } catch (e: Throwable) {
+            Timber.e(e, "setMultitaskMode falló")
+            emitPackMessage("saved_need_shizuku")
+          }
         }
     }
 
@@ -599,7 +643,7 @@ class HyperNexusViewModel(
                 .executeShellCommand("pm clear --cache-only $packageName")
             val ok = if (first.first == 0) true else privilegedActions.bridge
                 .executeShellCommand("cmd package clear --cache-only $packageName").first == 0
-            onDone(ok)
+            withContext(Dispatchers.Main) { onDone(ok) }
         }
     }
 
@@ -994,10 +1038,30 @@ class HyperNexusViewModel(
         }
     }
 
-    fun setDisplayDpi(dpi: Int) {
-        viewModelScope.launch {
-            repository.updateDpi(dpi)
-            privilegedActions.changeDisplayDensity(dpi)
+    /**
+     * v25 DPI exacto. El bug histórico (elegir 320 y que quedara ~190-200)
+     * venía de aplicar un valor proporcional/recortado en vez del elegido.
+     * Ahora se manda `wm density <dpi>` tal cual (valor absoluto, sin
+     * ratios), se lee de vuelta con `wm density` y se guarda/muestra el
+     * valor REAL que quedó. onResult(actual, ok) corre en Main.
+     */
+    fun setDisplayDpi(dpi: Int, onResult: (actual: Int?, ok: Boolean) -> Unit = { _, _ -> }) {
+        viewModelScope.launch(Dispatchers.IO) {
+            var actual: Int? = null
+            var ok = false
+            try {
+                val safe = dpi.coerceIn(120, 640)
+                privilegedActions.bridge.executeShellCommand("wm density $safe")
+                val read = privilegedActions.bridge.executeShellCommand("wm density").second
+                actual = Regex("Override density:\\s*(\\d+)").find(read)?.groupValues?.get(1)?.toIntOrNull()
+                    ?: Regex("Physical density:\\s*(\\d+)").find(read)?.groupValues?.get(1)?.toIntOrNull()
+                    ?: Regex("(\\d+)").find(read)?.groupValues?.get(1)?.toIntOrNull()
+                ok = actual == safe
+                repository.updateDpi(actual ?: safe)
+            } catch (e: Throwable) {
+                Timber.e(e, "setDisplayDpi falló")
+            }
+            withContext(Dispatchers.Main) { onResult(actual, ok) }
         }
     }
 

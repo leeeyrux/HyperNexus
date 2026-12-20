@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.IOSSwitch
 import kotlinx.coroutines.Dispatchers
@@ -147,7 +147,7 @@ fun ModulosScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "mod_header", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "mod_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "mod_header") {
                 Column {
                     Text(strings.modScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
                     Text(strings.modScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
@@ -156,7 +156,7 @@ fun ModulosScreen(
         }
 
         item(key = "mod_install_btn", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "mod_install_btn") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "mod_install_btn") {
                 Button(
                     onClick = { filePickerLauncher.launch("*/*") },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -187,7 +187,7 @@ fun ModulosScreen(
                 val isExpanded = expandedOutputs[name] ?: false
                 val output = moduleOutputs[name] ?: "Sin ejecución registrada."
 
-                CyberGlowEntranceWrapper(index = 2, itemKey = rawModule) {
+                SessionCyberGlowEntranceWrapper(index = 2, itemKey = rawModule) {
                     GlassCard(glassEnabled = glassEffectEnabled) {
                         Column {
                             Row(
@@ -262,7 +262,7 @@ fun ModulosScreen(
             val isExpanded = expandedOutputs[mod.id] ?: false
             val output = moduleOutputs[mod.id] ?: "Sin ejecución registrada."
 
-            CyberGlowEntranceWrapper(index = 3, itemKey = mod.id) {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = mod.id) {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(

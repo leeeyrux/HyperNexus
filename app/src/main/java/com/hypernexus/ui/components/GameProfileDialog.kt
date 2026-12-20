@@ -290,6 +290,49 @@ fun GameProfileDialog(
             Text(strings.gameSessionRestore, color = Color(0xFF007AFF), fontSize = 12.sp)
         }
         Spacer(modifier = Modifier.height(12.dp))
+        fun buildProfile() = GameProfile(
+            resolution = resolution,
+            hz = if (hz == "auto") 0 else hz.toIntOrNull() ?: 0,
+            fps = if (fps == "auto") 0 else fps.toIntOrNull() ?: 0,
+            dex2oat = dex2oat,
+            animations = animScale,
+            vpnGaming = vpnGaming,
+            doh = dohEnabled,
+            cleanRam = cleanRam,
+            graphicsEngine = graphicsEngine,
+            gameDriver = gameDriver,
+            renderScale = renderScale.toIntOrNull() ?: 100,
+            priorityMode = priorityMode,
+            compactBeforePlay = compactBeforePlay,
+            doNotDisturb = doNotDisturb,
+            keepScreenOn = keepScreenOn,
+            lockRotation = lockRotation,
+            applyOnLaunch = applyOnLaunch
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                val profile = buildProfile()
+                onSaved(profile)
+                viewModel.applyGameProfile(context, app.packageName, profile)
+                val launch = context.packageManager.getLaunchIntentForPackage(app.packageName)
+                if (launch != null) {
+                    launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    try {
+                        context.startActivity(launch)
+                        onDismiss()
+                    } catch (_: Throwable) {
+                        Toast.makeText(context, strings.gameOpenFailed.format(app.appName), Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    Toast.makeText(context, strings.gameOpenFailed.format(app.appName), Toast.LENGTH_LONG).show()
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
+        ) {
+            Text(strings.gameSaveAndOpen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 modifier = Modifier.weight(1f),
@@ -301,25 +344,7 @@ fun GameProfileDialog(
             Button(
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    val profile = GameProfile(
-                        resolution = resolution,
-                        hz = if (hz == "auto") 0 else hz.toIntOrNull() ?: 0,
-                        fps = if (fps == "auto") 0 else fps.toIntOrNull() ?: 0,
-                        dex2oat = dex2oat,
-                        animations = animScale,
-                        vpnGaming = vpnGaming,
-                        doh = dohEnabled,
-                        cleanRam = cleanRam,
-                        graphicsEngine = graphicsEngine,
-                        gameDriver = gameDriver,
-                        renderScale = renderScale.toIntOrNull() ?: 100,
-                        priorityMode = priorityMode,
-                        compactBeforePlay = compactBeforePlay,
-                        doNotDisturb = doNotDisturb,
-                        keepScreenOn = keepScreenOn,
-                        lockRotation = lockRotation,
-                        applyOnLaunch = applyOnLaunch
-                    )
+                    val profile = buildProfile()
                     viewModel.applyGameProfile(context, app.packageName, profile)
                     Toast.makeText(context, strings.gameProfileSaved.format(app.appName), Toast.LENGTH_SHORT).show()
                     onSaved(profile)

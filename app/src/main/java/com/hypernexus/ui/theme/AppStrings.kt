@@ -158,6 +158,7 @@ class AppStrings {
     var toastAllReset: String = "Todo restablecido"
     var toastFreqSet: String = "Frecuencia: %1${'$'}s"
     var toastDpiSet: String = "DPI: %1${'$'}d"
+    var toastDpiFailed: String = "La ROM no aceptó ese DPI"
     var toastTransitionSet: String = "Transición: %1${'$'}s"
     var toastAnimatorSet: String = "Duración: %1${'$'}s"
     var toastWindowSet: String = "Ventana: %1${'$'}s"
@@ -322,6 +323,13 @@ class AppStrings {
     var crashPreviousTitle: String = "Se cerró la vez anterior"
     var crashPreviousText: String = "HyperNexus guardó el último error: %1${'$'}s"
     var crashPreviousClose: String = "Cerrar"
+    var gameSaveAndOpen: String = "Guardar perfil y abrir juego"
+    var gameOpenFailed: String = "Perfil guardado, pero no se pudo abrir %1${'$'}s"
+    var packSavedNeedShizuku: String = "Guardado. Activa Shizuku para aplicarlo en el sistema."
+    var packMultitaskApplied: String = "Multitarea aplicada"
+    var advancedTerminalSubtitle: String = "Consola Shizuku"
+    var advancedModulesSubtitle: String = "Instala scripts .sh y ve su salida"
+    var advancedBack: String = "Volver"
 }
 
 /**
@@ -511,6 +519,7 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         toastAllReset = safeString(res, context, R.string.toast_all_reset, fb.toastAllReset)
         toastFreqSet = safeString(res, context, R.string.toast_freq_set, fb.toastFreqSet)
         toastDpiSet = safeString(res, context, R.string.toast_dpi_set, fb.toastDpiSet)
+        toastDpiFailed = safeString(res, context, R.string.toast_dpi_failed, fb.toastDpiFailed)
         toastTransitionSet = safeString(res, context, R.string.toast_transition_set, fb.toastTransitionSet)
         toastAnimatorSet = safeString(res, context, R.string.toast_animator_set, fb.toastAnimatorSet)
         toastWindowSet = safeString(res, context, R.string.toast_window_set, fb.toastWindowSet)
@@ -669,6 +678,13 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         crashPreviousTitle = safeString(res, context, R.string.crash_previous_title, fb.crashPreviousTitle)
         crashPreviousText = safeString(res, context, R.string.crash_previous_text, fb.crashPreviousText)
         crashPreviousClose = safeString(res, context, R.string.crash_previous_close, fb.crashPreviousClose)
+        gameSaveAndOpen = safeString(res, context, R.string.game_save_and_open, fb.gameSaveAndOpen)
+        gameOpenFailed = safeString(res, context, R.string.game_open_failed, fb.gameOpenFailed)
+        packSavedNeedShizuku = safeString(res, context, R.string.pack_saved_need_shizuku, fb.packSavedNeedShizuku)
+        packMultitaskApplied = safeString(res, context, R.string.pack_multitask_applied, fb.packMultitaskApplied)
+        advancedTerminalSubtitle = safeString(res, context, R.string.advanced_terminal_subtitle, fb.advancedTerminalSubtitle)
+        advancedModulesSubtitle = safeString(res, context, R.string.advanced_modules_subtitle, fb.advancedModulesSubtitle)
+        advancedBack = safeString(res, context, R.string.advanced_back, fb.advancedBack)
     }
 }
 
