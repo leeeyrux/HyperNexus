@@ -401,14 +401,15 @@ fun HyperNexusApp(
                 )
             }
 
-            // Cápsula Liquid Glass Flotante (Desacoplada 20dp lateral y 16dp inferior)
+            // Cápsula flotante estilo HyperCool: 14dp laterales para que
+            // los 7 destinos quepan sin scroll y la etiqueta activa respire.
             MainNavigationCapsule(
                 selectedTab = selectedTab,
                 onTabSelected = { selectedTab = it },
                 hazeState = hazeState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+                    .padding(start = 14.dp, end = 14.dp, bottom = 14.dp)
             )
         }
     }
