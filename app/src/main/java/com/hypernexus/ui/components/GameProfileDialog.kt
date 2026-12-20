@@ -281,7 +281,15 @@ fun GameProfileDialog(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = { viewModel.restoreGameSession() },
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Color(0xFF007AFF))
+        ) {
+            Text(strings.gameSessionRestore, color = Color(0xFF007AFF), fontSize = 12.sp)
+        }
+        Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 modifier = Modifier.weight(1f),

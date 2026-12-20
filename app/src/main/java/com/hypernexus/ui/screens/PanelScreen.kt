@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.hypernexus.R
 import com.hypernexus.data.*
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.DeviceSpecsCard
 import com.hypernexus.ui.components.GlassCard
 import kotlinx.coroutines.Dispatchers
@@ -120,7 +120,7 @@ fun PanelScreen(
     ) {
         // ORDEN 1: HEADER CON ENLACES SOCIALES
         item(key = "panel_header", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "panel_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "panel_header") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -161,7 +161,7 @@ fun PanelScreen(
         }
 
         item(key = "panel_social", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "panel_social") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "panel_social") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Text(strings.panelChannelsTitle, style = MaterialTheme.typography.labelMedium, color = Color(0xFF8E8E93))
@@ -195,14 +195,14 @@ fun PanelScreen(
         }
 
         item(key = "panel_specs", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "panel_specs") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "panel_specs") {
                 DeviceSpecsCard(specs = specs)
             }
         }
 
         // ORDEN 2: TELEMETRÍA DE CONECTIVIDAD EN VIVO (ICONO Y TOKEN ELECTRIC BLUE)
         item(key = "panel_network", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 3, itemKey = "panel_network") {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = "panel_network") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -240,7 +240,7 @@ fun PanelScreen(
 
         // ORDEN 3: TELEMETRÍA ENERGÉTICA DE BATERÍA (MV, MA, SALUD Y TECNOLOGÍA)
         item(key = "panel_battery", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "panel_battery") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "panel_battery") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -273,7 +273,7 @@ fun PanelScreen(
 
         // ORDEN 4: MEMORIA RAM (TARJETA SÓLIDA NATIVA CON BARRA VERDE)
         item(key = "panel_ram", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "panel_ram") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "panel_ram") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Memory, null, tint = electricBlue, modifier = Modifier.size(32.dp))
@@ -306,7 +306,7 @@ fun PanelScreen(
 
         // ORDEN 5: FRECUENCIAS DEL CPU (8 NÚCLEOS CORE #0 A CORE #7 EN EL FONDO ABSOLUTO)
         item(key = "panel_cpu", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "panel_cpu") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "panel_cpu") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {

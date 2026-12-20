@@ -293,15 +293,15 @@
     <string name="pack_level_soft">Doux</string>
     <string name="pack_level_strong">Fort</string>
     <string name="pack_silence_title">Silence Écran Éteint</string>
-    <string name="pack_silence_subtitle">Réduit Fast Pair et les scans Bluetooth avec des réglages persistants sûrs.</string>
+    <string name="pack_silence_subtitle">À l’extinction, réduit Fast Pair et les scans Bluetooth ; restaure au réveil.</string>
     <string name="pack_extreme_saver_title">Économie Extrême</string>
     <string name="pack_extreme_saver_subtitle">Battery Saver renforcé. Smart Pixels uniquement si votre ROM le prend en charge.</string>
     <string name="pack_clean_title">Nettoyage Intelligent</string>
-    <string name="pack_clean_subtitle">Cache et ART avec protections batterie et température à l’activation.</string>
+    <string name="pack_clean_subtitle">Cache et ART programmés avec protections charge, batterie, chaleur et espace.</string>
     <string name="pack_privacy_title">Confidentialité Silencieuse</string>
     <string name="pack_privacy_subtitle">Moins de télémétrie, statistiques, journaux et services publicitaires.</string>
     <string name="pack_battery_hunter_title">Chasseur de Batterie</string>
-    <string name="pack_battery_hunter_subtitle">Vérifie alarmes et wake locks et conserve un historique simple.</string>
+    <string name="pack_battery_hunter_subtitle">Restreint seulement les apps non protégées avec preuves répétées. Tout est réversible.</string>
     <string name="pack_compact_title">Compacter l’arrière-plan</string>
     <string name="pack_compact_subtitle">Compacte les apps en arrière-plan sans les fermer de force.</string>
     <string name="pack_compact_action">Compacter maintenant</string>
@@ -340,4 +340,17 @@
     <string name="game_dnd">Ne pas déranger en jouant</string>
     <string name="game_keep_screen">Garder l’écran allumé</string>
     <string name="game_lock_rotation">Verrouiller la rotation horizontale</string>
+    <string name="pack_silence_delay_title">Délai après extinction de l’écran</string>
+    <string name="pack_delay_immediate">Maintenant</string>
+    <string name="pack_delay_5">5 min</string>
+    <string name="pack_delay_15">15 min</string>
+    <string name="pack_delay_30">30 min</string>
+    <string name="pack_silence_watcher_note">S’applique à l’extinction et se restaure à l’allumage. Respecte appels, audio et navigation.</string>
+    <string name="pack_clean_scheduled_note">Programmé toutes les 12 heures uniquement en charge, avec batterie et température sûres.</string>
+    <string name="pack_battery_hunter_sensitivity">Sensibilité du Chasseur de batterie</string>
+    <string name="pack_sensitivity_low">Basse</string>
+    <string name="pack_sensitivity_normal">Normale</string>
+    <string name="pack_sensitivity_high">Haute</string>
+    <string name="pack_battery_hunter_undo">Annuler les restrictions</string>
+    <string name="game_session_restore">Restaurer Ne pas déranger, écran et rotation</string>
 </resources>

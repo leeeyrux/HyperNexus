@@ -1,7 +1,11 @@
 package com.hypernexus.ui
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
+import android.os.PowerManager
 import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,6 +19,7 @@ import com.hypernexus.domain.GameTargetApp
 import org.json.JSONObject
 import com.hypernexus.services.HyperNexusVpnService
 import com.hypernexus.services.RefreshRateKeeperService
+import com.hypernexus.workers.PackWorkScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -63,7 +68,120 @@ class HyperNexusViewModel(
 
     // ---------- 2.1: caché compartida de apps + packs ----------
     private val packEngine = PackEngine { command ->
-        privilegedActions.bridge.executeShellCommand(command)
+        val (code, output) = privilegedActions.bridge.executeShellCommand(command)
+        (code == 0) to output
+    }
+
+    private var appContext: Context? = null
+    private var screenReceiver: BroadcastReceiver? = null
+    private var silenceDelayJob: Job? = null
+    private var gameWatcherJob: Job? = null
+
+    /** Conecta watchers de proceso y trabajos periódicos. Idempotente. */
+    fun bindAppContext(context: Context) {
+        if (appContext != null) return
+        val ctx = context.applicationContext
+        appContext = ctx
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context, intent: Intent) {
+                when (intent.action) {
+                    Intent.ACTION_SCREEN_OFF -> scheduleSilenceApply()
+                    Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                        silenceDelayJob?.cancel()
+                        silenceDelayJob = null
+                        viewModelScope.launch(Dispatchers.IO) { revertSilenceIfApplied() }
+                    }
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            ctx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            ctx.registerReceiver(receiver, filter)
+        }
+        screenReceiver = receiver
+        viewModelScope.launch(Dispatchers.IO) {
+            val settings = repository.settingsFlow.first()
+            if (settings.packSilence) PackWorkScheduler.scheduleSilenceVerify(ctx)
+            if (settings.packSmartCleanup) PackWorkScheduler.scheduleCleanup(ctx)
+            if (settings.gameSessionJson.isNotBlank() && settings.gameSessionJson != "{}") {
+                startGameWatcher()
+            }
+            val power = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (settings.packSilence && !power.isInteractive) scheduleSilenceApply()
+            if (settings.packSilence && power.isInteractive) revertSilenceIfApplied()
+        }
+    }
+
+    private fun hasSilenceException(): Boolean {
+        val ctx = appContext ?: return false
+        val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (audio.mode != AudioManager.MODE_NORMAL || audio.isMusicActive) return true
+        val foreground = foregroundPackage()
+        return foreground in setOf("com.google.android.apps.maps", "com.waze")
+    }
+
+    private fun scheduleSilenceApply() {
+        silenceDelayJob?.cancel()
+        silenceDelayJob = viewModelScope.launch(Dispatchers.IO) {
+            val settings = uiState.value
+            if (!settings.packSilence) return@launch
+            delay(settings.packSilenceDelayMinutes.coerceIn(0, 30) * 60_000L)
+            val ctx = appContext ?: return@launch
+            val power = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!power.isInteractive && !hasSilenceException()) applySilenceNow()
+        }
+    }
+
+    private suspend fun applySilenceNow() {
+        val settings = uiState.value
+        if (!settings.packSilence || settings.packSilenceApplied) return
+        val result = packEngine.apply("silence", settings.packDeepRestLevel, settings.packBackupsJson)
+        repository.updatePackRecord(
+            "silence", true, result.backupJson,
+            updatedHistory(settings.packHistoryJson, "silence", result, true)
+        )
+        repository.updatePackSilenceApplied(result.success)
+    }
+
+    private suspend fun revertSilenceIfApplied() {
+        val settings = uiState.value
+        if (!settings.packSilenceApplied) return
+        val result = packEngine.revert("silence", settings.packDeepRestLevel, settings.packBackupsJson)
+        repository.updatePackRecord(
+            "silence", settings.packSilence, result.backupJson,
+            updatedHistory(settings.packHistoryJson, "silence", result, false)
+        )
+        repository.updatePackSilenceApplied(false)
+    }
+
+    fun setPackSilenceDelay(minutes: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updatePackSilenceDelay(minutes.coerceIn(0, 30))
+        }
+    }
+
+    fun setBatteryHunterSensitivity(value: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updatePackBatteryHunterSensitivity(value)
+        }
+    }
+
+    fun undoBatteryHunter() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val settings = uiState.value
+            val result = packEngine.revertBatteryHunter(settings.packBackupsJson)
+            repository.updatePackRecord(
+                "battery_hunter", settings.packBatteryHunter, result.backupJson,
+                updatedHistory(settings.packHistoryJson, "battery_hunter", result, false)
+            )
+        }
     }
 
     private val _installedApps = MutableStateFlow<List<GameTargetApp>>(emptyList())
@@ -105,7 +223,9 @@ class HyperNexusViewModel(
                 old.advancedGmsDoze == new.advancedGmsDoze &&
                 old.advancedAnalytics == new.advancedAnalytics &&
                 old.advancedLightUi == new.advancedLightUi &&
-                old.packHistoryJson == new.packHistoryJson
+                old.packHistoryJson == new.packHistoryJson &&
+                old.packSilenceDelayMinutes == new.packSilenceDelayMinutes &&
+                old.packBatteryHunterSensitivity == new.packBatteryHunterSensitivity
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NexusSettings())
 
@@ -121,21 +241,53 @@ class HyperNexusViewModel(
 
     fun togglePack(id: String, enable: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (enable) applyPackInternal(id, uiState.value.packDeepRestLevel)
-            else revertPackInternal(id, uiState.value.packDeepRestLevel)
+            val ctx = appContext
+            when {
+                id == "silence" && enable -> {
+                    val settings = uiState.value
+                    repository.updatePackRecord(
+                        "silence", true, settings.packBackupsJson, settings.packHistoryJson
+                    )
+                    ctx?.let { PackWorkScheduler.scheduleSilenceVerify(it) }
+                    val power = ctx?.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    if (power?.isInteractive == false) scheduleSilenceApply()
+                }
+                id == "silence" && !enable -> {
+                    silenceDelayJob?.cancel()
+                    silenceDelayJob = null
+                    ctx?.let { PackWorkScheduler.cancelSilenceVerify(it) }
+                    revertSilenceIfApplied()
+                    val settings = uiState.value
+                    repository.updatePackRecord(
+                        "silence", false, settings.packBackupsJson, settings.packHistoryJson
+                    )
+                }
+                id == "smart_cleanup" && enable -> {
+                    val settings = uiState.value
+                    repository.updatePackRecord(
+                        "smart_cleanup", true, settings.packBackupsJson, settings.packHistoryJson
+                    )
+                    ctx?.let { PackWorkScheduler.scheduleCleanup(it, runNow = true) }
+                    // Primera pasada inmediata con las guardas del motor; las
+                    // siguientes quedan programadas con WorkManager.
+                    applyPackInternal(id, uiState.value.packDeepRestLevel)
+                }
+                id == "smart_cleanup" && !enable -> {
+                    ctx?.let { PackWorkScheduler.cancelCleanup(it) }
+                    revertPackInternal(id, uiState.value.packDeepRestLevel)
+                }
+                enable -> applyPackInternal(id, uiState.value.packDeepRestLevel)
+                else -> revertPackInternal(id, uiState.value.packDeepRestLevel)
+            }
         }
     }
 
     private suspend fun applyPackInternal(id: String, level: String) {
         val settings = uiState.value
         val result = if (id == "battery_hunter") {
-            val scan = packEngine.batteryHunterScan()
-            val applied = packEngine.apply(id, level, settings.packBackupsJson)
-            PackResult(
-                applied = applied.applied,
-                total = applied.total,
-                backupJson = applied.backupJson,
-                detail = scan.detail
+            packEngine.batteryHunterRestrict(
+                settings.packBackupsJson,
+                settings.packBatteryHunterSensitivity
             )
         } else {
             packEngine.apply(id, level, settings.packBackupsJson)
@@ -143,7 +295,7 @@ class HyperNexusViewModel(
         val history = updatedHistory(settings.packHistoryJson, id, result, true)
         repository.updatePackRecord(
             id = id,
-            active = result.success,
+            active = result.success || id == "battery_hunter" || id == "smart_cleanup",
             backupJson = result.backupJson,
             historyJson = history
         )
@@ -187,6 +339,12 @@ class HyperNexusViewModel(
 
 
     private suspend fun resetPacksInternal() {
+        appContext?.let {
+            PackWorkScheduler.cancelCleanup(it)
+            PackWorkScheduler.cancelSilenceVerify(it)
+        }
+        silenceDelayJob?.cancel()
+        restoreGameSessionInternal()
         val settings = uiState.value
         var backups = settings.packBackupsJson
         var history = settings.packHistoryJson
@@ -260,8 +418,8 @@ class HyperNexusViewModel(
                     }
                 }
             }
-            val (ok, _) = privilegedActions.bridge.executeShellCommand(command)
-            repository.updateMultitaskMode(if (ok) mode else settings.multitaskMode)
+            val (code, _) = privilegedActions.bridge.executeShellCommand(command)
+            repository.updateMultitaskMode(if (code == 0) mode else settings.multitaskMode)
             repository.updatePackRecord(
                 id = "multitask",
                 active = null,
@@ -269,6 +427,78 @@ class HyperNexusViewModel(
                 historyJson = settings.packHistoryJson
             )
         }
+    }
+
+    private fun readSetting(namespace: String, key: String): String {
+        val (_, out) = privilegedActions.bridge.executeShellCommand("settings get $namespace $key")
+        val value = out.trim().lineSequence().firstOrNull()?.trim().orEmpty()
+        return if (value == "null") "" else value
+    }
+
+    private fun writeSetting(namespace: String, key: String, value: String) {
+        val command = if (value.isBlank()) {
+            "settings delete $namespace $key"
+        } else {
+            "settings put $namespace $key '" + value.replace("'", "'\\''") + "'"
+        }
+        privilegedActions.bridge.executeShellCommand(command)
+    }
+
+    private fun foregroundPackage(): String? {
+        val (_, out) = privilegedActions.bridge.executeShellCommand(
+            "dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'"
+        )
+        return Regex("([a-zA-Z][a-zA-Z0-9_]*(?:\\.[a-zA-Z][a-zA-Z0-9_]*)+)/")
+            .find(out)?.groupValues?.getOrNull(1)
+    }
+
+    private fun startGameWatcher() {
+        if (gameWatcherJob?.isActive == true) return
+        gameWatcherJob = viewModelScope.launch(Dispatchers.IO) {
+            var outsidePolls = 0
+            while (isActive) {
+                delay(3000)
+                val sessionJson = uiState.value.gameSessionJson
+                if (sessionJson.isBlank() || sessionJson == "{}") break
+                val pkg = try {
+                    JSONObject(sessionJson).optString("pkg", "")
+                } catch (_: Exception) { "" }
+                if (pkg.isBlank()) break
+                val foreground = foregroundPackage()
+                if (foreground != null && foreground != pkg && foreground != "com.hypernexus") {
+                    outsidePolls++
+                    if (outsidePolls >= 2) {
+                        restoreGameSessionInternal()
+                        break
+                    }
+                } else {
+                    outsidePolls = 0
+                }
+            }
+        }
+    }
+
+    fun restoreGameSession() {
+        viewModelScope.launch(Dispatchers.IO) { restoreGameSessionInternal() }
+    }
+
+    private suspend fun restoreGameSessionInternal() {
+        val sessionJson = uiState.value.gameSessionJson
+        if (sessionJson.isBlank() || sessionJson == "{}") return
+        val session = try { JSONObject(sessionJson) } catch (_: Exception) { JSONObject() }
+        if (session.has("zen_mode")) writeSetting("global", "zen_mode", session.optString("zen_mode", ""))
+        if (session.has("screen_off_timeout")) {
+            writeSetting("system", "screen_off_timeout", session.optString("screen_off_timeout", ""))
+        }
+        if (session.has("accelerometer_rotation")) {
+            writeSetting("system", "accelerometer_rotation", session.optString("accelerometer_rotation", ""))
+        }
+        if (session.has("user_rotation")) {
+            writeSetting("system", "user_rotation", session.optString("user_rotation", ""))
+        }
+        repository.updateGameSessionJson("{}")
+        gameWatcherJob?.cancel()
+        gameWatcherJob = null
     }
 
     /** Aplica un perfil de juego completo vía Shizuku. */
@@ -283,7 +513,7 @@ class HyperNexusViewModel(
             val custom = bridge.executeShellCommand(
                 "cmd game set --mode custom --downscale $downscale --fps $fps $userPart$packageName"
             )
-            if (!custom.first) {
+            if (custom.first != 0) {
                 bridge.executeShellCommand(
                     "cmd game set --mode custom --downscale $downscale --fps $fps $packageName"
                 )
@@ -300,6 +530,19 @@ class HyperNexusViewModel(
                 if (packages.isNotEmpty()) packEngine.compactBackground(packages)
                 else privilegedActions.clearSmartCache()
             }
+            restoreGameSessionInternal()
+            if (profile.doNotDisturb || profile.keepScreenOn || profile.lockRotation) {
+                val session = JSONObject().put("pkg", packageName)
+                if (profile.doNotDisturb) session.put("zen_mode", readSetting("global", "zen_mode"))
+                if (profile.keepScreenOn) {
+                    session.put("screen_off_timeout", readSetting("system", "screen_off_timeout"))
+                }
+                if (profile.lockRotation) {
+                    session.put("accelerometer_rotation", readSetting("system", "accelerometer_rotation"))
+                    session.put("user_rotation", readSetting("system", "user_rotation"))
+                }
+                repository.updateGameSessionJson(session.toString())
+            }
             if (profile.doNotDisturb) {
                 bridge.executeShellCommand("settings put global zen_mode 1")
             }
@@ -310,6 +553,9 @@ class HyperNexusViewModel(
                 bridge.executeShellCommand("settings put system accelerometer_rotation 0")
                 bridge.executeShellCommand("settings put system user_rotation 1")
             }
+            if (profile.doNotDisturb || profile.keepScreenOn || profile.lockRotation) {
+                startGameWatcher()
+            }
             if (profile.dex2oat) privilegedActions.compileAppSpeed(packageName)
             if (profile.hz != 0) setRefreshRate(context, profile.hz)
         }
@@ -319,8 +565,8 @@ class HyperNexusViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val first = privilegedActions.bridge
                 .executeShellCommand("pm clear --cache-only $packageName")
-            val ok = if (first.first) true else privilegedActions.bridge
-                .executeShellCommand("cmd package clear --cache-only $packageName").first
+            val ok = if (first.first == 0) true else privilegedActions.bridge
+                .executeShellCommand("cmd package clear --cache-only $packageName").first == 0
             onDone(ok)
         }
     }
@@ -1138,4 +1384,16 @@ class HyperNexusViewModel(
     fun syncSecurityState() {
         // Intencionalmente vacío: la preferencia manda.
     }
+
+    override fun onCleared() {
+        silenceDelayJob?.cancel()
+        gameWatcherJob?.cancel()
+        val ctx = appContext
+        val receiver = screenReceiver
+        if (ctx != null && receiver != null) {
+            try { ctx.unregisterReceiver(receiver) } catch (_: Exception) {}
+        }
+        super.onCleared()
+    }
+
 }

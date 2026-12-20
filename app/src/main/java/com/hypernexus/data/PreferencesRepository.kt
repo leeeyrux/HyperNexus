@@ -80,7 +80,11 @@ data class NexusSettings(
     val advancedAnalytics: Boolean = false,
     val advancedLightUi: Boolean = false,
     val packBackupsJson: String = "{}",
-    val packHistoryJson: String = "{}"
+    val packHistoryJson: String = "{}",
+    val packSilenceDelayMinutes: Int = 5,
+    val packSilenceApplied: Boolean = false,
+    val packBatteryHunterSensitivity: String = "normal",
+    val gameSessionJson: String = "{}"
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -152,6 +156,10 @@ class PreferencesRepository(private val context: Context) {
         val ADV_LIGHT_UI = booleanPreferencesKey("advanced_light_ui")
         val PACK_BACKUPS_JSON = stringPreferencesKey("pack_backups_json")
         val PACK_HISTORY_JSON = stringPreferencesKey("pack_history_json")
+        val PACK_SILENCE_DELAY = intPreferencesKey("pack_silence_delay_minutes")
+        val PACK_SILENCE_APPLIED = booleanPreferencesKey("pack_silence_applied")
+        val PACK_HUNTER_SENSITIVITY = stringPreferencesKey("pack_battery_hunter_sensitivity")
+        val GAME_SESSION_JSON = stringPreferencesKey("game_session_json")
     }
 
     val settingsFlow: Flow<NexusSettings> = context.dataStore.data
@@ -225,7 +233,11 @@ class PreferencesRepository(private val context: Context) {
                 advancedAnalytics = prefs[Keys.ADV_ANALYTICS] ?: false,
                 advancedLightUi = prefs[Keys.ADV_LIGHT_UI] ?: false,
                 packBackupsJson = prefs[Keys.PACK_BACKUPS_JSON] ?: "{}",
-                packHistoryJson = prefs[Keys.PACK_HISTORY_JSON] ?: "{}"
+                packHistoryJson = prefs[Keys.PACK_HISTORY_JSON] ?: "{}",
+                packSilenceDelayMinutes = prefs[Keys.PACK_SILENCE_DELAY] ?: 5,
+                packSilenceApplied = prefs[Keys.PACK_SILENCE_APPLIED] ?: false,
+                packBatteryHunterSensitivity = prefs[Keys.PACK_HUNTER_SENSITIVITY] ?: "normal",
+                gameSessionJson = prefs[Keys.GAME_SESSION_JSON] ?: "{}"
             )
         }
 
@@ -404,6 +416,16 @@ class PreferencesRepository(private val context: Context) {
     // ---------- 2.1 packs / avanzados ----------
     suspend fun updatePackDeepRestLevel(level: String) = set(Keys.PACK_DEEP_REST_LEVEL, level)
     suspend fun updateMultitaskMode(mode: String) = set(Keys.MULTITASK_MODE, mode)
+    suspend fun updatePackSilenceDelay(minutes: Int) = set(Keys.PACK_SILENCE_DELAY, minutes)
+    suspend fun updatePackSilenceApplied(applied: Boolean) = set(Keys.PACK_SILENCE_APPLIED, applied)
+    suspend fun updatePackBatteryHunterSensitivity(value: String) = set(Keys.PACK_HUNTER_SENSITIVITY, value)
+    suspend fun updateGameSessionJson(json: String) = set(Keys.GAME_SESSION_JSON, json)
+    suspend fun updatePackBackupsAndHistory(backupJson: String, historyJson: String) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.PACK_BACKUPS_JSON] = backupJson
+            prefs[Keys.PACK_HISTORY_JSON] = historyJson
+        }
+    }
 
     /** Guarda estado + respaldo + historial de un pack en una sola edición. */
     suspend fun updatePackRecord(id: String, active: Boolean?, backupJson: String, historyJson: String) {

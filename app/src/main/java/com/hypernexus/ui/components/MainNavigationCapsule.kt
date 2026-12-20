@@ -81,6 +81,7 @@ private fun selectedWeightFor(title: String): Float = when {
 
 @Composable
 fun MainNavigationCapsule(
+    blurEnabled: Boolean = true,
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -115,7 +116,7 @@ fun MainNavigationCapsule(
             // El mismo blur que ya usa HyperNexus. No se cambia el motor
             // ni la intensidad: Haze a 30.dp sobre el contenido de detrás.
             .hazeChild(state = hazeState) {
-                blurRadius = 30.dp
+                blurRadius = if (blurEnabled) 30.dp else 12.dp
                 backgroundColor = Color.Transparent
                 noiseFactor = 0f
             }

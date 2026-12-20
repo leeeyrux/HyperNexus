@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
         privilegedActions = PrivilegedActions(shizukuBridge)
         val repository = PreferencesRepository(applicationContext)
         viewModel = HyperNexusViewModel(privilegedActions, repository)
+        viewModel.bindAppContext(applicationContext)
 
         setContent {
             HyperNexusTheme {
@@ -392,6 +393,7 @@ fun HyperNexusApp(
             // Cápsula flotante estilo HyperCool: 14dp laterales para que
             // los 7 destinos quepan sin scroll y la etiqueta activa respire.
             MainNavigationCapsule(
+                blurEnabled = !pagerState.isScrollInProgress,
                 selectedTab = selectedTab,
                 onTabSelected = { tab -> pagerScope.launch { pagerState.animateScrollToPage(tab) } },
                 hazeState = hazeState,

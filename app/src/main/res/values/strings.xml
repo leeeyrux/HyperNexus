@@ -293,15 +293,15 @@
     <string name="pack_level_soft">Suave</string>
     <string name="pack_level_strong">Fuerte</string>
     <string name="pack_silence_title">Silencio al Apagar Pantalla</string>
-    <string name="pack_silence_subtitle">Reduce Fast Pair y escaneos Bluetooth con ajustes persistentes seguros.</string>
+    <string name="pack_silence_subtitle">Al apagar pantalla reduce Fast Pair y escaneos Bluetooth; al encender restaura.</string>
     <string name="pack_extreme_saver_title">Ahorro Extremo</string>
     <string name="pack_extreme_saver_subtitle">Battery Saver más fuerte. Smart Pixels solo si tu ROM lo soporta.</string>
     <string name="pack_clean_title">Limpieza Inteligente</string>
-    <string name="pack_clean_subtitle">Caché y ART con guardas de batería y temperatura al activarlo.</string>
+    <string name="pack_clean_subtitle">Caché y ART programados con guardas de carga, batería, calor y espacio.</string>
     <string name="pack_privacy_title">Privacidad Silenciosa</string>
     <string name="pack_privacy_subtitle">Menos telemetría, estadísticas, registros y servicios de anuncios.</string>
     <string name="pack_battery_hunter_title">Cazabatería</string>
-    <string name="pack_battery_hunter_subtitle">Revisa alarmas y wake locks y guarda un historial simple.</string>
+    <string name="pack_battery_hunter_subtitle">Restringe solo apps no protegidas con evidencia repetida. Todo reversible.</string>
     <string name="pack_compact_title">Compactar fondo</string>
     <string name="pack_compact_subtitle">Compacta apps en segundo plano ahora, sin cerrarlas a la fuerza.</string>
     <string name="pack_compact_action">Compactar ahora</string>
@@ -340,4 +340,17 @@
     <string name="game_dnd">No molestar al jugar</string>
     <string name="game_keep_screen">Pantalla encendida</string>
     <string name="game_lock_rotation">Bloquear rotación horizontal</string>
+    <string name="pack_silence_delay_title">Espera al apagar pantalla</string>
+    <string name="pack_delay_immediate">Ahora</string>
+    <string name="pack_delay_5">5 min</string>
+    <string name="pack_delay_15">15 min</string>
+    <string name="pack_delay_30">30 min</string>
+    <string name="pack_silence_watcher_note">Se aplica al apagar y se restaura al encender. Respeta llamadas, audio y navegación.</string>
+    <string name="pack_clean_scheduled_note">Programado cada 12 horas solo cargando, con batería y temperatura seguras.</string>
+    <string name="pack_battery_hunter_sensitivity">Sensibilidad de Cazabatería</string>
+    <string name="pack_sensitivity_low">Baja</string>
+    <string name="pack_sensitivity_normal">Normal</string>
+    <string name="pack_sensitivity_high">Alta</string>
+    <string name="pack_battery_hunter_undo">Deshacer restricciones</string>
+    <string name="game_session_restore">Restaurar No molestar, pantalla y rotación</string>
 </resources>

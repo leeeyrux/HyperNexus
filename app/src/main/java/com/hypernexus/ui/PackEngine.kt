@@ -80,6 +80,7 @@ class PackEngine(
     }
 
     fun revert(id: String, level: String, existingBackupsJson: String): PackResult {
+        if (id == "battery_hunter") return revertBatteryHunter(existingBackupsJson)
         val specs = specsFor(id, level)
         val backups = parseObject(existingBackupsJson)
         val packBackup = backups.optJSONObject(id) ?: JSONObject()
@@ -112,20 +113,104 @@ class PackEngine(
         return PackResult(done, targets.size, "{}")
     }
 
-    /** Cazabatería: lectura de alarmas/wake locks; no castiga apps a ciegas. */
-    fun batteryHunterScan(): PackResult {
-        var found = 0
-        var checks = 0
-        listOf("dumpsys alarm", "dumpsys power", "cmd deviceidle whitelist").forEach { cmd ->
-            checks++
-            val (ok, out) = safeExec(cmd)
-            if (ok && out.isNotBlank()) {
-                found++
+    /** Cazabatería reversible: exige evidencia repetida antes de restringir. */
+    fun batteryHunterRestrict(existingBackupsJson: String, sensitivity: String): PackResult {
+        val backups = parseObject(existingBackupsJson)
+        val hunter = backups.optJSONObject("battery_hunter") ?: JSONObject()
+        val counts = hunter.optJSONObject("counts") ?: JSONObject()
+        val restricted = hunter.optJSONObject("restricted") ?: JSONObject()
+        val threshold = when (sensitivity) { "low" -> 3; "high" -> 1; else -> 2 }
+        val evidence = mutableMapOf<String, Int>()
+        listOf("dumpsys alarm", "dumpsys power").forEach { command ->
+            val (ok, out) = safeExec(command)
+            if (!ok) return@forEach
+            out.lineSequence().forEach { line ->
+                if (!line.contains("Alarm", true) && !line.contains("WakeLock", true) &&
+                    !line.contains("wakeup", true) && !line.contains("PARTIAL_WAKE_LOCK", true)
+                ) return@forEach
+                packageRegex.findAll(line).map { it.value }.distinct().forEach { pkg ->
+                    if (!isProtectedPackage(pkg)) evidence[pkg] = (evidence[pkg] ?: 0) + 1
+                }
             }
         }
-        val alarmLines = safeExec("dumpsys alarm").second.lineSequence()
-            .count { it.contains("Alarm{") || it.contains("Wakeup") }
-        return PackResult(found, checks, "{}", detail = alarmLines.toString())
+        var applied = 0
+        var eligible = 0
+        evidence.entries.sortedByDescending { it.value }.take(24).forEach { (pkg, hits) ->
+            val totalHits = counts.optInt(pkg, 0) + hits
+            counts.put(pkg, totalHits)
+            if (totalHits < threshold || restricted.has(pkg)) return@forEach
+            eligible++
+            val originalOps = safeExec("appops get $pkg RUN_IN_BACKGROUND").second.trim()
+            val originalBucket = safeExec("cmd activity get-standby-bucket $pkg").second.trim()
+            val commands = listOf(
+                "appops set $pkg RUN_IN_BACKGROUND ignore",
+                "appops set $pkg RUN_ANY_IN_BACKGROUND ignore",
+                "cmd activity set-standby-bucket $pkg restricted",
+                "am set-inactive $pkg true"
+            )
+            var okCount = 0
+            commands.forEach { if (safeExec(it).first) okCount++ }
+            if (okCount > 0) {
+                applied++
+                restricted.put(pkg, JSONObject()
+                    .put("ops", originalOps)
+                    .put("bucket", originalBucket)
+                    .put("hits", totalHits))
+            }
+        }
+        hunter.put("counts", counts)
+        hunter.put("restricted", restricted)
+        backups.put("battery_hunter", hunter)
+        val detail = "evidence=" + evidence.size + ",restricted=" + restricted.length()
+        return PackResult(applied, maxOf(eligible, 1), backups.toString(), detail)
+    }
+
+    fun revertBatteryHunter(existingBackupsJson: String): PackResult {
+        val backups = parseObject(existingBackupsJson)
+        val hunter = backups.optJSONObject("battery_hunter") ?: JSONObject()
+        val restricted = hunter.optJSONObject("restricted") ?: JSONObject()
+        var restored = 0
+        var total = 0
+        restricted.keys().forEach { pkg ->
+            if (!isSafePackage(pkg)) return@forEach
+            total++
+            val original = restricted.optJSONObject(pkg) ?: JSONObject()
+            val bucket = original.optString("bucket", "active").lineSequence().firstOrNull()?.trim()
+                ?.takeIf { it in setOf("active", "working_set", "frequent", "rare", "restricted", "never") }
+                ?: "active"
+            var okCount = 0
+            listOf(
+                "appops set $pkg RUN_IN_BACKGROUND default",
+                "appops set $pkg RUN_ANY_IN_BACKGROUND default",
+                "cmd activity set-standby-bucket $pkg $bucket",
+                "am set-inactive $pkg false"
+            ).forEach { if (safeExec(it).first) okCount++ }
+            if (okCount > 0) restored++
+        }
+        if (total == 0 || restored == total) {
+            hunter.remove("restricted")
+            hunter.remove("counts")
+            if (hunter.length() == 0) backups.remove("battery_hunter") else backups.put("battery_hunter", hunter)
+        }
+        return PackResult(restored, total, backups.toString(), "restricted=" + total)
+    }
+
+    private val packageRegex = Regex("[a-zA-Z][a-zA-Z0-9_]*(?:\\.[a-zA-Z][a-zA-Z0-9_]*)+")
+
+    private fun isProtectedPackage(pkg: String): Boolean {
+        if (pkg == "com.hypernexus" || pkg == "android" || pkg.startsWith("com.android.") ||
+            pkg.startsWith("com.google.android.gms") || pkg.startsWith("com.google.android.gsf")
+        ) return true
+        val protected = setOf(
+            "com.whatsapp", "org.telegram.messenger", "com.google.android.apps.messaging",
+            "com.android.mms", "com.google.android.dialer", "com.android.dialer",
+            "com.google.android.deskclock", "com.android.deskclock",
+            "com.google.android.inputmethod.latin", "com.android.launcher3",
+            "com.google.android.apps.nexuslauncher", "com.google.android.calendar",
+            "com.android.calendar", "com.google.android.apps.maps", "com.waze"
+        )
+        return pkg in protected || pkg.contains("launcher", true) || pkg.contains("keyboard", true) ||
+            pkg.contains("inputmethod", true) || pkg.contains("deskclock", true)
     }
 
     private fun safeExec(command: String): Pair<Boolean, String> = try {
@@ -240,14 +325,7 @@ class PackEngine(
             deviceConfig("adservices", "fledge_enabled", "false"),
             deviceConfig("privacy", "usage_stats_enabled", "false")
         )
-        "battery_hunter" -> listOf(
-            Spec(
-                key = "action.battery_hunter_scan",
-                read = null,
-                apply = "dumpsys alarm >/dev/null; dumpsys power >/dev/null; echo scanned",
-                revert = null
-            )
-        )
+        "battery_hunter" -> emptyList()
         "adv_bloatware" -> listOf(
             "com.facebook.appmanager",
             "com.facebook.services",

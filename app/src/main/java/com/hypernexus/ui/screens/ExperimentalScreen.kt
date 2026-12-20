@@ -101,7 +101,7 @@ fun ExperimentalScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item(key = "exp_header", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
                 Column {
                     Text(strings.expConfigureGame, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
                     Text(strings.expConfigureGameSubtitle.format("2.1.0"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
@@ -145,7 +145,7 @@ fun ExperimentalScreen(
             val isOpt = gameProfiles[game.packageName]?.applyOnLaunch == true
             // Misma animación de entrada que el resto de la app
             // (fade + subida, escalonada por posición).
-            CyberGlowEntranceWrapper(index = 2 + index, itemKey = "game_${game.packageName}") {
+            SessionCyberGlowEntranceWrapper(index = 2 + index, itemKey = "game_${game.packageName}") {
             GlassCard(glassEnabled = glassEffectEnabled) {
                 Row(
                     modifier = Modifier
@@ -215,7 +215,7 @@ fun ExperimentalScreen(
 
         // ZRAM GAMER (sin tocar)
         item(key = "exp_zram_card", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "exp_zram_card") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "exp_zram_card") {
                 IOSSwitchTile(
                     title = strings.expZramTitle,
                     subtitle = strings.expZramSubtitle,
@@ -234,7 +234,7 @@ fun ExperimentalScreen(
 
         // HIBERNAR APPS (sección propia debajo de ZRAM)
         item(key = "exp_hibernate_card", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "exp_hibernate_card") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "exp_hibernate_card") {
                 GlassCard(glassEnabled = glassEffectEnabled) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
@@ -317,7 +317,7 @@ fun ExperimentalScreen(
         }
 
         item(key = "exp_advanced_zone", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "exp_advanced_zone") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "exp_advanced_zone") {
                 AdvancedZoneSection(viewModel = viewModel)
             }
         }

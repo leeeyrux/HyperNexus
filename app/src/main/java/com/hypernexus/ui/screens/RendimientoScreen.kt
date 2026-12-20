@@ -34,7 +34,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.IOSSwitchTile
 import com.hypernexus.ui.components.SmartPacksSection
@@ -140,7 +140,7 @@ fun RendimientoScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "rend_header", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "rend_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "rend_header") {
                 Column {
                     Text(strings.perfTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
                     Text(strings.perfSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
@@ -149,7 +149,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_quick_profile", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "rend_quick_profile") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "rend_quick_profile") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = {
@@ -204,13 +204,13 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_smart_packs", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "rend_smart_packs") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "rend_smart_packs") {
                 SmartPacksSection(viewModel = viewModel)
             }
         }
 
         item(key = "rend_hz", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "rend_hz") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "rend_hz") {
                 GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -251,7 +251,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_dpi", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "rend_dpi") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "rend_dpi") {
                 GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -287,7 +287,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_transition", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 3, itemKey = "rend_transition") {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = "rend_transition") {
                 StepOptionCard(
                     title = strings.transitionAnim,
                     selectedValue = uiState.transitionScale,
@@ -302,7 +302,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_animator", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "rend_animator") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "rend_animator") {
                 StepOptionCard(
                     title = strings.animatorAnim,
                     selectedValue = uiState.animatorScale,
@@ -317,7 +317,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_window", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "rend_window") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "rend_window") {
                 StepOptionCard(
                     title = strings.windowAnim,
                     selectedValue = uiState.windowScale,
@@ -333,7 +333,7 @@ fun RendimientoScreen(
 
         // TWEAK: FILTRO DE BAJA LATENCIA TÁCTIL (INPUT LAG BYPASS)
         item(key = "rend_input_lag", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "rend_input_lag") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "rend_input_lag") {
                 IOSSwitchTile(
                     title = strings.inputLagBypassTitle,
                     subtitle = strings.inputLagBypassSubtitle,
@@ -347,7 +347,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_resolution", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 7, itemKey = "rend_resolution") {
+            SessionCyberGlowEntranceWrapper(index = 7, itemKey = "rend_resolution") {
                 GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -389,7 +389,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_hw_overlays", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 8, itemKey = "rend_hw_overlays") {
+            SessionCyberGlowEntranceWrapper(index = 8, itemKey = "rend_hw_overlays") {
                 IOSSwitchTile(
                     title = strings.hwOverlaysTitle,
                     subtitle = strings.hwOverlaysSubtitle,
@@ -400,7 +400,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_msaa", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 9, itemKey = "rend_msaa") {
+            SessionCyberGlowEntranceWrapper(index = 9, itemKey = "rend_msaa") {
                 IOSSwitchTile(
                     title = strings.msaaTitle,
                     subtitle = strings.msaaSubtitle,
@@ -411,7 +411,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_governor", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 10, itemKey = "rend_governor") {
+            SessionCyberGlowEntranceWrapper(index = 10, itemKey = "rend_governor") {
                 IOSSwitchTile(
                     title = strings.governorTitle,
                     subtitle = strings.governorSubtitle,
@@ -423,7 +423,7 @@ fun RendimientoScreen(
 
         // EFECTO GLASS EN TARJETAS (OPCIONAL - AHORRO GPU GAMA BAJA)
         item(key = "rend_glass_effect", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 11, itemKey = "rend_glass_effect") {
+            SessionCyberGlowEntranceWrapper(index = 11, itemKey = "rend_glass_effect") {
                 IOSSwitchTile(
                     title = strings.glassEffectTitle,
                     subtitle = strings.glassEffectSubtitle,
@@ -434,7 +434,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_fixed_perf", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 12, itemKey = "rend_fixed_perf") {
+            SessionCyberGlowEntranceWrapper(index = 12, itemKey = "rend_fixed_perf") {
                 IOSSwitchTile(
                     title = strings.fixedPerfTitle,
                     subtitle = strings.fixedPerfSubtitle,
@@ -445,7 +445,7 @@ fun RendimientoScreen(
         }
 
         item(key = "rend_hwui_egl", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 13, itemKey = "rend_hwui_egl") {
+            SessionCyberGlowEntranceWrapper(index = 13, itemKey = "rend_hwui_egl") {
                 IOSSwitchTile(
                     title = strings.hwuiEglTitle,
                     subtitle = strings.hwuiEglSubtitle,

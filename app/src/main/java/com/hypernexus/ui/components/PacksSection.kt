@@ -73,6 +73,18 @@ fun SmartPacksSection(viewModel: HyperNexusViewModel) {
             checked = state.packSilence,
             onCheckedChange = { viewModel.togglePack("silence", it) }
         )
+        Text(strings.packSilenceDelayTitle, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        PackChoiceRow(
+            options = listOf(
+                "0" to strings.packDelayImmediate,
+                "5" to strings.packDelay5,
+                "15" to strings.packDelay15,
+                "30" to strings.packDelay30
+            ),
+            selected = state.packSilenceDelayMinutes.toString(),
+            onSelected = { viewModel.setPackSilenceDelay(it.toIntOrNull() ?: 5) }
+        )
+        Text(strings.packSilenceWatcherNote, color = Color(0xFF8E8E93), fontSize = 11.sp)
         IOSSwitchTile(
             title = strings.packExtremeSaverTitle,
             subtitle = strings.packExtremeSaverSubtitle,
@@ -98,6 +110,20 @@ fun SmartPacksSection(viewModel: HyperNexusViewModel) {
             onCheckedChange = { viewModel.togglePack("battery_hunter", it) }
         )
 
+        Text(strings.packCleanScheduledNote, color = Color(0xFF8E8E93), fontSize = 11.sp)
+        Text(strings.packBatteryHunterSensitivity, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        PackChoiceRow(
+            options = listOf(
+                "low" to strings.packSensitivityLow,
+                "normal" to strings.packSensitivityNormal,
+                "high" to strings.packSensitivityHigh
+            ),
+            selected = state.packBatteryHunterSensitivity,
+            onSelected = { viewModel.setBatteryHunterSensitivity(it) }
+        )
+        TextButton(onClick = { viewModel.undoBatteryHunter() }) {
+            Text(strings.packBatteryHunterUndo, color = Color(0xFF007AFF), fontSize = 12.sp)
+        }
         GlassCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(

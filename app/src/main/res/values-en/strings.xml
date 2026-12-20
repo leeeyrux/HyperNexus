@@ -293,15 +293,15 @@
     <string name="pack_level_soft">Soft</string>
     <string name="pack_level_strong">Strong</string>
     <string name="pack_silence_title">Screen-Off Silence</string>
-    <string name="pack_silence_subtitle">Reduces Fast Pair and Bluetooth scans with safe persistent settings.</string>
+    <string name="pack_silence_subtitle">When the screen turns off, reduces Fast Pair and Bluetooth scans; restores on wake.</string>
     <string name="pack_extreme_saver_title">Extreme Saver</string>
     <string name="pack_extreme_saver_subtitle">Stronger Battery Saver. Smart Pixels only if your ROM supports it.</string>
     <string name="pack_clean_title">Smart Cleanup</string>
-    <string name="pack_clean_subtitle">Cache and ART with battery and temperature guards when enabled.</string>
+    <string name="pack_clean_subtitle">Scheduled cache and ART cleanup with charging, battery, heat and space guards.</string>
     <string name="pack_privacy_title">Silent Privacy</string>
     <string name="pack_privacy_subtitle">Less telemetry, usage stats, logging and ad services.</string>
     <string name="pack_battery_hunter_title">Battery Hunter</string>
-    <string name="pack_battery_hunter_subtitle">Checks alarms and wake locks and keeps a simple history.</string>
+    <string name="pack_battery_hunter_subtitle">Restricts only unprotected apps with repeated evidence. Fully reversible.</string>
     <string name="pack_compact_title">Compact background</string>
     <string name="pack_compact_subtitle">Compacts background apps now without force-closing them.</string>
     <string name="pack_compact_action">Compact now</string>
@@ -340,4 +340,17 @@
     <string name="game_dnd">Do Not Disturb while playing</string>
     <string name="game_keep_screen">Keep screen on</string>
     <string name="game_lock_rotation">Lock landscape rotation</string>
+    <string name="pack_silence_delay_title">Delay after screen off</string>
+    <string name="pack_delay_immediate">Now</string>
+    <string name="pack_delay_5">5 min</string>
+    <string name="pack_delay_15">15 min</string>
+    <string name="pack_delay_30">30 min</string>
+    <string name="pack_silence_watcher_note">Applies when the screen turns off and restores when it turns on. Respects calls, audio and navigation.</string>
+    <string name="pack_clean_scheduled_note">Scheduled every 12 hours only while charging, with safe battery and temperature.</string>
+    <string name="pack_battery_hunter_sensitivity">Battery Hunter sensitivity</string>
+    <string name="pack_sensitivity_low">Low</string>
+    <string name="pack_sensitivity_normal">Normal</string>
+    <string name="pack_sensitivity_high">High</string>
+    <string name="pack_battery_hunter_undo">Undo restrictions</string>
+    <string name="game_session_restore">Restore Do Not Disturb, screen and rotation</string>
 </resources>

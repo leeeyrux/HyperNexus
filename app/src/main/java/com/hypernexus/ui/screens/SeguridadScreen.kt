@@ -44,7 +44,7 @@ import com.hypernexus.domain.AppFilterManager
 import com.hypernexus.domain.GameTargetApp
 import com.hypernexus.services.HyperNexusVpnService
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.GlassDialog
 import com.hypernexus.ui.components.IOSSwitch
@@ -188,7 +188,7 @@ fun SeguridadScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "seg_header", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "seg_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "seg_header") {
                 Column {
                     Text(strings.secScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
                     Text(strings.secScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
@@ -200,7 +200,7 @@ fun SeguridadScreen(
         // DUAL-ENGINE SIMÉTRICO: BOOSTER (CYAN) & ANTIVIRUS (EMERALD)
         // ====================================================================
         item(key = "seg_dual_engine", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "seg_dual_engine") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "seg_dual_engine") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -363,7 +363,7 @@ fun SeguridadScreen(
 
         // LIMPIEZA AUTO (RAM BAJA)
         item(key = "seg_threshold_switch", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "seg_threshold_switch") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "seg_threshold_switch") {
                 IOSSwitchTile(
                     title = "Limpieza Auto (RAM Baja)",
                     subtitle = "Si RAM libre < 15%, limpia solo",
@@ -375,7 +375,7 @@ fun SeguridadScreen(
 
         // ANTI-LENTITUD RED (DoH)
         item(key = "seg_doh_switch", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 3, itemKey = "seg_doh_switch") {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = "seg_doh_switch") {
                 IOSSwitchTile(
                     title = "Anti-Lentitud Red (DoH)",
                     subtitle = "DNS por HTTPS (puerto 443) para que tu operador no te limite",
@@ -387,7 +387,7 @@ fun SeguridadScreen(
 
         // DNS PRIVADO RÁPIDO (1.1.1.1) - NUEVA OPCIÓN
         item(key = "seg_private_dns_switch", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "seg_private_dns_switch") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "seg_private_dns_switch") {
                 IOSSwitchTile(
                     title = "DNS Privado Rápido (1.1.1.1)",
                     subtitle = "Acelera el internet y evita bloqueos básicos de red sin gastar batería.",
@@ -399,7 +399,7 @@ fun SeguridadScreen(
 
         // GAMING VPN TUNNEL
         item(key = "seg_vpn_card", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "seg_vpn_card") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "seg_vpn_card") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -554,7 +554,7 @@ fun SeguridadScreen(
 
         // FOOTER ACTIONS REUBICADAS EN EL PIE DE SEGURIDAD
         item(key = "seg_footer_actions", contentType = "premium_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "seg_footer_actions") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "seg_footer_actions") {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = {
