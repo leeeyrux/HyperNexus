@@ -118,7 +118,7 @@ fun RendimientoScreen(
     val inputLagBypassActive = uiState.inputLagBypass
     var showShareConfigDialog by remember { mutableStateOf(false) }
     var showSearchConfigDialog by remember { mutableStateOf(false) }
-    var showSwitchInfo by remember { mutableStateOf<(title: String, desc: String, effect: String?)?>(null) }
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     if (showShareConfigDialog) {
         com.hypernexus.ui.components.ShareConfigDialog(

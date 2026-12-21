@@ -1,8 +1,10 @@
 package com.hypernexus.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -51,3 +53,10 @@ fun GlassCard(
         )
     }
 }
+
+/**
+ * Estado global del efecto cristal. Por defecto APAGADO en v2.2 para no
+ * castigar la GPU. Se mantiene por compatibilidad con MainActivity y
+ * GlassDialog que aún lo referencian.
+ */
+val LocalGlassEffectEnabled = compositionLocalOf<Boolean> { false }
