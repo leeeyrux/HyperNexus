@@ -239,7 +239,7 @@ fun SwitchInfoDialog(
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                             )
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
-                        contentAlignment = Alignment.TopLeft
+                        contentAlignment = Alignment.TopStart
                     ) {
                         Text(
                             text = "> " + it.replace("\n", "\n> "),
