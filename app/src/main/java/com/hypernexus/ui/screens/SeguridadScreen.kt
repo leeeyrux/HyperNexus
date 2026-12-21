@@ -80,6 +80,7 @@ fun SeguridadScreen(
     var isAntivirusScanning by remember { mutableStateOf(false) }
     var scannedAppPackageName by remember { mutableStateOf("") }
     var antivirusProgress by remember { mutableStateOf(1f) }
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val rawGames by viewModel.installedApps.collectAsState()
     val memoizedGames = rawGames
@@ -368,8 +369,11 @@ fun SeguridadScreen(
                 IOSSwitchTile(
                     title = "Limpieza Auto (RAM Baja)",
                     subtitle = "Si RAM libre < 15%, limpia solo",
+                    description = strings.descThresholdRam,
+                    effect = strings.effectThresholdRam,
                     checked = uiState.thresholdRamPurger,
-                    onCheckedChange = { viewModel.toggleThresholdRamPurger(it) }
+                    onCheckedChange = { viewModel.toggleThresholdRamPurger(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Limpieza Auto (RAM Baja)", strings.descThresholdRam + "\n\n" + strings.effectThresholdRam) }
                 )
             }
         }
@@ -380,8 +384,11 @@ fun SeguridadScreen(
                 IOSSwitchTile(
                     title = "Anti-Lentitud Red (DoH)",
                     subtitle = "DNS por HTTPS (puerto 443) para que tu operador no te limite",
+                    description = strings.descDoh,
+                    effect = strings.effectDoh,
                     checked = uiState.dohAntiThrottling,
-                    onCheckedChange = { viewModel.toggleDohAntiThrottling(it) }
+                    onCheckedChange = { viewModel.toggleDohAntiThrottling(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Anti-Lentitud Red (DoH)", strings.descDoh + "\n\n" + strings.effectDoh) }
                 )
             }
         }
@@ -392,8 +399,11 @@ fun SeguridadScreen(
                 IOSSwitchTile(
                     title = "DNS Privado Rápido (1.1.1.1)",
                     subtitle = "Acelera el internet y evita bloqueos básicos de red sin gastar batería.",
+                    description = strings.descPrivateDns,
+                    effect = strings.effectPrivateDns,
                     checked = privateDnsEnabled,
-                    onCheckedChange = { viewModel.togglePrivateDns(it) }
+                    onCheckedChange = { viewModel.togglePrivateDns(it) },
+                    onInfoTap = { showSwitchInfo = Pair("DNS Privado Rápido (1.1.1.1)", strings.descPrivateDns + "\n\n" + strings.effectPrivateDns) }
                 )
             }
         }
@@ -669,5 +679,26 @@ fun SeguridadScreen(
                 Text(strings.assistantCloseBtn, color = Color(0xFF00E5FF))
             }
         }
+    }
+
+    if (showSwitchInfo != null) {
+        val (infoTitle, infoText) = showSwitchInfo!!
+        AlertDialog(
+            onDismissRequest = { showSwitchInfo = null },
+            containerColor = Color(0xFF141416),
+            title = { Text(infoTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.width(260.dp)) {
+                    Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSwitchInfo = null }) {
+                    Text(strings.cancelBtn, color = Color(0xFF007AFF))
+                }
+            }
+        )
     }
 }

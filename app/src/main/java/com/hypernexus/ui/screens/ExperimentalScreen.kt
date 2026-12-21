@@ -94,6 +94,7 @@ fun ExperimentalScreen(
 
     val glassEffectEnabled = uiState.glassEffectEnabled
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     LazyColumn(
         modifier = modifier
@@ -222,6 +223,8 @@ fun ExperimentalScreen(
                 IOSSwitchTile(
                     title = strings.expZramTitle,
                     subtitle = strings.expZramSubtitle,
+                    description = strings.descZramGamer,
+                    effect = strings.effectZramGamer,
                     checked = uiState.zramGamer,
                     onCheckedChange = { active ->
                         viewModel.toggleZramGamer(active)
@@ -230,7 +233,8 @@ fun ExperimentalScreen(
                             if (active) strings.expZramOn else strings.expZramOff,
                             Toast.LENGTH_SHORT
                         ).show()
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.expZramTitle, strings.descZramGamer + "\n\n" + strings.effectZramGamer) }
                 )
             }
         }
@@ -377,6 +381,27 @@ fun ExperimentalScreen(
                 Toast.makeText(context, strings.expHibernateAppWoken.format(app.appName), Toast.LENGTH_SHORT).show()
             },
             onDismiss = { showHibernatePicker = false }
+        )
+    }
+
+    if (showSwitchInfo != null) {
+        val (infoTitle, infoText) = showSwitchInfo!!
+        AlertDialog(
+            onDismissRequest = { showSwitchInfo = null },
+            containerColor = Color(0xFF141416),
+            title = { Text(infoTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.width(260.dp)) {
+                    Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSwitchInfo = null }) {
+                    Text(strings.cancelBtn, color = Color(0xFF007AFF))
+                }
+            }
         )
     }
 }

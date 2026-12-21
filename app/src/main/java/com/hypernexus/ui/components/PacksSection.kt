@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -190,6 +195,7 @@ fun AdvancedZoneSection(
     var expanded by remember { mutableStateOf(false) }
     var pendingId by remember { mutableStateOf<String?>(null) }
     var pendingTitle by remember { mutableStateOf("") }
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     fun requestToggle(id: String, title: String, enable: Boolean) {
         if (enable) {
@@ -227,47 +233,62 @@ fun AdvancedZoneSection(
             if (expanded) {
                 Text(strings.advancedZoneWarning, color = Color(0xFFFFD60A), fontSize = 12.sp)
                 // v24: Terminal y Módulos viven aquí (salieron del bar).
-                AdvancedNavRow(strings.tabTerminal, strings.advancedTerminalSubtitle, onOpenTerminal)
-                AdvancedNavRow(strings.tabModules, strings.advancedModulesSubtitle, onOpenModules)
+                AdvancedNavRow(strings.tabTerminal, strings.advancedTerminalSubtitle, Icons.Default.Terminal, onOpenTerminal)
+                AdvancedNavRow(strings.tabModules, strings.advancedModulesSubtitle, Icons.Default.Extension, onOpenModules)
                 IOSSwitchTile(
                     title = strings.advancedBloatTitle,
                     subtitle = strings.advancedBloatSubtitle,
+                    description = strings.descAdvBloatware,
+                    effect = strings.effectAdvBloatware,
                     checked = state.advancedBloatware,
                     onCheckedChange = {
                         requestToggle("adv_bloatware", strings.advancedBloatTitle, it)
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.advancedBloatTitle, strings.descAdvBloatware + "\n\n" + strings.effectAdvBloatware) }
                 )
                 IOSSwitchTile(
                     title = strings.advancedGoogleAdsTitle,
                     subtitle = strings.advancedGoogleAdsSubtitle,
+                    description = strings.descAdvGoogleAds,
+                    effect = strings.effectAdvGoogleAds,
                     checked = state.advancedGoogleAds,
                     onCheckedChange = {
                         requestToggle("adv_google_ads", strings.advancedGoogleAdsTitle, it)
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.advancedGoogleAdsTitle, strings.descAdvGoogleAds + "\n\n" + strings.effectAdvGoogleAds) }
                 )
                 IOSSwitchTile(
                     title = strings.advancedGmsDozeTitle,
                     subtitle = strings.advancedGmsDozeSubtitle,
+                    description = strings.descAdvGmsDoze,
+                    effect = strings.effectAdvGmsDoze,
                     checked = state.advancedGmsDoze,
                     onCheckedChange = {
                         requestToggle("adv_gms_doze", strings.advancedGmsDozeTitle, it)
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.advancedGmsDozeTitle, strings.descAdvGmsDoze + "\n\n" + strings.effectAdvGmsDoze) }
                 )
                 IOSSwitchTile(
                     title = strings.advancedAnalyticsTitle,
                     subtitle = strings.advancedAnalyticsSubtitle,
+                    description = strings.descAdvAnalytics,
+                    effect = strings.effectAdvAnalytics,
                     checked = state.advancedAnalytics,
                     onCheckedChange = {
                         requestToggle("adv_analytics", strings.advancedAnalyticsTitle, it)
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.advancedAnalyticsTitle, strings.descAdvAnalytics + "\n\n" + strings.effectAdvAnalytics) }
                 )
                 IOSSwitchTile(
                     title = strings.advancedLightUiTitle,
                     subtitle = strings.advancedLightUiSubtitle,
+                    description = strings.descAdvLightUi,
+                    effect = strings.effectAdvLightUi,
                     checked = state.advancedLightUi,
                     onCheckedChange = {
                         requestToggle("adv_light_ui", strings.advancedLightUiTitle, it)
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.advancedLightUiTitle, strings.descAdvLightUi + "\n\n" + strings.effectAdvLightUi) }
                 )
                 PackHistoryText(state.packHistoryJson)
             }
@@ -300,6 +321,27 @@ fun AdvancedZoneSection(
             dismissButton = {
                 TextButton(onClick = { pendingId = null }) {
                     Text(strings.cancelBtn, color = Color(0xFF8E8E93))
+                }
+            }
+        )
+    }
+
+    if (showSwitchInfo != null) {
+        val (infoTitle, infoText) = showSwitchInfo!!
+        AlertDialog(
+            onDismissRequest = { showSwitchInfo = null },
+            containerColor = Color(0xFF141416),
+            title = { Text(infoTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.width(260.dp)) {
+                    Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSwitchInfo = null }) {
+                    Text(strings.cancelBtn, color = Color(0xFF007AFF))
                 }
             }
         )
@@ -407,7 +449,7 @@ private fun PackMessageToasts(viewModel: HyperNexusViewModel) {
 }
 
 @Composable
-private fun AdvancedNavRow(title: String, subtitle: String, onClick: () -> Unit) {
+private fun AdvancedNavRow(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -418,9 +460,25 @@ private fun AdvancedNavRow(title: String, subtitle: String, onClick: () -> Unit)
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-            Text(subtitle, color = Color(0xFF8E8E93), fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFF3A3A3C)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = Color(0xFF00E5FF),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(subtitle, color = Color(0xFF8E8E93), fontSize = 12.sp)
+            }
         }
         Text("›", color = Color(0xFF8E8E93), fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }

@@ -334,6 +334,38 @@ class AppStrings {
     var headerStatusInactive: String = "Sin Shizuku"
     var headerSearch: String = "Buscar"
     var headerBadge: String = "HyperNexus"
+
+    // Descripciones y efectos de switches
+    var descInputLag: String = "Reduce el retardo táctil entre tu dedo y la pantalla."
+    var effectInputLag: String = "setprop persist.sys.touch.latency 0 · setprop debug.touch.latency 0 · setprop view.touch_slop 1"
+    var descHwOverlays: String = "Desactiva capas de composición HW para que la GPU dibuje directo."
+    var effectHwOverlays: String = "setprop debug.sf.disable_hw_overlays 1 · service call SurfaceFlinger 1008 i32 1"
+    var descMsaa: String = "Suavizado 4x en bordes de la interfaz."
+    var effectMsaa: String = "setprop debug.egl.force_msaa 4"
+    var descGovernor: String = "Todos los núcleos de CPU en modo rendimiento."
+    var effectGovernor: String = "echo performance > /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor"
+    var descFixedPerf: String = "Mantiene rendimiento fijo en Android 11+."
+    var effectFixedPerf: String = "cmd power set-fixed-performance-mode-enabled true"
+    var descHwuiEgl: String = "Desactiva VSync, sombras y filtros EGL pesados."
+    var effectHwuiEgl: String = "setprop debug.hwui.disable_vsync true · setprop debug.hwui.render_dirty_regions false"
+    var descThresholdRam: String = "Limpia automáticamente cuando RAM libre < 15%."
+    var effectThresholdRam: String = "pm trim-caches 999G · fstrim -v /data · am kill-all"
+    var descDoh: String = "DNS sobre HTTPS (puerto 443) contra limitación del operador."
+    var effectDoh: String = "settings put global private_dns_mode hostname · one.one.one.one"
+    var descPrivateDns: String = "DNS privado rápido con Cloudflare 1.1.1.1."
+    var effectPrivateDns: String = "settings put global private_dns_specifier 1.1.1.1"
+    var descZramGamer: String = "ZRAM para juegos: texturas en RAM comprimida y swap."
+    var effectZramGamer: String = "echo 130 > /proc/sys/vm/swappiness · echo 50 > /proc/sys/vm/vfs_cache_pressure"
+    var descAdvBloatware: String = "Desactiva bloatware conocido (Facebook, Netflix, Amazon, Microsoft)."
+    var effectAdvBloatware: String = "pm disable-user --user 0 <paquete> para cada paquete seguro"
+    var descAdvGoogleAds: String = "Congela anuncios y medición de Google."
+    var effectAdvGoogleAds: String = "pm disable <componente> para anuncios y medición de Google"
+    var descAdvGmsDoze: String = "Quita GMS de la lista blanca de Doze."
+    var effectAdvGmsDoze: String = "cmd deviceidle whitelist -com.google.android.gms · appops set ... ignore"
+    var descAdvAnalytics: String = "Desactiva paquetes de analítica y anuncios conocidos."
+    var effectAdvAnalytics: String = "pm disable-user --user 0 <paquete> para cada paquete de analítica"
+    var descAdvLightUi: String = "Reduce el blur del sistema si la ROM lo expone."
+    var effectAdvLightUi: String = "settings put global disable_window_blurs 1 · window_blur_enabled 0"
 }
 
 /**
@@ -693,6 +725,36 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         headerStatusInactive = safeString(res, context, R.string.header_status_inactive, fb.headerStatusInactive)
         headerSearch = safeString(res, context, R.string.header_search, fb.headerSearch)
         headerBadge = safeString(res, context, R.string.header_badge, fb.headerBadge)
+        descInputLag = safeString(res, context, R.string.desc_input_lag, fb.descInputLag)
+        effectInputLag = safeString(res, context, R.string.effect_input_lag, fb.effectInputLag)
+        descHwOverlays = safeString(res, context, R.string.desc_hw_overlays, fb.descHwOverlays)
+        effectHwOverlays = safeString(res, context, R.string.effect_hw_overlays, fb.effectHwOverlays)
+        descMsaa = safeString(res, context, R.string.desc_msaa, fb.descMsaa)
+        effectMsaa = safeString(res, context, R.string.effect_msaa, fb.effectMsaa)
+        descGovernor = safeString(res, context, R.string.desc_governor, fb.descGovernor)
+        effectGovernor = safeString(res, context, R.string.effect_governor, fb.effectGovernor)
+        descFixedPerf = safeString(res, context, R.string.desc_fixed_perf, fb.descFixedPerf)
+        effectFixedPerf = safeString(res, context, R.string.effect_fixed_perf, fb.effectFixedPerf)
+        descHwuiEgl = safeString(res, context, R.string.desc_hwui_egl, fb.descHwuiEgl)
+        effectHwuiEgl = safeString(res, context, R.string.effect_hwui_egl, fb.effectHwuiEgl)
+        descThresholdRam = safeString(res, context, R.string.desc_threshold_ram, fb.descThresholdRam)
+        effectThresholdRam = safeString(res, context, R.string.effect_threshold_ram, fb.effectThresholdRam)
+        descDoh = safeString(res, context, R.string.desc_doh, fb.descDoh)
+        effectDoh = safeString(res, context, R.string.effect_doh, fb.effectDoh)
+        descPrivateDns = safeString(res, context, R.string.desc_private_dns, fb.descPrivateDns)
+        effectPrivateDns = safeString(res, context, R.string.effect_private_dns, fb.effectPrivateDns)
+        descZramGamer = safeString(res, context, R.string.desc_zram_gamer, fb.descZramGamer)
+        effectZramGamer = safeString(res, context, R.string.effect_zram_gamer, fb.effectZramGamer)
+        descAdvBloatware = safeString(res, context, R.string.desc_adv_bloatware, fb.descAdvBloatware)
+        effectAdvBloatware = safeString(res, context, R.string.effect_adv_bloatware, fb.effectAdvBloatware)
+        descAdvGoogleAds = safeString(res, context, R.string.desc_adv_google_ads, fb.descAdvGoogleAds)
+        effectAdvGoogleAds = safeString(res, context, R.string.effect_adv_google_ads, fb.effectAdvGoogleAds)
+        descAdvGmsDoze = safeString(res, context, R.string.desc_adv_gms_doze, fb.descAdvGmsDoze)
+        effectAdvGmsDoze = safeString(res, context, R.string.effect_adv_gms_doze, fb.effectAdvGmsDoze)
+        descAdvAnalytics = safeString(res, context, R.string.desc_adv_analytics, fb.descAdvAnalytics)
+        effectAdvAnalytics = safeString(res, context, R.string.effect_adv_analytics, fb.effectAdvAnalytics)
+        descAdvLightUi = safeString(res, context, R.string.desc_adv_light_ui, fb.descAdvLightUi)
+        effectAdvLightUi = safeString(res, context, R.string.effect_adv_light_ui, fb.effectAdvLightUi)
     }
 }
 

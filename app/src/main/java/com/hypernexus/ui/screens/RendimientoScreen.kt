@@ -119,6 +119,7 @@ fun RendimientoScreen(
     val glassEffectEnabled = uiState.glassEffectEnabled
     var showShareConfigDialog by remember { mutableStateOf(false) }
     var showSearchConfigDialog by remember { mutableStateOf(false) }
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     if (showShareConfigDialog) {
         com.hypernexus.ui.components.ShareConfigDialog(
@@ -343,11 +344,14 @@ fun RendimientoScreen(
                 IOSSwitchTile(
                     title = strings.inputLagBypassTitle,
                     subtitle = strings.inputLagBypassSubtitle,
+                    description = strings.descInputLag,
+                    effect = strings.effectInputLag,
                     checked = inputLagBypassActive,
                     onCheckedChange = {
                         viewModel.toggleInputLagBypass(it)
                         Toast.makeText(context, if (it) strings.toastInputLagOn else strings.toastInputLagOff, Toast.LENGTH_SHORT).show()
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair(strings.inputLagBypassTitle, strings.descInputLag + "\n\n" + strings.effectInputLag) }
                 )
             }
         }
@@ -399,8 +403,11 @@ fun RendimientoScreen(
                 IOSSwitchTile(
                     title = strings.hwOverlaysTitle,
                     subtitle = strings.hwOverlaysSubtitle,
+                    description = strings.descHwOverlays,
+                    effect = strings.effectHwOverlays,
                     checked = uiState.disableHwOverlays,
-                    onCheckedChange = { viewModel.toggleDisableHwOverlays(it) }
+                    onCheckedChange = { viewModel.toggleDisableHwOverlays(it) },
+                    onInfoTap = { showSwitchInfo = Pair(strings.hwOverlaysTitle, strings.descHwOverlays + "\n\n" + strings.effectHwOverlays) }
                 )
             }
         }
@@ -410,8 +417,11 @@ fun RendimientoScreen(
                 IOSSwitchTile(
                     title = strings.msaaTitle,
                     subtitle = strings.msaaSubtitle,
+                    description = strings.descMsaa,
+                    effect = strings.effectMsaa,
                     checked = uiState.msaa4x,
-                    onCheckedChange = { viewModel.toggleForced4xMsaa(it) }
+                    onCheckedChange = { viewModel.toggleForced4xMsaa(it) },
+                    onInfoTap = { showSwitchInfo = Pair(strings.msaaTitle, strings.descMsaa + "\n\n" + strings.effectMsaa) }
                 )
             }
         }
@@ -421,8 +431,11 @@ fun RendimientoScreen(
                 IOSSwitchTile(
                     title = strings.governorTitle,
                     subtitle = strings.governorSubtitle,
+                    description = strings.descGovernor,
+                    effect = strings.effectGovernor,
                     checked = uiState.perfGovernor,
-                    onCheckedChange = { viewModel.togglePerfGovernor(it) }
+                    onCheckedChange = { viewModel.togglePerfGovernor(it) },
+                    onInfoTap = { showSwitchInfo = Pair(strings.governorTitle, strings.descGovernor + "\n\n" + strings.effectGovernor) }
                 )
             }
         }
@@ -432,8 +445,11 @@ fun RendimientoScreen(
                 IOSSwitchTile(
                     title = strings.fixedPerfTitle,
                     subtitle = strings.fixedPerfSubtitle,
+                    description = strings.descFixedPerf,
+                    effect = strings.effectFixedPerf,
                     checked = uiState.fixedPerformanceMode,
-                    onCheckedChange = { viewModel.toggleFixedPerformanceMode(it) }
+                    onCheckedChange = { viewModel.toggleFixedPerformanceMode(it) },
+                    onInfoTap = { showSwitchInfo = Pair(strings.fixedPerfTitle, strings.descFixedPerf + "\n\n" + strings.effectFixedPerf) }
                 )
             }
         }
@@ -443,8 +459,11 @@ fun RendimientoScreen(
                 IOSSwitchTile(
                     title = strings.hwuiEglTitle,
                     subtitle = strings.hwuiEglSubtitle,
+                    description = strings.descHwuiEgl,
+                    effect = strings.effectHwuiEgl,
                     checked = uiState.hwuiEglOptimized,
-                    onCheckedChange = { viewModel.toggleHwuiEglOptimized(it) }
+                    onCheckedChange = { viewModel.toggleHwuiEglOptimized(it) },
+                    onInfoTap = { showSwitchInfo = Pair(strings.hwuiEglTitle, strings.descHwuiEgl + "\n\n" + strings.effectHwuiEgl) }
                 )
             }
         }
@@ -519,6 +538,27 @@ fun RendimientoScreen(
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                 ) {
                     Text(strings.dlgWarningCancel, color = Color.White)
+                }
+            }
+        )
+    }
+
+    if (showSwitchInfo != null) {
+        val (infoTitle, infoText) = showSwitchInfo!!
+        AlertDialog(
+            onDismissRequest = { showSwitchInfo = null },
+            containerColor = Color(0xFF141416),
+            title = { Text(infoTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.width(260.dp)) {
+                    Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSwitchInfo = null }) {
+                    Text(strings.cancelBtn, color = Color(0xFF007AFF))
                 }
             }
         )

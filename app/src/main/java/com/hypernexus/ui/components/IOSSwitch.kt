@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -98,6 +99,10 @@ fun IOSSwitch(
  * COMPONENTE: CELDA INTEGRADA (SWITCH TILE)
  * Embebe el interruptor dentro de una GlassCard estructurando títulos, descripciones
  * y alertas visuales para avisos térmicos o consumo energético.
+ *
+ * @param description explicación detallada de qué hace la opción (se muestra al tocar la fila)
+ * @param effect qué comando/efecto ejecuta realmente al activar (se muestra al tocar la fila)
+ * @param onInfoTap se invoca al tocar la fila (no el switch) para mostrar descripción y efecto
  */
 @Composable
 fun IOSSwitchTile(
@@ -106,15 +111,24 @@ fun IOSSwitchTile(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    description: String? = null,
+    effect: String? = null,
+    onInfoTap: (() -> Unit)? = null,
     enabled: Boolean = true,
     warningText: String? = null
 ) {
     GlassCard(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    onClick = { onInfoTap?.invoke() },
+                    onLongClick = null
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Área informativa (tocar aquí muestra descripción/efecto)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -128,6 +142,16 @@ fun IOSSwitchTile(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFF8E8E93)
+                    )
+                }
+                
+                description?.let {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF6E6E73),
+                        maxLines = 2
                     )
                 }
                 

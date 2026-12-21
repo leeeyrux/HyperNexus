@@ -102,7 +102,7 @@ fun MainNavigationCapsule(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxWidth(0.82f)
             .height(58.dp)
             .shadow(
                 elevation = 16.dp,

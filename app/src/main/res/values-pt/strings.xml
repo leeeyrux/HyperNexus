@@ -368,4 +368,53 @@
     <string name="header_status_inactive">Sem Shizuku</string>
     <string name="header_search">Pesquisar</string>
     <string name="header_badge">HyperNexus</string>
+
+    <!-- Switch descriptions and effects (performance) -->
+    <string name="desc_input_lag">Reduz a latência tátil entre seu dedo e a tela. Técnico: define persist.sys.touch.latency e view.touch_slop ao mínimo para resposta imediata.</string>
+    <string name="effect_input_lag">Executa: setprop persist.sys.touch.latency 0 · setprop debug.touch.latency 0 · setprop persist.sys.touch_low_latency 1 · setprop view.touch_slop 1</string>
+
+    <string name="desc_hw_overlays">Desativa camadas de composição de hardware para que a GPU desenhe diretamente na tela. Mais fluidez, consumo um pouco maior.</string>
+    <string name="effect_hw_overlays">Executa: setprop debug.sf.disable_hw_overlays 1 · service call SurfaceFlinger 1008 i32 1</string>
+
+    <string name="desc_msaa">Força antialiasing de 4x nas bordas da interface. Bordas mais lisas em todo o sistema, uso moderado de GPU.</string>
+    <string name="effect_msaa">Executa: setprop debug.egl.force_msaa 4</string>
+
+    <string name="desc_governor">Coloca todos os núcleos da CPU em modo performance. Velocidade máxima constante, mais consumo e calor.</string>
+    <string name="effect_governor">Executa: echo performance &gt; /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor</string>
+
+    <string name="desc_fixed_perf">Mantém o desempenho fixo no Android 11+. Evita quedas agressivas de frequência que causam travamentos.</string>
+    <string name="effect_fixed_perf">Executa: cmd power set-fixed-performance-mode-enabled true</string>
+
+    <string name="desc_hwui_egl">Desativa VSync, sombras e filtros EGL pesados para FPS máximos. Pode reduzir a qualidade visual em telas estáticas.</string>
+    <string name="effect_hwui_egl">Executa: setprop debug.hwui.disable_vsync true · setprop debug.hwui.render_dirty_regions false · setprop debug.hwui.texture_cache_size 0 · …</string>
+
+    <!-- Switch descriptions and effects (security) -->
+    <string name="desc_threshold_ram">Limpa automaticamente cache e memória quando a RAM livre cai abaixo de 15%. Evita lentidão do sistema.</string>
+    <string name="effect_threshold_ram">Executa: pm trim-caches 999G · fstrim -v /data · am kill-all · rm -rf /data/local/tmp/* · echo 3 &gt; /proc/sys/vm/drop_caches</string>
+
+    <string name="desc_doh">Ativa DNS sobre HTTPS (porta 443) para que sua operadora móvel não possa limitar ou espionar suas consultas DNS.</string>
+    <string name="effect_doh">Executa: settings put global private_dns_mode hostname · settings put global private_dns_specifier one.one.one.one</string>
+
+    <string name="desc_private_dns">DNS privado rápido com Cloudflare 1.1.1.1. Acelera a resolução de nomes e evita bloqueios básicos de rede.</string>
+    <string name="effect_private_dns">Executa: settings put global private_dns_mode hostname · settings put global private_dns_specifier 1.1.1.1</string>
+
+    <!-- Switch descriptions and effects (experimental) -->
+    <string name="desc_zram_gamer">ZRAM para jogos: comprime texturas na RAM e move apps em segundo plano para swap. Menos travamentos ao trocar de app.</string>
+    <string name="effect_zram_gamer">Executa: echo 130 &gt; /proc/sys/vm/swappiness · echo 50 &gt; /proc/sys/vm/vfs_cache_pressure · setprop persist.sys.zram_tuning 1</string>
+
+    <!-- Switch descriptions and effects (advanced zone) -->
+    <string name="desc_adv_bloatware">Desativa pacotes conhecidos de bloatware (Facebook, Netflix, Amazon, Microsoft Store). Totalmente reversível desligando o interruptor.</string>
+    <string name="effect_adv_bloatware">Executa: pm disable-user --user 0 &lt;pacote&gt; para cada pacote da lista segura</string>
+
+    <string name="desc_adv_google_ads">Congela componentes de publicidade e medição do Google (AdActivity, MeasurementBrokerService). Menos rastreamento e anúncios.</string>
+    <string name="effect_adv_google_ads">Executa: pm disable &lt;componente&gt; para cada componente de publicidade e medição do Google</string>
+
+    <string name="desc_adv_gms_doze">Remove o Google Play Services da lista branca do Doze (modo repouso). Pode atrasar notificações push do Google.</string>
+    <string name="effect_adv_gms_doze">Executa: cmd deviceidle whitelist -com.google.android.gms · appops set com.google.android.gms RUN_IN_BACKGROUND ignore</string>
+
+    <string name="desc_adv_analytics">Desativa pacotes conhecidos de análise e anúncios (Facebook, Samsung, Google, Xiaomi). Menos telemetria em segundo plano.</string>
+    <string name="effect_adv_analytics">Executa: pm disable-user --user 0 &lt;pacote&gt; para cada pacote de análise/anúncios detectado</string>
+
+    <string name="desc_adv_light_ui">Reduz o desfoque (blur) do sistema se a ROM expuser isso. Interface mais leve e menor consumo de GPU.</string>
+    <string name="effect_adv_light_ui">Executa: settings put global disable_window_blurs 1 · settings put global window_blur_enabled 0 · settings put secure blur_enabled 0</string>
 </resources>
