@@ -2,18 +2,14 @@ package com.hypernexus
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import rikka.shizuku.Shizuku
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import timber.log.Timber
 
 class ShizukuBridge(private val context: Context) {
-    
-    companion object {
-        private const val TAG = "ShizukuBridge"
-    }
     
     private val _isConnected = MutableStateFlow(false)
     val isConnected: StateFlow<Boolean> = _isConnected
@@ -32,7 +28,7 @@ class ShizukuBridge(private val context: Context) {
     }
     
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        Log.w(TAG, "El binder de Shizuku ha muerto de forma inesperada.")
+        Timber.w("El binder de Shizuku ha muerto de forma inesperada.")
         _isConnected.value = false
         _hasPermission.value = false
     }
@@ -48,10 +44,10 @@ class ShizukuBridge(private val context: Context) {
                     bindService()
                 }
             } else {
-                Log.w(TAG, "Shizuku no esta corriendo en el dispositivo.")
+                Timber.w("Shizuku no esta corriendo en el dispositivo.")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error al inicializar los listeners de Shizuku", e)
+            Timber.e(e, "Error al inicializar los listeners de Shizuku")
         }
     }
     
@@ -61,7 +57,7 @@ class ShizukuBridge(private val context: Context) {
                 Shizuku.requestPermission(0)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error al solicitar permisos a Shizuku", e)
+            Timber.e(e, "Error al solicitar permisos a Shizuku")
         }
     }
     
@@ -75,12 +71,12 @@ class ShizukuBridge(private val context: Context) {
             if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
                 _isConnected.value = true
                 _hasPermission.value = true
-                Log.i(TAG, "Conectado exitosamente al puente privilegiado de Shizuku")
+                Timber.i("Conectado exitosamente al puente privilegiado de Shizuku")
             } else {
                 _isConnected.value = false
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error al enlazar el servicio de Shizuku", e)
+            Timber.e(e, "Error al enlazar el servicio de Shizuku")
             _isConnected.value = false
         }
     }
@@ -123,7 +119,7 @@ class ShizukuBridge(private val context: Context) {
             
             exitCode to (output + error).trim()
         } catch (e: Exception) {
-            Log.e(TAG, "Fallo critico al ejecutar el comando con Shizuku: $command", e)
+            Timber.e(e, "Fallo critico al ejecutar el comando con Shizuku: %s", command)
             -1 to "Error de ejecucion: ${e.message}"
         }
     }
@@ -131,7 +127,7 @@ class ShizukuBridge(private val context: Context) {
     fun executeScript(commands: List<String>): List<Pair<Int, String>> {
         return commands.map { cmd ->
             val result = executeShellCommand(cmd)
-            Log.d(TAG, "Comando ejecutado: $cmd -> Codigo de salida: ${result.first}")
+            Timber.d("Comando ejecutado: %s -> Codigo de salida: %d", cmd, result.first)
             result
         }
     }
@@ -141,7 +137,7 @@ class ShizukuBridge(private val context: Context) {
             Shizuku.removeRequestPermissionResultListener(permissionListener)
             Shizuku.removeBinderDeadListener(binderDeadListener)
         } catch (e: Exception) {
-            Log.e(TAG, "Error durante el cleanup de Shizuku", e)
+            Timber.e(e, "Error durante el cleanup de Shizuku")
         }
         unbindService()
     }

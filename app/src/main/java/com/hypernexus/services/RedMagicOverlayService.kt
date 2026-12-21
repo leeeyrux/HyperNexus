@@ -10,11 +10,11 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.*
 import android.provider.Settings
-import android.util.Log
 import android.view.*
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import com.hypernexus.R
 import kotlinx.coroutines.*
 import java.io.File
 import java.io.RandomAccessFile
@@ -22,11 +22,11 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.text.SimpleDateFormat
 import java.util.*
+import timber.log.Timber
 
 class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
 
     companion object {
-        private const val TAG = "RedMagicOverlay"
         const val CHANNEL_ID = "hypernexus_hud_channel"
         const val NOTIFICATION_ID = 777
         var isRunning = false
@@ -65,7 +65,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
         startSafeForeground()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            Log.e(TAG, "No overlay permission granted.")
+            Timber.e("No overlay permission granted.")
             stopSelf()
             return
         }
@@ -75,7 +75,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
             Choreographer.getInstance().postFrameCallback(this)
             startMetricsCollectors()
         } catch (e: Exception) {
-            Log.e(TAG, "Fatal error initializing overlay window", e)
+            Timber.e(e, "Fatal error initializing overlay window")
             stopSelf()
         }
     }
@@ -84,7 +84,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
         createNotificationChannel()
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("HyperNexus Red Magic HUD")
-            .setContentText("Overlay de métricas activo")
+            .setContentText(getString(R.string.overlay_metrics_active))
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setOngoing(true)
             .build()
@@ -99,9 +99,12 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Standard startForeground fallback", e)
-            startForeground(NOTIFICATION_ID, notification)
+        } catch (_: Exception) {
+            try {
+                startForeground(NOTIFICATION_ID, notification)
+            } catch (e: Exception) {
+                Timber.e(e, "Standard startForeground fallback")
+            }
         }
     }
 
@@ -146,14 +149,13 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
 
         buildHudViews()
         applyModeLayout(false)
-        attachTouchHandler()
+        attachDirectTouchHandler()
 
         windowManager?.addView(rootContainer, windowParams)
     }
 
     private fun createRedMagicBackground(): GradientDrawable {
         return GradientDrawable().apply {
-            // #D9262626: Contenedor gris oscuro Red Magic (#262626 al 85% de alpha)
             setColor(Color.parseColor("#D9262626"))
             cornerRadius = dpToPx(18).toFloat()
             setStroke(dpToPx(1), Color.parseColor("#4DFFFFFF"))
@@ -198,7 +200,6 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
         container.removeAllViews()
 
         if (expanded) {
-            // Modo Expandido: [ Hora | FPS | Ping | Temp | Batería ]
             container.addView(timeText)
             container.addView(sep1)
             container.addView(fpsText)
@@ -209,7 +210,6 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
             container.addView(sep4)
             container.addView(batteryText)
         } else {
-            // Modo Individual: Solo FPS
             container.addView(fpsText)
         }
 
@@ -218,11 +218,11 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
                 windowManager?.updateViewLayout(container, windowParams)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error updating HUD layout mode", e)
+            Timber.e(e, "Error updating HUD layout mode")
         }
     }
 
-    private fun attachTouchHandler() {
+    private fun attachDirectTouchHandler() {
         val container = rootContainer ?: return
         container.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
@@ -233,6 +233,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
 
             override fun onTouch(v: View, event: MotionEvent): Boolean {
                 val params = windowParams ?: return false
+
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
                         initialX = params.x
@@ -245,6 +246,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
                     MotionEvent.ACTION_MOVE -> {
                         val dx = (event.rawX - touchStartX).toInt()
                         val dy = (event.rawY - touchStartY).toInt()
+
                         if (kotlin.math.abs(dx) > 8 || kotlin.math.abs(dy) > 8) {
                             isClick = false
                         }
@@ -386,7 +388,7 @@ class RedMagicOverlayService : Service(), Choreographer.FrameCallback {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error detaching HUD in onDestroy", e)
+            Timber.e(e, "Error detaching HUD")
         }
         rootContainer = null
     }

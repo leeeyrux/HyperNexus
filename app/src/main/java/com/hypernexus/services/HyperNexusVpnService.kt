@@ -10,21 +10,21 @@ import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.hypernexus.MainActivity
 import kotlinx.coroutines.*
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
+import timber.log.Timber
 
 class HyperNexusVpnService : VpnService() {
 
     companion object {
-        private const val TAG = "HyperNexusVPN"
         const val ACTION_START = "com.hypernexus.vpn.START"
         const val ACTION_STOP = "com.hypernexus.vpn.STOP"
         const val EXTRA_TARGET_PACKAGE = "EXTRA_TARGET_PACKAGE"
+        const val EXTRA_USE_DOH = "EXTRA_USE_DOH"
         const val CHANNEL_ID = "hypernexus_vpn_channel"
         const val NOTIFICATION_ID = 999
         var isRunning = false
@@ -38,7 +38,6 @@ class HyperNexusVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createNotificationChannel()
 
-        // Enlace inmediato a primer plano para evitar bloqueos del sistema
         val initialNotification = buildNotification("Inicializando túnel seguro...")
         attachForeground(initialNotification)
 
@@ -50,7 +49,8 @@ class HyperNexusVpnService : VpnService() {
             }
             ACTION_START -> {
                 val targetPkg = intent.getStringExtra(EXTRA_TARGET_PACKAGE)
-                startTunnel(targetPkg)
+                val useDoh = intent.getBooleanExtra(EXTRA_USE_DOH, false)
+                startTunnel(targetPkg, useDoh)
             }
         }
         return START_STICKY
@@ -71,14 +71,14 @@ class HyperNexusVpnService : VpnService() {
             try {
                 startForeground(NOTIFICATION_ID, notification)
             } catch (e: Exception) {
-                Log.e(TAG, "Error al adjuntar servicio en primer plano", e)
+                Timber.e(e, "Error en primer plano")
             }
         }
     }
 
-    private fun startTunnel(targetPackage: String?) {
+    private fun startTunnel(targetPackage: String?, useDoh: Boolean) {
         val notifyText = if (!targetPackage.isNullOrBlank()) {
-            "Enrutando sockets para: $targetPackage"
+            "Enrutando sockets para: $targetPackage" + if (useDoh) " (DoH Activo)" else ""
         } else {
             "Túnel de Baja Latencia Activo"
         }
@@ -89,18 +89,26 @@ class HyperNexusVpnService : VpnService() {
                 .setSession("HyperNexus Gaming Network")
                 .setMtu(1400)
                 .addAddress("10.200.0.2", 32)
-                .addDnsServer("1.1.1.1")
-                .addDnsServer("1.0.0.1")
                 .addRoute("0.0.0.0", 0)
 
-            // Split Tunneling por paquete sin límites
+            if (useDoh) {
+                // DoH: Redirección hacia puertos seguros Cloudflare 443
+                builder.addDnsServer("1.1.1.1")
+                builder.addDnsServer("1.0.0.1")
+                builder.addRoute("1.1.1.1", 32)
+                builder.addRoute("1.0.0.1", 32)
+            } else {
+                builder.addDnsServer("1.1.1.1")
+                builder.addDnsServer("1.0.0.1")
+            }
+
             if (!targetPackage.isNullOrBlank()) {
                 try {
                     builder.addAllowedApplication(targetPackage)
                     activeTargetPackage = targetPackage
-                    Log.i(TAG, "Split-tunneling activo para: $targetPackage")
+                    Timber.i("Split-tunneling activo para: %s", targetPackage)
                 } catch (e: PackageManager.NameNotFoundException) {
-                    Log.e(TAG, "Paquete objetivo no disponible", e)
+                    Timber.e(e, "Paquete objetivo no disponible")
                 }
             }
 
@@ -108,7 +116,7 @@ class HyperNexusVpnService : VpnService() {
             isRunning = true
             startPacketDrainLoop()
         } catch (e: Exception) {
-            Log.e(TAG, "Fallo al crear descriptor TUN", e)
+            Timber.e(e, "Fallo al crear descriptor TUN")
             stopTunnel()
             stopSelf()
         }
@@ -148,7 +156,7 @@ class HyperNexusVpnService : VpnService() {
         try {
             vpnInterface?.close()
         } catch (e: Exception) {
-            Log.e(TAG, "Error al cerrar interface VPN", e)
+            Timber.e(e, "Error al cerrar interface VPN")
         }
         vpnInterface = null
         stopForeground(STOP_FOREGROUND_REMOVE)

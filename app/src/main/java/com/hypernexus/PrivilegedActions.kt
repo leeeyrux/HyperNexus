@@ -1,15 +1,11 @@
 package com.hypernexus
 
 import android.os.Build
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 class PrivilegedActions(val bridge: ShizukuBridge) {
-
-    companion object {
-        private const val TAG = "PrivilegedActions"
-    }
 
     suspend fun forceRefreshRate(rate: Int): Result<Unit> = withContext(Dispatchers.IO) {
         val commands = if (rate <= 0) {
@@ -33,6 +29,41 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
             )
         }
         executeScriptWithValidation(commands, "Force Refresh Rate: $rate Hz")
+    }
+
+    suspend fun setInputLagBypass(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val commands = if (enable) {
+            listOf(
+                "setprop persist.sys.touch.latency 0",
+                "setprop debug.touch.latency 0",
+                "setprop persist.sys.touch_low_latency 1",
+                "echo 0 > /sys/devices/virtual/touch/touch_dev/sample_time 2>/dev/null",
+                "setprop view.touch_slop 1"
+            )
+        } else {
+            listOf(
+                "setprop persist.sys.touch.latency 1",
+                "setprop debug.touch.latency 1",
+                "setprop view.touch_slop 8"
+            )
+        }
+        executeScriptWithValidation(commands, "Input Lag Bypass: $enable")
+    }
+
+    suspend fun setBufferbloatMitigation(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val commands = if (enable) {
+            listOf(
+                "setprop net.ipv4.tcp_congestion_control bbr",
+                "setprop net.core.default_qdisc fq",
+                "sysctl -w net.ipv4.tcp_congestion_control=bbr 2>/dev/null",
+                "sysctl -w net.core.default_qdisc=fq 2>/dev/null"
+            )
+        } else {
+            listOf(
+                "setprop net.ipv4.tcp_congestion_control cubic"
+            )
+        }
+        executeScriptWithValidation(commands, "Bufferbloat Mitigation: $enable")
     }
 
     suspend fun optimizePing(): Pair<Int, String> = withContext(Dispatchers.IO) {
@@ -60,7 +91,24 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
 
     suspend fun changeDisplayDensity(dpi: Int): Result<Unit> = withContext(Dispatchers.IO) {
         val cmd = if (dpi == 0) "wm density reset" else "wm density $dpi"
-        executeScriptWithValidation(listOf(cmd), "Change Density: $dpi")
+        val result = executeScriptWithValidation(listOf(cmd), "Change Density: $dpi")
+        
+        // Verify the DPI was actually applied by reading it back
+        if (result.isSuccess && dpi != 0) {
+            Thread.sleep(500) // Give system time to apply
+            val verifyResult = bridge.executeShellCommand("wm density")
+            if (verifyResult.first == 0) {
+                val output = verifyResult.second.trim()
+                // Parse output like "Physical density: 320" or "Override density: 320"
+                val appliedDpi = output.split(" ").lastOrNull()
+                    ?.replace(")", "") // Remove trailing parenthesis if present
+                    ?.toIntOrNull()
+                if (appliedDpi != null && appliedDpi != dpi) {
+                    Timber.w("DPI mismatch: requested %d but system applied %d", dpi, appliedDpi)
+                }
+            }
+        }
+        result
     }
 
     suspend fun setDisableHwOverlays(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
@@ -326,6 +374,11 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
         executeScriptWithValidation(listOf("setprop debug.hwui.show_dirty_regions ${if (enable) "true" else "false"}"), "Show Dirty Regions: $enable")
     }
 
+    suspend fun configureAntialiasing(enabled: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val v = if (enabled) "4" else "0"
+        executeScriptWithValidation(listOf("setprop debug.egl.force_msaa $v"), "Antialiasing: $enabled")
+    }
+
     suspend fun optimizeHwuiCache(): Result<Unit> = withContext(Dispatchers.IO) {
         executeScriptWithValidation(
             listOf("setprop debug.hwui.texture_cache_size 24", "setprop debug.hwui.layer_cache_size 8"),
@@ -334,20 +387,67 @@ class PrivilegedActions(val bridge: ShizukuBridge) {
     }
 
     suspend fun clearSmartCache(): Result<Unit> = withContext(Dispatchers.IO) {
-        executeScriptWithValidation(listOf("pm trim-caches 4096G", "fstrim -v /data"), "Smart Cache Cleaner")
+        val commands = listOf("pm trim-caches 4096G", "fstrim -v /data")
+        executeScriptWithValidation(commands, "Smart Cache Cleaner")
     }
 
     suspend fun killBackgroundApps(): Result<Unit> = withContext(Dispatchers.IO) {
         executeScriptWithValidation(listOf("cmd activity kill-all", "am kill-all"), "Smart App Killer")
     }
 
+    suspend fun setFixedPerformanceMode(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val state = if (enable) "true" else "false"
+        executeScriptWithValidation(
+            listOf("cmd power set-fixed-performance-mode-enabled $state"),
+            "Fixed Performance Mode: $state"
+        )
+    }
+
+    suspend fun setExtremeHwuiEglOptimization(enable: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
+        val cmds = if (enable) {
+            listOf(
+                "setprop debug.hwui.disable_vsync true",
+                "setprop debug.hwui.show_dirty_regions false",
+                "setprop debug.hwui.render_dirty_regions false",
+                "setprop debug.hwui.texture_cache_size 0",
+                "setprop debug.hwui.layer_cache_size 2",
+                "setprop debug.hwui.path_cache_size 1",
+                "setprop debug.hwui.text_large_cache_width 512",
+                "setprop debug.hwui.text_large_cache_height 256",
+                "setprop debug.hwui.text_small_cache_width 256",
+                "setprop debug.hwui.text_small_cache_height 128",
+                "setprop debug.hwui.drop_shadow_cache false",
+                "setprop debug.hwui.overdraw false",
+                "setprop debug.hwui.fps_overlay 0",
+                "setprop debug.graphic.quality 0",
+                "setprop debug.egl.force_msaa false",
+                "setprop debug.egl.force_fxaa false",
+                "setprop debug.egl.force_taa false",
+                "setprop debug.egl.force_ssaa false",
+                "setprop debug.egl.force_smaa false",
+                "setprop debug.egl.force_mlaa false",
+                "setprop debug.egl.force_txaa false",
+                "setprop debug.egl.force_csaa false",
+                "setprop debug.hwui.show_layers_updates false",
+                "setprop debug.hwui.show_overdraw false",
+                "setprop debug.hwui.profile false"
+            )
+        } else {
+            listOf(
+                "setprop debug.hwui.disable_vsync false",
+                "setprop debug.graphic.quality 1"
+            )
+        }
+        executeScriptWithValidation(cmds, "HWUI/EGL Ultra Optimization: $enable")
+    }
+
     private suspend fun executeScriptWithValidation(commands: List<String>, scriptName: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            Log.i(TAG, "Lanzando: $scriptName")
+            Timber.i("Lanzando: %s", scriptName)
             bridge.executeScript(commands)
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "Fallo en: $scriptName", e)
+            Timber.e(e, "Fallo en: %s", scriptName)
             Result.failure(e)
         }
     }

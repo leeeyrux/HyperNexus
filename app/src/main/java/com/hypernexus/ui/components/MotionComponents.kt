@@ -1,8 +1,6 @@
 package com.hypernexus.ui.components
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -11,8 +9,25 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-val CyberCubeEasing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1.0f)
+// ============================================================
+// iNEXUS STORE — SCROLL ANIMATION SYSTEM (FÓRMULA 1:1 WEB)
+// - Opacidad: 0 -> 1
+// - translateY: 30px (30.dp) -> 0px
+// - Duración: 600ms (0.6s)
+// - Easing: easeOutQuad cubic-bezier(0.25, 0.46, 0.45, 0.94)
+// - Stagger: 100ms entre hijos (0ms, 100ms, 200ms, 300ms...)
+// - translateX: 0 | scale: 1 | rotateY: 0 (Movimiento vertical puro)
+// ============================================================
+val INexusEaseOutQuad = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
+
+// Ease-out quad function: 1 - (1 - t)^2
+@kotlin.jvm.JvmInline
+value class EaseOutQuadProgress(private val value: Float) {
+    operator fun component1(): Float = value
+    fun eased(): Float = 1f - (1f - value) * (1f - value)
+}
 
 @Composable
 fun CyberGlowEntranceWrapper(
@@ -21,11 +36,13 @@ fun CyberGlowEntranceWrapper(
     itemKey: Any? = null,
     content: @Composable () -> Unit
 ) {
-    var hasAnimated by rememberSaveable(key = "cyber_anim_${index}_${itemKey ?: index}") {
+    // Equivale a: entry.target.classList.add('visible') con threshold: 0.1
+    // En cuanto entra en viewport se activa y no vuelve a reiniciarse al scrollear
+    var isVisible by rememberSaveable(key = "inexus_scroll_${index}_${itemKey ?: index}") {
         mutableStateOf(false)
     }
 
-    if (hasAnimated) {
+    if (isVisible) {
         Box(modifier = modifier) {
             content()
         }
@@ -33,34 +50,61 @@ fun CyberGlowEntranceWrapper(
     }
 
     val density = LocalDensity.current
-    val startOffsetX = with(density) { (-45).dp.toPx() }
-    val startOffsetY = with(density) { 35.dp.toPx() }
+    // translateY(30px) exacto del CSS de tu web
+    val startOffsetY = with(density) { 30.dp.toPx() }
 
-    val animProgress = remember { Animatable(0f) }
+    // Animation state driven by manual frame clock - BYPASSES animator_duration_scale
+    var animProgress by remember { mutableStateOf(0f) }
+    var startTime by remember { mutableStateOf(0L) }
+    var animationJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     LaunchedEffect(Unit) {
-        val delayMs = (index * 25L).coerceAtMost(350L)
-        delay(delayMs)
-        animProgress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 375, easing = CyberCubeEasing)
-        )
-        hasAnimated = true
+        // Stagger de 100ms exacto de tu web (.feature-pill:nth-child delay)
+        val delayMs = (index * 100L).coerceAtMost(500L)
+        if (delayMs > 0L) {
+            delay(delayMs)
+        }
+
+        startTime = System.nanoTime()
+        val durationNanos = 600_000_000L // 600ms en nanosegundos
+
+        animationJob = launch {
+            // Manual frame-by-frame animation loop using withFrameNanos
+            // This bypasses the high-level Compose animation framework entirely
+            // and drives coordinates directly on the hardware graphics layer
+            while (animProgress < 1f) {
+                val currentTime = withFrameNanos { it }
+                val elapsed = currentTime - startTime
+                val rawProgress = (elapsed.toFloat() / durationNanos.toFloat()).coerceIn(0f, 1f)
+                
+                // Apply easeOutQuad easing manually
+                animProgress = 1f - (1f - rawProgress) * (1f - rawProgress)
+                
+                if (rawProgress >= 1f) {
+                    animProgress = 1f
+                    break
+                }
+            }
+            isVisible = true
+        }
     }
 
-    val progress = animProgress.value
-    val currentAlpha = progress
-    val currentScale = 0.90f + (0.10f * progress)
-    val currentTranslationX = startOffsetX * (1f - progress)
-    val currentTranslationY = startOffsetY * (1f - progress)
+    // Cleanup on recomposition
+    DisposableEffect(Unit) {
+        onDispose {
+            animationJob?.cancel()
+        }
+    }
 
+    // FASE DE DIBUJO PURA (Hardware RenderThread):
+    // animProgress se lee ÚNICAMENTE dentro de graphicsLayer.
+    // La CPU no recompone nodos; la GPU mueve la textura en C++ igual que en Brave.
+    // Bypass completo del animator_duration_scale del sistema.
     Box(
         modifier = modifier.graphicsLayer {
-            alpha = currentAlpha
-            scaleX = currentScale
-            scaleY = currentScale
-            translationX = currentTranslationX
-            translationY = currentTranslationY
+            val progress = animProgress
+            alpha = progress // opacity: 0 -> 1
+            translationY = startOffsetY * (1f - progress) // translateY: 30px -> 0
         }
     ) {
         content()
