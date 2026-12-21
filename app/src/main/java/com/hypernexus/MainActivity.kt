@@ -18,7 +18,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -180,88 +183,72 @@ fun HyperNexusApp(
     Scaffold(
         containerColor = Color.Black,
         topBar = {
-            val topContext = androidx.compose.ui.platform.LocalContext.current
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black)
                     .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .hazeChild(state = hazeState) {
+                        blurRadius = 24.dp
+                        backgroundColor = Color.Transparent
+                        noiseFactor = 0f
+                    }
             ) {
-                // Izquierda: Idioma funcional
-                var showLangMenu by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.align(Alignment.CenterStart)) {
-                    TextButton(onClick = { showLangMenu = true }) {
-                        Text(strings.langButton, color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    }
-                    DropdownMenu(
-                        expanded = showLangMenu,
-                        onDismissRequest = { showLangMenu = false },
-                        modifier = Modifier.background(Color(0xFF1C1C1E))
-                    ) {
-                        val langs = listOf(
-                            "Sistema" to "",
-                            "Español" to "es",
-                            "English" to "en",
-                            "Português" to "pt",
-                            "Français" to "fr"
-                        )
-                        langs.forEach { (langName, code) ->
-                            DropdownMenuItem(
-                                text = { Text(langName, color = Color.White) },
-                                onClick = {
-                                    showLangMenu = false
-                                    viewModel.setAppLanguage(code)
-                                }
-                            )
-                        }
-                    }
-                }
-
-                // Centro exacto: HyperNexus + Shizuku
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .clickable {
-                            if (!isConnected) {
-                                if (rikka.shizuku.Shizuku.pingBinder()) {
-                                    shizukuBridge.requestPermission()
-                                } else {
-                                    val pm = topContext.packageManager
-                                    val launchIntent = pm.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                                    if (launchIntent != null) {
-                                        topContext.startActivity(launchIntent)
-                                    } else {
-                                        try {
-                                            topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api")))
-                                        } catch (_: Exception) {
-                                            topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")))
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("HyperNexus", style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
-                    Text(
-                        text = if (isConnected) strings.shizukuConnected else strings.shizukuDisconnected,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isConnected) Color(0xFF30D158) else Color(0xFFFF9500),
-                        maxLines = 1
-                    )
-                }
-
-                // Derecha: ¿Cómo activar Shizuku?
-                if (!isConnected) {
-                    TextButton(
-                        onClick = {
-                            val tutorialUrl = "https://youtu.be/dyJ4_vdfJ-w?si=-dnJkSe4ofAX0SMx"
-                            topContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tutorialUrl)))
-                        },
-                        modifier = Modifier.align(Alignment.CenterEnd)
+                    // Izquierda: insignia circular con copo de nieve (estilo HyperCool)
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF2C2C2E))
                     ) {
-                        Text(strings.howToActivateShizuku, color = Color(0xFF007AFF), fontSize = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                        Icon(
+                            imageVector = AcUnit,
+                            contentDescription = strings.headerBadge,
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    // Centro: título + estado activo en línea
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "HyperNexus",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = " • ${strings.headerStatusActive}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color(0xFF30D158),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    // Derecha: botón circular con lupa (buscar)
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF1C1C1E))
+                            .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Search,
+                            contentDescription = strings.headerSearch,
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }

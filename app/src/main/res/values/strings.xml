@@ -364,4 +364,7 @@
     <string name="advanced_modules_subtitle">Instala scripts .sh y ve su salida</string>
     <string name="advanced_back">Volver</string>
     <string name="toast_dpi_failed">La ROM no aceptó ese DPI</string>
+    <string name="header_status_active">Activo</string>
+    <string name="header_search">Buscar</string>
+    <string name="header_badge">HyperNexus</string>
 </resources>

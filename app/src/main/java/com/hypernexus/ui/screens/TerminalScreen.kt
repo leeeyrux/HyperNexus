@@ -45,7 +45,7 @@ fun TerminalScreen(
     val glassEffectEnabled = uiState.glassEffectEnabled
 
     var inputCommand by remember { mutableStateOf("") }
-    var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v2.0.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
+    var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v2.1.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
     var isExecuting by remember { mutableStateOf(false) }
     var commandSuccessPulse by remember { mutableStateOf(false) }
 

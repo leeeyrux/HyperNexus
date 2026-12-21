@@ -357,11 +357,14 @@
     <string name="crash_previous_text">HyperNexus a enregistré la dernière erreur : %1$s</string>
     <string name="crash_previous_close">Fermer</string>
     <string name="game_save_and_open">Enregistrer le profil et ouvrir le jeu</string>
-    <string name="game_open_failed">Profil enregistré, mais impossible d'ouvrir %1$s</string>
-    <string name="pack_saved_need_shizuku">Enregistré. Activez Shizuku pour l'appliquer au système.</string>
+    <string name="game_open_failed">Profil enregistré, mais impossible d\'ouvrir %1$s</string>
+    <string name="pack_saved_need_shizuku">Enregistré. Activez Shizuku pour l\'appliquer au système.</string>
     <string name="pack_multitask_applied">Multitâche appliqué</string>
     <string name="advanced_terminal_subtitle">Console Shizuku</string>
     <string name="advanced_modules_subtitle">Installez des scripts .sh et voyez leur sortie</string>
     <string name="advanced_back">Retour</string>
     <string name="toast_dpi_failed">La ROM n’a pas accepté ce DPI</string>
+    <string name="header_status_active">Actif</string>
+    <string name="header_search">Rechercher</string>
+    <string name="header_badge">HyperNexus</string>
 </resources>

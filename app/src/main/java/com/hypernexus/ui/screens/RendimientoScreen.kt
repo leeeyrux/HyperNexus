@@ -426,18 +426,6 @@ fun RendimientoScreen(
             }
         }
 
-        // EFECTO GLASS EN TARJETAS (OPCIONAL - AHORRO GPU GAMA BAJA)
-        item(key = "rend_glass_effect", contentType = "premium_node") {
-            SessionCyberGlowEntranceWrapper(index = 11, itemKey = "rend_glass_effect") {
-                IOSSwitchTile(
-                    title = strings.glassEffectTitle,
-                    subtitle = strings.glassEffectSubtitle,
-                    checked = glassEffectEnabled,
-                    onCheckedChange = { viewModel.toggleGlassEffect(it) }
-                )
-            }
-        }
-
         item(key = "rend_fixed_perf", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 12, itemKey = "rend_fixed_perf") {
                 IOSSwitchTile(
