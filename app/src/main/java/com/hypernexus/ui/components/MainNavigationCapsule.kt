@@ -170,7 +170,7 @@ fun MainNavigationCapsule(
                 // FASE 1: Animatable para el pill. snapTo() salta al peso
                 // objetivo en cuanto cambia la selección (instantánea).
                 val weightAnimatable = remember {
-                    Animatable(if (isSelected) selectedWeightFor(node.title) else 1f)
+                    Animatable<Float>(if (isSelected) selectedWeightFor(node.title) else 1f)
                 }
                 LaunchedEffect(isSelected) {
                     weightAnimatable.snapTo(if (isSelected) selectedWeightFor(node.title) else 1f)
@@ -209,7 +209,7 @@ fun MainNavigationCapsule(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         // FASE 1: Crossfade entre icono seleccionado y no seleccionado.
-                        Crossfade(
+                        Crossfade<Boolean>(
                             targetState = isSelected,
                             animationSpec = CAPSULE_ANIM,
                             label = "navIcon-$index"
@@ -233,7 +233,7 @@ fun MainNavigationCapsule(
                         }
 
                         // FASE 1: Crossfade de la etiqueta (solo visible en el activo).
-                        Crossfade(
+                        Crossfade<Boolean>(
                             targetState = isSelected,
                             animationSpec = CAPSULE_ANIM,
                             label = "navLabel-$index"
