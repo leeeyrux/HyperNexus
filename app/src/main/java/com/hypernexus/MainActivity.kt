@@ -5,20 +5,24 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -30,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -81,6 +86,10 @@ class MainActivity : ComponentActivity() {
                 window.attributes = params
             } catch (_: Exception) {}
         }
+
+        // Edge-to-edge: el contenido va detrás de la status bar (notch/hora/batería)
+        // para que el topbar y el blur Haze se integren con la barra de notificaciones.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         shizukuBridge = ShizukuBridge(this)
         privilegedActions = PrivilegedActions(shizukuBridge)
@@ -308,15 +317,16 @@ fun HyperNexusApp(
             // hasta hacer scroll, así que precargar Rendimiento es seguro.
             // Blur inteligente: 30dp en reposo, 12dp mientras el pager se
             // mueve (menos trabajo de GPU), transición suave sin parpadeo.
+            // Fase 1: duración de barra alineada con el plan de fluidez (150 ms)
             val barBlurRadius by animateFloatAsState(
                 targetValue = if (pagerState.isScrollInProgress) 12f else 30f,
-                animationSpec = tween(durationMillis = 180),
+                animationSpec = tween(durationMillis = 150),
                 label = "barBlur"
             )
             Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = 0,
                     modifier = Modifier.fillMaxSize()
                 ) { tab ->
                     when (tab) {

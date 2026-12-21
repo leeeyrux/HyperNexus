@@ -1,15 +1,10 @@
 package com.hypernexus.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +30,7 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -59,16 +55,23 @@ data class NavNode(val title: String, val icon: ImageVector)
 
 val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
+// FASE 1: todas las transiciones de la cápsula a 150 ms para que el cambio
+// de pestaña se sienta instantáneo.
+val CAPSULE_ANIM = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+
 /**
  * Principio adaptado de la WebUI de HyperCool:
  * cada destino ocupa una fracción del ancho; el activo se expande y revela
- * su etiqueta, mientras los demás se quedan solo con icono. En CSS eso es
- * flex: 1 -> flex: 2.2 con una transición corta. Aquí se recrea animando el
- * weight de cada elemento dentro del Row.
+ * su etiqueta, mientras los demás se quedan solo con icono.
  *
- * HyperNexus tiene 7 destinos y etiquetas más largas que HyperCool, así que
- * el peso del activo crece un poco según el largo del nombre. El blur no
- * cambia: sigue siendo el Haze actual de HyperNexus, fuerte a 30.dp.
+ * Cambios Fase 1 (plan de fluidez Shizuku Next):
+ * - El peso del pill se maneja con Animatable + snapTo(): al cambiar de
+ *   pestaña salta al valor objetivo sin frame intermedio (instantánea),
+ *   sin animateFloatAsState.
+ * - Icono y etiqueta se intercambian con Crossfade (seleccionado / no
+ *   seleccionado) en 150 ms.
+ * - beyondViewportPageCount = 0 se mantiene en MainActivity (no se
+ *   componen páginas fuera del viewport).
  */
 private fun selectedWeightFor(title: String): Float = when {
     title.length <= 6 -> 2.20f
@@ -110,17 +113,12 @@ fun MainNavigationCapsule(
                 ambientColor = Color.Black.copy(alpha = 0.6f),
                 spotColor = Color.Black.copy(alpha = 0.8f)
             )
-            // El mismo blur que ya usa HyperNexus. No se cambia el motor
-            // ni la intensidad: Haze a 30.dp sobre el contenido de detrás.
             .hazeChild(state = hazeState) {
-                blurRadius = blurRadiusDp.dp // v25: 30 reposo / 12 en movimiento
+                blurRadius = blurRadiusDp.dp
                 backgroundColor = Color.Transparent
                 noiseFactor = 0f
             }
     ) {
-        // Superficie translúcida. HyperCool deja pasar el blur con una
-        // superficie cercana al 52 % de opacidad; si esta capa fuera casi
-        // opaca, el Haze quedaría escondido aunque siguiera funcionando.
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -128,7 +126,6 @@ fun MainNavigationCapsule(
                 .background(Color(0x7A121216))
         )
 
-        // Borde cristalino, igual que en la cápsula anterior.
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -146,8 +143,6 @@ fun MainNavigationCapsule(
                 )
         )
 
-        // v25 toque glass: línea de luz superior sutil, sin matar el
-        // AMOLED (superficie sigue casi negra, solo el borde brilla).
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -172,15 +167,15 @@ fun MainNavigationCapsule(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
 
-                // Equivalente Compose del flex animado de HyperCool.
-                val animatedWeight by animateFloatAsState(
-                    targetValue = if (isSelected) selectedWeightFor(node.title) else 1f,
-                    animationSpec = tween(
-                        durationMillis = 220,
-                        easing = NavigationSwipeEasing
-                    ),
-                    label = "navWeight-$index"
-                )
+                // FASE 1: Animatable para el pill. snapTo() salta al peso
+                // objetivo en cuanto cambia la selección (instantánea).
+                val weightAnimatable = remember {
+                    Animatable(if (isSelected) selectedWeightFor(node.title) else 1f)
+                }
+                LaunchedEffect(isSelected) {
+                    weightAnimatable.snapTo(if (isSelected) selectedWeightFor(node.title) else 1f)
+                }
+                val animatedWeight = weightAnimatable.value
 
                 val pillColor by animateColorAsState(
                     targetValue = if (isSelected) {
@@ -188,33 +183,8 @@ fun MainNavigationCapsule(
                     } else {
                         Color.Transparent
                     },
-                    animationSpec = tween(
-                        durationMillis = 180,
-                        easing = NavigationSwipeEasing
-                    ),
+                    animationSpec = CAPSULE_ANIM,
                     label = "navPill-$index"
-                )
-
-                val iconAlpha by animateFloatAsState(
-                    targetValue = if (isSelected) 1f else 0.52f,
-                    animationSpec = tween(
-                        durationMillis = 180,
-                        easing = NavigationSwipeEasing
-                    ),
-                    label = "navAlpha-$index"
-                )
-
-                val iconScale by animateFloatAsState(
-                    targetValue = when {
-                        isPressed -> 0.94f
-                        isSelected -> 1f
-                        else -> 0.96f
-                    },
-                    animationSpec = spring(
-                        dampingRatio = 0.55f,
-                        stiffness = 650f
-                    ),
-                    label = "navScale-$index"
                 )
 
                 Box(
@@ -238,50 +208,49 @@ fun MainNavigationCapsule(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Icon(
-                            imageVector = node.icon,
-                            contentDescription = node.title,
-                            modifier = Modifier
-                                .size(19.dp)
-                                .graphicsLayer {
-                                    scaleX = iconScale
-                                    scaleY = iconScale
-                                },
-                            tint = Color.White.copy(alpha = iconAlpha)
-                        )
-
-                        AnimatedVisibility(
-                            visible = isSelected,
-                            enter = fadeIn(
-                                animationSpec = tween(durationMillis = 160)
-                            ) + expandHorizontally(
-                                animationSpec = tween(
-                                    durationMillis = 220,
-                                    easing = NavigationSwipeEasing
-                                ),
-                                expandFrom = Alignment.Start
-                            ),
-                            exit = fadeOut(
-                                animationSpec = tween(durationMillis = 110)
-                            ) + shrinkHorizontally(
-                                animationSpec = tween(
-                                    durationMillis = 220,
-                                    easing = NavigationSwipeEasing
-                                ),
-                                shrinkTowards = Alignment.Start
+                        // FASE 1: Crossfade entre icono seleccionado y no seleccionado.
+                        Crossfade(
+                            targetState = isSelected,
+                            animationSpec = CAPSULE_ANIM,
+                            label = "navIcon-$index"
+                        ) { selected ->
+                            val scale = when {
+                                isPressed -> 0.94f
+                                selected -> 1f
+                                else -> 0.96f
+                            }
+                            Icon(
+                                imageVector = node.icon,
+                                contentDescription = node.title,
+                                modifier = Modifier
+                                    .size(19.dp)
+                                    .graphicsLayer {
+                                        scaleX = scale
+                                        scaleY = scale
+                                    },
+                                tint = Color.White.copy(alpha = if (selected) 1f else 0.52f)
                             )
+                        }
+
+                        // FASE 1: Crossfade de la etiqueta (solo visible en el activo).
+                        Crossfade(
+                            targetState = isSelected,
+                            animationSpec = CAPSULE_ANIM,
+                            label = "navLabel-$index"
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Spacer(modifier = Modifier.width(5.dp))
-                                Text(
-                                    text = node.title,
-                                    color = Color.White,
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                            if (it) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = node.title,
+                                        color = Color.White,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
