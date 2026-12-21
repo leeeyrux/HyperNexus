@@ -1,11 +1,11 @@
 package com.hypernexus.ui.components
 
-import androidx.compose.animation.Animatable
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,7 +59,8 @@ val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
 // FASE 1: todas las transiciones de la cápsula a 150 ms para que el cambio
 // de pestaña se sienta instantáneo.
-val CAPSULE_ANIM: AnimationSpec<Float> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+val CAPSULE_ANIM: FiniteAnimationSpec<Float> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+val CAPSULE_COLOR_ANIM: AnimationSpec<Color> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
 
 /**
  * Principio adaptado de la WebUI de HyperCool:
@@ -172,7 +173,9 @@ fun MainNavigationCapsule(
                 // FASE 1: Animatable para el pill. snapTo() salta al peso
                 // objetivo en cuanto cambia la selección (instantánea).
                 val weightAnimatable = remember {
-                    Animatable<Float, AnimationVector1D>(if (isSelected) selectedWeightFor(node.title) else 1f)
+                    androidx.compose.animation.Animatable<Float, AnimationVector1D>(
+                        if (isSelected) selectedWeightFor(node.title) else 1f
+                    )
                 }
                 LaunchedEffect(isSelected) {
                     weightAnimatable.snapTo(if (isSelected) selectedWeightFor(node.title) else 1f)
@@ -185,7 +188,7 @@ fun MainNavigationCapsule(
                     } else {
                         Color.Transparent
                     },
-                    animationSpec = CAPSULE_ANIM,
+                    animationSpec = CAPSULE_COLOR_ANIM,
                     label = "navPill-$index"
                 )
 
@@ -211,7 +214,7 @@ fun MainNavigationCapsule(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         // FASE 1: Crossfade entre icono seleccionado y no seleccionado.
-                        Crossfade<Boolean>(
+                        Crossfade(
                             targetState = isSelected,
                             animationSpec = CAPSULE_ANIM,
                             label = "navIcon-$index"
@@ -235,7 +238,7 @@ fun MainNavigationCapsule(
                         }
 
                         // FASE 1: Crossfade de la etiqueta (solo visible en el activo).
-                        Crossfade<Boolean>(
+                        Crossfade(
                             targetState = isSelected,
                             animationSpec = CAPSULE_ANIM,
                             label = "navLabel-$index"
