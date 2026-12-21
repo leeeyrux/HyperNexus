@@ -331,6 +331,7 @@ class AppStrings {
     var advancedModulesSubtitle: String = "Instala scripts .sh y ve su salida"
     var advancedBack: String = "Volver"
     var headerStatusActive: String = "Activo"
+    var headerStatusInactive: String = "Sin Shizuku"
     var headerSearch: String = "Buscar"
     var headerBadge: String = "HyperNexus"
 }
@@ -689,6 +690,7 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         advancedModulesSubtitle = safeString(res, context, R.string.advanced_modules_subtitle, fb.advancedModulesSubtitle)
         advancedBack = safeString(res, context, R.string.advanced_back, fb.advancedBack)
         headerStatusActive = safeString(res, context, R.string.header_status_active, fb.headerStatusActive)
+        headerStatusInactive = safeString(res, context, R.string.header_status_inactive, fb.headerStatusInactive)
         headerSearch = safeString(res, context, R.string.header_search, fb.headerSearch)
         headerBadge = safeString(res, context, R.string.header_badge, fb.headerBadge)
     }

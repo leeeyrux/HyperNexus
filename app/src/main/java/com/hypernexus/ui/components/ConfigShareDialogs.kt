@@ -78,7 +78,7 @@ fun ShareConfigDialog(
                 onClick = {
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "Mi configuración HyperNexus v2.0:\n$code")
+                        putExtra(Intent.EXTRA_TEXT, "Mi configuración HyperNexus v2.1:\n$code")
                     }
                     context.startActivity(Intent.createChooser(sendIntent, strings.shareBtn))
                 },

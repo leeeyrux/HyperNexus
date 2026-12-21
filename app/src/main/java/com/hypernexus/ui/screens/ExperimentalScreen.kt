@@ -99,9 +99,10 @@ fun ExperimentalScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item(key = "exp_top_spacer") { Spacer(modifier = Modifier.statusBarsPadding().height(64.dp)) }
         item(key = "exp_header", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 0, itemKey = "exp_header") {
                 Column {

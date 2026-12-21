@@ -1,4 +1,4 @@
-# ⚡ HyperNexus v2.0.0
+# ⚡ HyperNexus v2.1.0
 
 **Optimización Android Simple, Segura y Accesible para Todos**
 
@@ -6,7 +6,7 @@ HyperNexus es una aplicación nativa en **Kotlin + Jetpack Compose** diseñada p
 
 ---
 
-## 🚀 Novedades en v2.0.0
+## 🚀 Novedades en v2.1.0
 
 - **Configuración Universal (1 Toque):** Nuevo botón principal en la pestaña *Rendimiento* que aplica automáticamente el combo óptimo para fluidez y juegos (GPU Directa, Dibujo en GPU, Aceleración HW, SkiaGL, ZRAM Gamer, Auto Limpieza RAM <15%, Rendimiento Fijo, Optimización Extrema HWUI/EGL y escalas de animación `0x`/`0x`/`0.5x`).
 - **Resolución Física Real y Dinámica:** Detección exacta de la pantalla mediante `WindowManager` y cálculo automático de resoluciones compatibles (`Nativa`, `1080p`, `720p`, `540p`, `480p`) respetando el *aspect ratio* del dispositivo.

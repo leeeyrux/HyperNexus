@@ -133,4 +133,4 @@
 
 ---
 
-*Generado automáticamente desde código fuente. Última actualización: v2.0.0 (commit actual).*
+*Generado automáticamente desde código fuente. Última actualización: v2.1.0 (commit actual).*

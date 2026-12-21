@@ -115,9 +115,10 @@ fun PanelScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item(key = "panel_top_spacer") { Spacer(modifier = Modifier.statusBarsPadding().height(64.dp)) }
         // ORDEN 1: HEADER CON ENLACES SOCIALES
         item(key = "panel_header", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 0, itemKey = "panel_header") {

@@ -72,9 +72,10 @@ fun GraficosScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item(key = "graf_top_spacer") { Spacer(modifier = Modifier.statusBarsPadding().height(64.dp)) }
         item(key = "graf_header", contentType = "premium_card_node") {
             SessionCyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
                 Column {

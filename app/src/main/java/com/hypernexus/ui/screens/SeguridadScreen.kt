@@ -184,9 +184,10 @@ fun SeguridadScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item(key = "seg_top_spacer") { Spacer(modifier = Modifier.statusBarsPadding().height(64.dp)) }
         item(key = "seg_header", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 0, itemKey = "seg_header") {
                 Column {
