@@ -366,6 +366,24 @@ class AppStrings {
     var effectAdvAnalytics: String = "pm disable-user --user 0 <paquete> para cada paquete de analítica"
     var descAdvLightUi: String = "Reduce el blur del sistema si la ROM lo expone."
     var effectAdvLightUi: String = "settings put global disable_window_blurs 1 · window_blur_enabled 0"
+
+    // Gráficos - descripciones y efectos
+    var descGfxHud: String = "Muestra FPS, ping, temperatura y batería como overlay flotante."
+    var effectGfxHud: String = "RedMagicOverlayService con Choreographer. Mide FPS en tiempo real."
+    var descGfxFluid: String = "Sincronización de gráficos para reducir tirones y mejorar fluidez."
+    var effectGfxFluid: String = "setprop debug.sf.latch_unsignaled 1 · setprop debug.sf.enable_gl_backpressure 1"
+    var descGfxSfAccel: String = "Aceleración HW de SurfaceFlinger para composición de pantalla más rápida."
+    var effectGfxSfAccel: String = "setprop debug.sf.hw 1 · setprop persist.sys.composition.type gpu"
+    var descGfxPacing: String = "Controla el ritmo de entrega de frames de la GPU."
+    var effectGfxPacing: String = "setprop debug.sf.early_phase_offset_ns 500000"
+    var descGfxThermal: String = "Desactiva throttling térmico para mantener frecuencias altas."
+    var effectGfxThermal: String = "setprop debug.thermal.bypass 1 · settings put global thermal_limit_refresh 1"
+    var descGfxTouch: String = "Reduce el tiempo de respuesta táctil de la pantalla."
+    var effectGfxTouch: String = "setprop persist.sys.Touchscreen.tap_response_time 0.005 · setprop view.touch_slop 2"
+    var descGfxBoosterSkia: String = "Fuerza OpenGL con SkiaGL para mejor rendimiento en juegos 2D/3D."
+    var effectGfxBoosterSkia: String = "setprop debug.hwui.renderer skiagl · setprop renderthread.skia.pipeline SkiaGL"
+    var descGfxBoosterVk: String = "Fuerza Vulkan para juegos compatibles. Menor latencia y más FPS."
+    var effectGfxBoosterVk: String = "setprop debug.hwui.renderer skiavk · setprop renderthread.skia.pipeline SkiaVulkan"
 }
 
 /**
@@ -755,6 +773,22 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         effectAdvAnalytics = safeString(res, context, R.string.effect_adv_analytics, fb.effectAdvAnalytics)
         descAdvLightUi = safeString(res, context, R.string.desc_adv_light_ui, fb.descAdvLightUi)
         effectAdvLightUi = safeString(res, context, R.string.effect_adv_light_ui, fb.effectAdvLightUi)
+        descGfxHud = safeString(res, context, R.string.desc_gfx_hud, fb.descGfxHud)
+        effectGfxHud = safeString(res, context, R.string.effect_gfx_hud, fb.effectGfxHud)
+        descGfxFluid = safeString(res, context, R.string.desc_gfx_fluid, fb.descGfxFluid)
+        effectGfxFluid = safeString(res, context, R.string.effect_gfx_fluid, fb.effectGfxFluid)
+        descGfxSfAccel = safeString(res, context, R.string.desc_gfx_sf_accel, fb.descGfxSfAccel)
+        effectGfxSfAccel = safeString(res, context, R.string.effect_gfx_sf_accel, fb.effectGfxSfAccel)
+        descGfxPacing = safeString(res, context, R.string.desc_gfx_pacing, fb.descGfxPacing)
+        effectGfxPacing = safeString(res, context, R.string.effect_gfx_pacing, fb.effectGfxPacing)
+        descGfxThermal = safeString(res, context, R.string.desc_gfx_thermal, fb.descGfxThermal)
+        effectGfxThermal = safeString(res, context, R.string.effect_gfx_thermal, fb.effectGfxThermal)
+        descGfxTouch = safeString(res, context, R.string.desc_gfx_touch, fb.descGfxTouch)
+        effectGfxTouch = safeString(res, context, R.string.effect_gfx_touch, fb.effectGfxTouch)
+        descGfxBoosterSkia = safeString(res, context, R.string.desc_gfx_booster_skia, fb.descGfxBoosterSkia)
+        effectGfxBoosterSkia = safeString(res, context, R.string.effect_gfx_booster_skia, fb.effectGfxBoosterSkia)
+        descGfxBoosterVk = safeString(res, context, R.string.desc_gfx_booster_vk, fb.descGfxBoosterVk)
+        effectGfxBoosterVk = safeString(res, context, R.string.effect_gfx_booster_vk, fb.effectGfxBoosterVk)
     }
 }
 

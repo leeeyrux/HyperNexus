@@ -43,6 +43,7 @@ fun GraficosScreen(
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val glassEffectEnabled = uiState.glassEffectEnabled
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     // ============================================================
     // UNIVERSAL SYNC LIFECYCLE ENGINE - Real-time external state sync
@@ -90,6 +91,8 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "HUD en Juego (FPS, Ping, Temp...)",
                     subtitle = "Flotante. Tap: solo FPS / barra completa [Hora, FPS, Ping, Temp, Batería]",
+                    description = strings.descGfxHud,
+                    effect = strings.effectGfxHud,
                     checked = uiState.fpsOverlayActive,
                     onCheckedChange = { enabled ->
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
@@ -105,7 +108,8 @@ fun GraficosScreen(
                                 context.stopService(intent)
                             }
                         }
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair("HUD en Juego", strings.descGfxHud + "\n\n" + strings.effectGfxHud) }
                 )
             }
         }
@@ -191,8 +195,11 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Gráficos Fluidos",
                     subtitle = "Mejor sincronización, menos tirones",
+                    description = strings.descGfxFluid,
+                    effect = strings.effectGfxFluid,
                     checked = uiState.fluidGraphics,
-                    onCheckedChange = { viewModel.toggleFluidGraphics(it) }
+                    onCheckedChange = { viewModel.toggleFluidGraphics(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Gráficos Fluidos", strings.descGfxFluid + "\n\n" + strings.effectGfxFluid) }
                 )
             }
         }
@@ -202,8 +209,11 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Aceleración Hardware (SF)",
                     subtitle = "La GPU compone la pantalla, más rápido",
+                    description = strings.descGfxSfAccel,
+                    effect = strings.effectGfxSfAccel,
                     checked = uiState.sfHardwareAccel,
-                    onCheckedChange = { viewModel.toggleSfHardwareAccel(it) }
+                    onCheckedChange = { viewModel.toggleSfHardwareAccel(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Aceleración Hardware (SF)", strings.descGfxSfAccel + "\n\n" + strings.effectGfxSfAccel) }
                 )
             }
         }
@@ -213,8 +223,11 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Cadencia de Frames (GPU)",
                     subtitle = "Sincroniza frames para suavidad",
+                    description = strings.descGfxPacing,
+                    effect = strings.effectGfxPacing,
                     checked = uiState.gpuPacingControl,
-                    onCheckedChange = { viewModel.toggleGpuPacing(it) }
+                    onCheckedChange = { viewModel.toggleGpuPacing(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Cadencia de Frames (GPU)", strings.descGfxPacing + "\n\n" + strings.effectGfxPacing) }
                 )
             }
         }
@@ -224,8 +237,11 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Límite Térmico (Juegos)",
                     subtitle = "Evita que el móvil baje rendimiento por calor",
+                    description = strings.descGfxThermal,
+                    effect = strings.effectGfxThermal,
                     checked = uiState.thermalController,
-                    onCheckedChange = { viewModel.toggleThermalController(it) }
+                    onCheckedChange = { viewModel.toggleThermalController(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Límite Térmico (Juegos)", strings.descGfxThermal + "\n\n" + strings.effectGfxThermal) }
                 )
             }
         }
@@ -235,8 +251,11 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Táctil Optimizado",
                     subtitle = "Más respuesta al deslizar y tocar",
+                    description = strings.descGfxTouch,
+                    effect = strings.effectGfxTouch,
                     checked = uiState.touchscreenOptimized,
-                    onCheckedChange = { viewModel.toggleTouchscreenOptimized(it) }
+                    onCheckedChange = { viewModel.toggleTouchscreenOptimized(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Táctil Optimizado", strings.descGfxTouch + "\n\n" + strings.effectGfxTouch) }
                 )
             }
         }
@@ -246,8 +265,11 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Refuerzo OpenGL (SkiaGL)",
                     subtitle = "Acelera gráficos 2D/3D del sistema",
+                    description = strings.descGfxBoosterSkia,
+                    effect = strings.effectGfxBoosterSkia,
                     checked = uiState.boosterSkiaGl,
-                    onCheckedChange = { viewModel.toggleBoosterSkiaGl(it) }
+                    onCheckedChange = { viewModel.toggleBoosterSkiaGl(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Refuerzo OpenGL (SkiaGL)", strings.descGfxBoosterSkia + "\n\n" + strings.effectGfxBoosterSkia) }
                 )
             }
         }
@@ -257,12 +279,36 @@ fun GraficosScreen(
                 IOSSwitchTile(
                     title = "Refuerzo Vulkan",
                     subtitle = "Más caché para Vulkan",
+                    description = strings.descGfxBoosterVk,
+                    effect = strings.effectGfxBoosterVk,
                     checked = uiState.boosterVulkan,
-                    onCheckedChange = { viewModel.toggleBoosterVulkan(it) }
+                    onCheckedChange = { viewModel.toggleBoosterVulkan(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Refuerzo Vulkan", strings.descGfxBoosterVk + "\n\n" + strings.effectGfxBoosterVk) }
                 )
             }
         }
 
         item { Spacer(modifier = Modifier.height(80.dp)) }
+    }
+
+    if (showSwitchInfo != null) {
+        val (infoTitle, infoText) = showSwitchInfo!!
+        AlertDialog(
+            onDismissRequest = { showSwitchInfo = null },
+            containerColor = Color(0xFF141416),
+            title = { Text(infoTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.width(260.dp)) {
+                    Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSwitchInfo = null }) {
+                    Text(strings.cancelBtn, color = Color(0xFF007AFF))
+                }
+            }
+        )
     }
 }

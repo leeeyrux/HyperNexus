@@ -417,4 +417,29 @@
 
     <string name="desc_adv_light_ui">Reduz o desfoque (blur) do sistema se a ROM expuser isso. Interface mais leve e menor consumo de GPU.</string>
     <string name="effect_adv_light_ui">Executa: settings put global disable_window_blurs 1 · settings put global window_blur_enabled 0 · settings put secure blur_enabled 0</string>
+
+    <!-- Switch descriptions and effects (graphics) -->
+    <string name="desc_gfx_hud">Mostra FPS, ping, temperatura e bateria como overlay flutuante nos seus jogos.</string>
+    <string name="effect_gfx_hud">Executa: RedMagicOverlayService com Choreographer. Mede FPS em tempo real.</string>
+
+    <string name="desc_gfx_fluid">Ativa sincronização de gráficos para reduzir travamentos e melhorar fluidez visual.</string>
+    <string name="effect_gfx_fluid">Executa: setprop debug.sf.latch_unsignaled 1 · setprop debug.sf.disable_client_composition_cache 1 · setprop debug.sf.enable_gl_backpressure 1</string>
+
+    <string name="desc_gfx_sf_accel">Ativa aceleração de hardware do SurfaceFlinger para composição de tela mais rápida.</string>
+    <string name="effect_gfx_sf_accel">Executa: setprop debug.sf.hw 1 · setprop debug.sf.disable_hw_overlays 1 · setprop persist.sys.composition.type gpu</string>
+
+    <string name="desc_gfx_pacing">Controla a taxa de entrega de frames da GPU para suavidade constante.</string>
+    <string name="effect_gfx_pacing">Executa: setprop debug.sf.early_phase_offset_ns 500000 · setprop debug.sf.high_fps_early_phase_offset_ns 500000</string>
+
+    <string name="desc_gfx_thermal">Desativa throttling térmico para manter frequências altas sob carga.</string>
+    <string name="effect_gfx_thermal">Executa: setprop debug.thermal.bypass 1 · setprop persist.sys.thermal.mitigation disabled · settings put global thermal_limit_refresh 1</string>
+
+    <string name="desc_gfx_touch">Reduz o tempo de resposta tátil e melhora o deslizamento da tela.</string>
+    <string name="effect_gfx_touch">Executa: setprop persist.sys.Touchscreen.tap_response_time 0.005 · setprop view.touch_slop 2</string>
+
+    <string name="desc_gfx_booster_skia">Força renderização OpenGL com SkiaGL para melhor desempenho em jogos 2D/3D.</string>
+    <string name="effect_gfx_booster_skia">Executa: setprop debug.hwui.renderer skiagl · setprop renderthread.skia.pipeline SkiaGL</string>
+
+    <string name="desc_gfx_booster_vk">Força renderização Vulkan para jogos compatíveis. Menor latência e mais FPS.</string>
+    <string name="effect_gfx_booster_vk">Executa: setprop debug.hwui.renderer skiavk · setprop renderthread.skia.pipeline SkiaVulkan</string>
 </resources>

@@ -88,7 +88,7 @@ fun SmartAssistantDialog(
     // no castigar la GPU al renderizar toda la superficie.
     // heightFraction null: el diálogo ocupa solo lo que necesita (wrap
     // content) y queda centrado, sin el espacio vacío de antes.
-    GlassDialog(onDismissRequest = onDismiss, heightFraction = null, blurBehindRadius = 20.dp) {
+    GlassDialog(onDismissRequest = onDismiss, heightFraction = null) {
         Icon(
             Icons.Default.AutoAwesome,
             null,

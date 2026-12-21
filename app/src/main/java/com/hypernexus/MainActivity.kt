@@ -382,8 +382,7 @@ fun HyperNexusApp(
                     ) {
                         Text(
                             text = "🐱",
-                            fontSize = 20.sp,
-                            contentDescription = strings.headerBadge
+                            fontSize = 20.sp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
