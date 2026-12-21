@@ -366,7 +366,6 @@
     <string name="toast_dpi_failed">La ROM no aceptó ese DPI</string>
     <string name="header_status_active">Activo</string>
     <string name="header_status_inactive">Sin Shizuku</string>
-    <string name="header_search">Buscar</string>
     <string name="header_badge">HyperNexus</string>
 
     <!-- ===== DESCRIPCIONES Y EFECTOS DE SWITCHES (rendimiento) ===== -->

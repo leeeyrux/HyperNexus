@@ -332,7 +332,6 @@ class AppStrings {
     var advancedBack: String = "Volver"
     var headerStatusActive: String = "Activo"
     var headerStatusInactive: String = "Sin Shizuku"
-    var headerSearch: String = "Buscar"
     var headerBadge: String = "HyperNexus"
 
     // Descripciones y efectos de switches
@@ -741,7 +740,6 @@ fun getStringsForLanguage(context: Context, langCode: String): AppStrings {
         advancedBack = safeString(res, context, R.string.advanced_back, fb.advancedBack)
         headerStatusActive = safeString(res, context, R.string.header_status_active, fb.headerStatusActive)
         headerStatusInactive = safeString(res, context, R.string.header_status_inactive, fb.headerStatusInactive)
-        headerSearch = safeString(res, context, R.string.header_search, fb.headerSearch)
         headerBadge = safeString(res, context, R.string.header_badge, fb.headerBadge)
         descInputLag = safeString(res, context, R.string.desc_input_lag, fb.descInputLag)
         effectInputLag = safeString(res, context, R.string.effect_input_lag, fb.effectInputLag)

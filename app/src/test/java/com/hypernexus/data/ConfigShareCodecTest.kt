@@ -27,7 +27,23 @@ class ConfigShareCodecTest {
         zramGamer = true,
         thresholdRamPurger = true,
         privateDnsEnabled = true,
-        dohAntiThrottling = true
+        dohAntiThrottling = true,
+        // Packs inteligentes y zona avanzada (deben viajar en el código).
+        packDeepRest = true,
+        packDeepRestLevel = "strong",
+        packSilence = true,
+        packSilenceDelayMinutes = 15,
+        packExtremeSaver = true,
+        packSmartCleanup = true,
+        packSilentPrivacy = true,
+        packBatteryHunter = true,
+        packBatteryHunterSensitivity = "high",
+        multitaskMode = "ram",
+        advancedBloatware = true,
+        advancedGoogleAds = true,
+        advancedGmsDoze = true,
+        advancedAnalytics = true,
+        advancedLightUi = true
     )
 
     private fun codeFor(json: JSONObject): String =
@@ -54,6 +70,22 @@ class ConfigShareCodecTest {
         assertTrue(config.thresholdRamPurger)
         assertTrue(config.privateDnsEnabled)
         assertTrue(config.dohAntiThrottling)
+        // Packs inteligentes y zona avanzada viajan en el código.
+        assertTrue(config.packDeepRest)
+        assertEquals("strong", config.packDeepRestLevel)
+        assertTrue(config.packSilence)
+        assertEquals(15, config.packSilenceDelayMinutes)
+        assertTrue(config.packExtremeSaver)
+        assertTrue(config.packSmartCleanup)
+        assertTrue(config.packSilentPrivacy)
+        assertTrue(config.packBatteryHunter)
+        assertEquals("high", config.packBatteryHunterSensitivity)
+        assertEquals("ram", config.multitaskMode)
+        assertTrue(config.advancedBloatware)
+        assertTrue(config.advancedGoogleAds)
+        assertTrue(config.advancedGmsDoze)
+        assertTrue(config.advancedAnalytics)
+        assertTrue(config.advancedLightUi)
         assertTrue(config.gameProfiles.isEmpty())
     }
 

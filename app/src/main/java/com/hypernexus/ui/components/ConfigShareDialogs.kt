@@ -194,6 +194,20 @@ private fun SharedConfigData.toReadableList(strings: AppStrings): List<String> =
     if (thresholdRamPurger) add(strings.previewRamPurger)
     if (privateDnsEnabled) add(strings.previewDns)
     if (dohAntiThrottling) add(strings.previewDoh)
+    // Packs inteligentes.
+    if (packDeepRest) add(strings.packDeepRestTitle + " (" + packDeepRestLevel + ")")
+    if (packSilence) add(strings.packSilenceTitle + " (" + packSilenceDelayMinutes + " min)")
+    if (packExtremeSaver) add(strings.packExtremeSaverTitle)
+    if (packSmartCleanup) add(strings.packCleanTitle)
+    if (packSilentPrivacy) add(strings.packPrivacyTitle)
+    if (packBatteryHunter) add(strings.packBatteryHunterTitle + " (" + packBatteryHunterSensitivity + ")")
+    if (multitaskMode != "balanced") add("Multitarea: " + multitaskMode)
+    // Zona avanzada.
+    if (advancedBloatware) add(strings.advancedBloatTitle)
+    if (advancedGoogleAds) add(strings.advancedGoogleAdsTitle)
+    if (advancedGmsDoze) add(strings.advancedGmsDozeTitle)
+    if (advancedAnalytics) add(strings.advancedAnalyticsTitle)
+    if (advancedLightUi) add(strings.advancedLightUiTitle)
     gameProfiles.forEach { (pkg, profile) ->
         val shortName = pkg.substringAfterLast(".")
         val res = if (profile.resolution == "auto") strings.autoOption else profile.resolution

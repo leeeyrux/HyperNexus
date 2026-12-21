@@ -42,7 +42,6 @@ fun GraficosScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
-    val glassEffectEnabled = uiState.glassEffectEnabled
     var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     // ============================================================
@@ -116,7 +115,7 @@ fun GraficosScreen(
 
         item(key = "graf_renderer_card", contentType = "premium_card_node") {
             SessionCyberGlowEntranceWrapper(index = 2, itemKey = "graf_renderer_card") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(strings.gfxRendererTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
@@ -160,7 +159,7 @@ fun GraficosScreen(
 
         item(key = "graf_composition_card", contentType = "premium_card_node") {
             SessionCyberGlowEntranceWrapper(index = 3, itemKey = "graf_composition_card") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(strings.gfxCompositionTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
@@ -300,8 +299,6 @@ fun GraficosScreen(
             text = {
                 Column(modifier = Modifier.width(260.dp)) {
                     Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             },
             confirmButton = {

@@ -51,8 +51,6 @@ fun ModulosScreen(
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
-    val glassEffectEnabled = uiState.glassEffectEnabled
-
     val moduleOutputs = remember { mutableStateMapOf<String, String>() }
     val expandedOutputs = remember { mutableStateMapOf<String, Boolean>() }
 
@@ -188,7 +186,7 @@ fun ModulosScreen(
                 val output = moduleOutputs[name] ?: "Sin ejecución registrada."
 
                 SessionCyberGlowEntranceWrapper(index = 2, itemKey = rawModule) {
-                    GlassCard(glassEnabled = glassEffectEnabled) {
+                    GlassCard {
                         Column {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -263,7 +261,7 @@ fun ModulosScreen(
             val output = moduleOutputs[mod.id] ?: "Sin ejecución registrada."
 
             SessionCyberGlowEntranceWrapper(index = 3, itemKey = mod.id) {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard {
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

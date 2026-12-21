@@ -828,6 +828,25 @@ class HyperNexusViewModel(
             togglePrivateDns(config.privateDnsEnabled)
             repository.updateDohAntiThrottling(config.dohAntiThrottling)
 
+            // ===== Packs inteligentes: todos los switches llevan código =====
+            togglePack("deep_rest", config.packDeepRest)
+            repository.updatePackDeepRestLevel(config.packDeepRestLevel)
+            togglePack("silence", config.packSilence)
+            setPackSilenceDelay(config.packSilenceDelayMinutes)
+            togglePack("extreme_saver", config.packExtremeSaver)
+            togglePack("smart_cleanup", config.packSmartCleanup)
+            togglePack("silent_privacy", config.packSilentPrivacy)
+            togglePack("battery_hunter", config.packBatteryHunter)
+            setBatteryHunterSensitivity(config.packBatteryHunterSensitivity)
+            repository.updateMultitaskMode(config.multitaskMode)
+
+            // ===== Zona avanzada: todos los switches llevan código =====
+            togglePack("adv_bloatware", config.advancedBloatware)
+            togglePack("adv_google_ads", config.advancedGoogleAds)
+            togglePack("adv_gms_doze", config.advancedGmsDoze)
+            togglePack("adv_analytics", config.advancedAnalytics)
+            togglePack("adv_light_ui", config.advancedLightUi)
+
             // Perfiles por juego del código (si los trae): se guardan y el
             // juego queda marcado como Optimizado. Los códigos viejos (sin
             // "gp") simplemente no traen nada y no cambian nada.

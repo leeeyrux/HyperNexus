@@ -42,8 +42,6 @@ fun TerminalScreen(
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
-    val glassEffectEnabled = uiState.glassEffectEnabled
-
     var inputCommand by remember { mutableStateOf("") }
     var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v2.1.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
     var isExecuting by remember { mutableStateOf(false) }
@@ -154,7 +152,7 @@ fun TerminalScreen(
         // CONSOLA MATRIX VERDE FÓSFORO AL 4%
         item(key = "term_console", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 1, itemKey = "term_console") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard {
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

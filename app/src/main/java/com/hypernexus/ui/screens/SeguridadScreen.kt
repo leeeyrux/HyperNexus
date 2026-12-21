@@ -90,7 +90,6 @@ fun SeguridadScreen(
 
     // Private DNS state from DataStore
     val privateDnsEnabled = uiState.privateDnsEnabled
-    val glassEffectEnabled = uiState.glassEffectEnabled
 
     LaunchedEffect(Unit) {
         storageData = hardwareMonitor.getStorageTelemetry()
@@ -690,8 +689,6 @@ fun SeguridadScreen(
             text = {
                 Column(modifier = Modifier.width(260.dp)) {
                     Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             },
             confirmButton = {

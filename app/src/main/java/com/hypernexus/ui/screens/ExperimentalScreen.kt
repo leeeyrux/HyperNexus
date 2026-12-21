@@ -92,7 +92,6 @@ fun ExperimentalScreen(
 
     LaunchedEffect(Unit) { viewModel.ensureInstalledApps(context) }
 
-    val glassEffectEnabled = uiState.glassEffectEnabled
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
@@ -150,7 +149,7 @@ fun ExperimentalScreen(
             // Misma animación de entrada que el resto de la app
             // (fade + subida, escalonada por posición).
             SessionCyberGlowEntranceWrapper(index = 2 + index, itemKey = "game_${game.packageName}") {
-            GlassCard(glassEnabled = glassEffectEnabled) {
+            GlassCard {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -242,7 +241,7 @@ fun ExperimentalScreen(
         // HIBERNAR APPS (sección propia debajo de ZRAM)
         item(key = "exp_hibernate_card", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 5, itemKey = "exp_hibernate_card") {
-                GlassCard(glassEnabled = glassEffectEnabled) {
+                GlassCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -294,6 +293,29 @@ fun ExperimentalScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                // Icono de la app a la izquierda del nombre (más gráfico)
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color(0xFF007AFF).copy(alpha = 0.25f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    app.icon?.let { icon ->
+                                        androidx.compose.foundation.Image(
+                                            bitmap = icon,
+                                            contentDescription = app.appName,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))
+                                        )
+                                    } ?: Text(
+                                        text = app.appName.take(2).uppercase(),
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(app.appName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     Text(strings.expHibernateAsleep, color = Color(0xFF8E8E93), fontSize = 10.sp)
@@ -393,8 +415,6 @@ fun ExperimentalScreen(
             text = {
                 Column(modifier = Modifier.width(260.dp)) {
                     Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             },
             confirmButton = {

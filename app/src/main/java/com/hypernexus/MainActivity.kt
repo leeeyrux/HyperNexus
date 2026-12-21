@@ -95,8 +95,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             HyperNexusTheme {
+                // v2.2: efecto cristal eliminado por completo (0 coste GPU).
+                // El único blur es el Haze real del bar de pestañas, que vive
+                // en MainNavigationCapsule y no se toca desde aquí.
                 androidx.compose.runtime.CompositionLocalProvider(
-                    com.hypernexus.ui.components.LocalGlassEffectEnabled provides true
+                    com.hypernexus.ui.components.LocalGlassEffectEnabled provides false
                 ) {
                     HyperNexusApp(
                         shizukuBridge = shizukuBridge,
@@ -380,11 +383,6 @@ fun HyperNexusApp(
                             },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "🐱",
-                            fontSize = 20.sp
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "HyperNexus",
                             style = MaterialTheme.typography.titleLarge,

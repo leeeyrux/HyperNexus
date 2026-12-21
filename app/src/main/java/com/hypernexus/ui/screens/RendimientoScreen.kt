@@ -116,10 +116,9 @@ fun RendimientoScreen(
 
     // Use persistent state from DataStore instead of volatile memory
     val inputLagBypassActive = uiState.inputLagBypass
-    val glassEffectEnabled = uiState.glassEffectEnabled
     var showShareConfigDialog by remember { mutableStateOf(false) }
     var showSearchConfigDialog by remember { mutableStateOf(false) }
-    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var showSwitchInfo by remember { mutableStateOf<(title: String, desc: String, effect: String?)?>(null) }
 
     if (showShareConfigDialog) {
         com.hypernexus.ui.components.ShareConfigDialog(
@@ -212,7 +211,7 @@ fun RendimientoScreen(
 
         item(key = "rend_hz", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 1, itemKey = "rend_hz") {
-                GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
+                GlassCard {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -253,7 +252,7 @@ fun RendimientoScreen(
 
         item(key = "rend_dpi", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 2, itemKey = "rend_dpi") {
-                GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
+                GlassCard {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(strings.dpiTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
@@ -303,7 +302,6 @@ fun RendimientoScreen(
                         viewModel.setTransitionScale(it)
                         Toast.makeText(context, strings.toastTransitionSet.format(formatScale(it)), Toast.LENGTH_SHORT).show()
                     },
-                    glassEnabled = glassEffectEnabled
                 )
             }
         }
@@ -317,8 +315,7 @@ fun RendimientoScreen(
                     onSelected = {
                         viewModel.setAnimatorScale(it)
                         Toast.makeText(context, strings.toastAnimatorSet.format(formatScale(it)), Toast.LENGTH_SHORT).show()
-                    },
-                    glassEnabled = glassEffectEnabled
+                    }
                 )
             }
         }
@@ -332,8 +329,7 @@ fun RendimientoScreen(
                     onSelected = {
                         viewModel.setWindowScale(it)
                         Toast.makeText(context, strings.toastWindowSet.format(formatScale(it)), Toast.LENGTH_SHORT).show()
-                    },
-                    glassEnabled = glassEffectEnabled
+                    }
                 )
             }
         }
@@ -358,7 +354,7 @@ fun RendimientoScreen(
 
         item(key = "rend_resolution", contentType = "premium_node") {
             SessionCyberGlowEntranceWrapper(index = 7, itemKey = "rend_resolution") {
-                GlassCard(glassEnabled = glassEffectEnabled, blurRadius = 12.dp) {
+                GlassCard {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -552,8 +548,6 @@ fun RendimientoScreen(
             text = {
                 Column(modifier = Modifier.width(260.dp)) {
                     Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.headerSearch, color = Color(0xFF007AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             },
             confirmButton = {
@@ -570,10 +564,9 @@ private fun StepOptionCard(
     title: String,
     selectedValue: Float?,
     options: List<Float>,
-    onSelected: (Float) -> Unit,
-    glassEnabled: Boolean = true
+    onSelected: (Float) -> Unit
 ) {
-    GlassCard(glassEnabled = glassEnabled, blurRadius = 12.dp) {
+    GlassCard {
         Column {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)

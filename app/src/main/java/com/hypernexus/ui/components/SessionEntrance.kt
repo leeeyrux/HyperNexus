@@ -43,12 +43,12 @@ fun SessionCyberGlowEntranceWrapper(
     val progress = remember(itemKey) { Animatable(if (firstTime) 0f else 1f) }
     if (firstTime) {
         LaunchedEffect(itemKey) {
-            delay((index.coerceIn(0, 8) * 45).toLong())
+            delay((index.coerceIn(0, 8) * 20).toLong())
             progress.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
-                    durationMillis = 420,
-                    easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+                    durationMillis = 220,
+                    easing = CubicBezierEasing(0.16f, 1f, 0.30f, 1f)
                 )
             )
         }
