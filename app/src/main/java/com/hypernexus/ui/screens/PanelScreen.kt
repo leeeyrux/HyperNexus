@@ -27,36 +27,76 @@ import androidx.compose.ui.unit.sp
 import com.hypernexus.R
 import com.hypernexus.data.*
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.DeviceSpecsCard
 import com.hypernexus.ui.components.GlassCard
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+
+data class PanelTelemetryState(
+    val liveMetrics: LiveHardwareMetrics,
+    val batteryData: BatteryTelemetry,
+    val networkData: NetworkTelemetry
+)
 
 @Composable
 fun PanelScreen(
     viewModel: HyperNexusViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isActive: Boolean = true
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val hardwareMonitor = remember { HardwareMonitor(context) }
-    val specs = remember { hardwareMonitor.getStaticSpecs() }
+    val specs = remember { runCatching { hardwareMonitor.getStaticSpecs() }.getOrElse { DeviceStaticSpecs("", "", "", "") } }
 
-    var liveMetrics by remember { mutableStateOf<LiveHardwareMetrics?>(null) }
-    var batteryData by remember { mutableStateOf<BatteryTelemetry?>(null) }
-    var networkData by remember { mutableStateOf<NetworkTelemetry?>(null) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            try {
-                liveMetrics = hardwareMonitor.getLiveMetrics()
-                batteryData = hardwareMonitor.getBatteryTelemetry()
-                networkData = hardwareMonitor.getNetworkTelemetry()
-            } catch (_: Throwable) {}
-            delay(1500)
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var isResumed by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            isResumed = event == androidx.lifecycle.Lifecycle.Event.ON_RESUME ||
+                event == androidx.lifecycle.Lifecycle.Event.ON_START
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE ||
+                event == androidx.lifecycle.Lifecycle.Event.ON_STOP
+            ) isResumed = false
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+
+    // Telemetría cada 1 s solo con Panel visible y app en primer plano.
+    // distinctUntilChanged evita recomponer si la lectura no cambió.
+    val telemetryFlow = remember(isActive, isResumed) {
+        flow {
+            if (!isActive || !isResumed) return@flow
+            while (true) {
+                try {
+                    val m = hardwareMonitor.getLiveMetrics()
+                    val b = hardwareMonitor.getBatteryTelemetry()
+                    val n = hardwareMonitor.getNetworkTelemetry()
+                    emit(PanelTelemetryState(m, b, n))
+                } catch (_: Throwable) {}
+                delay(1000)
+            }
+        }.flowOn(Dispatchers.Default).conflate().distinctUntilChanged()
+    }
+
+    val telemetrySnapshot by telemetryFlow.collectAsState(initial = null)
+
+    // Colores oficiales Electric Blue
+    val electricBlue = Color(0xFF007AFF)
+    val accentGreen = Color(0xFF00E676)
+
+    // Supresor de recomposición de cadenas
+    val ramUsedMb by remember { derivedStateOf { telemetrySnapshot?.liveMetrics?.usedRamMb ?: 0L } }
+    val ramTotalMb by remember { derivedStateOf { telemetrySnapshot?.liveMetrics?.totalRamMb ?: 4096L } }
+    val ramPercent by remember { derivedStateOf { telemetrySnapshot?.liveMetrics?.ramUsagePercent ?: 0 } }
 
     fun openBrowserUrl(url: String) {
         try {
@@ -65,7 +105,7 @@ fun PanelScreen(
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "No se encontró navegador", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, strings.panelNoBrowser, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -73,12 +113,13 @@ fun PanelScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. ENCABEZADO CON LOGO OFICIAL
-        item(key = "panel_header", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "panel_header") {
+        item(key = "panel_top_spacer") { Spacer(modifier = Modifier.statusBarsPadding().height(64.dp)) }
+        // ORDEN 1: HEADER CON ENLACES SOCIALES
+        item(key = "panel_header", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "panel_header") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -102,7 +143,7 @@ fun PanelScreen(
                                 modifier = Modifier
                                     .size(46.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFF007AFF)),
+                                    .background(electricBlue),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text("HN", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -111,19 +152,18 @@ fun PanelScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("HyperNexus", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("Hub de Telemetría v1.5.0", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                            Text(strings.panelHubTitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                         }
                     }
                 }
             }
         }
 
-        // 2. REDES SOCIALES
-        item(key = "panel_social", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "panel_social") {
+        item(key = "panel_social", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "panel_social") {
                 GlassCard {
                     Column {
-                        Text("Canales Oficiales y Soporte", style = MaterialTheme.typography.labelMedium, color = Color(0xFF8E8E93))
+                        Text(strings.panelChannelsTitle, style = MaterialTheme.typography.labelMedium, color = Color(0xFF8E8E93))
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -153,43 +193,43 @@ fun PanelScreen(
             }
         }
 
-        // 3. SPECS GENERALES
-        item(key = "panel_specs", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "panel_specs") {
+        item(key = "panel_specs", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "panel_specs") {
                 DeviceSpecsCard(specs = specs)
             }
         }
 
-        // 4. TELEMETRÍA DE RED EN VIVO
-        item(key = "panel_network", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 3, itemKey = "panel_network") {
+        // ORDEN 2: TELEMETRÍA DE CONECTIVIDAD EN VIVO (ICONO Y TOKEN ELECTRIC BLUE)
+        item(key = "panel_network", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = "panel_network") {
                 GlassCard {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Wifi, null, tint = Color(0xFF007AFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.Wifi, null, tint = electricBlue, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Telemetría de Conectividad en Vivo", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.panelLiveTelemetry, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
 
+                        val netData = telemetrySnapshot?.networkData
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
-                                Text("Latencia Ping", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
-                                val pingVal = networkData?.pingMs ?: -1
+                                Text(strings.panelPingLatency, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
+                                val pingVal = netData?.pingMs ?: -1
                                 Text(
                                     text = if (pingVal > 0) "$pingVal ms" else "-- ms",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = if (pingVal in 1..70) Color(0xFF30D158) else Color(0xFFFF9500),
+                                    color = if (pingVal in 1..70) accentGreen else Color(0xFFFF9500),
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Column {
-                                Text("Potencia de Señal", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
-                                Text(networkData?.signalStrengthDbm ?: "- dBm", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(strings.panelSignalPower, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
+                                Text(netData?.signalStrengthDbm ?: "- dBm", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                             }
                             Column {
-                                Text("Tipo de Enlace", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
-                                Text(networkData?.connectionType ?: "Verificando...", style = MaterialTheme.typography.titleMedium, color = Color(0xFF007AFF), fontWeight = FontWeight.Bold)
+                                Text(strings.panelLinkType, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
+                                Text(netData?.connectionType ?: "Verificando...", style = MaterialTheme.typography.titleMedium, color = electricBlue, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -197,19 +237,19 @@ fun PanelScreen(
             }
         }
 
-        // 5. TELEMETRÍA DE BATERÍA
-        item(key = "panel_battery", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "panel_battery") {
+        // ORDEN 3: TELEMETRÍA ENERGÉTICA DE BATERÍA (MV, MA, SALUD Y TECNOLOGÍA)
+        item(key = "panel_battery", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "panel_battery") {
                 GlassCard {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.BatteryChargingFull, null, tint = Color(0xFF30D158), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.BatteryChargingFull, null, tint = accentGreen, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Telemetría Energética de Batería", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(strings.panelBatteryTelemetry, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        batteryData?.let { b ->
+                        telemetrySnapshot?.batteryData?.let { b ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 TelemetryField(label = "Nivel / Estado", value = "${b.levelPercent}% | ${b.status}")
                                 TelemetryField(label = "Salud de Celdas", value = b.health)
@@ -224,50 +264,55 @@ fun PanelScreen(
                                 TelemetryField(label = "Tecnología Química", value = b.technology)
                                 TelemetryField(label = "Capacidad Máx.", value = "4,500 - 5,000 mAh")
                             }
-                        } ?: Text("Cargando sensores de energía...", color = Color(0xFF8E8E93), fontSize = 12.sp)
+                        } ?: Text(strings.panelLoadingSensors, color = Color(0xFF8E8E93), fontSize = 12.sp)
                     }
                 }
             }
         }
 
-        // 6. MEMORIA RAM
-        item(key = "panel_ram", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "panel_ram") {
+        // ORDEN 4: MEMORIA RAM (TARJETA SÓLIDA NATIVA CON BARRA VERDE)
+        item(key = "panel_ram", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "panel_ram") {
                 GlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Memory, null, tint = Color(0xFF007AFF), modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.Memory, null, tint = electricBlue, modifier = Modifier.size(32.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Memoria RAM", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                            Text(strings.panelRamTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(4.dp))
-                            liveMetrics?.let { m ->
-                                Text("${m.usedRamMb} MB / ${m.totalRamMb} MB", style = MaterialTheme.typography.bodyLarge, color = Color(0xFF8E8E93))
-                                Spacer(modifier = Modifier.height(8.dp))
-                                LinearProgressIndicator(
-                                    progress = m.ramUsagePercent / 100f,
-                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                                    color = if (m.ramUsagePercent > 85) Color(0xFFFF3B30) else Color(0xFF30D158),
-                                    trackColor = Color(0xFF2C2C2E)
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text("${m.ramUsagePercent}% en uso", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
-                            } ?: Text("Cargando memoria...", color = Color(0xFF8E8E93))
+                            Text(
+                                text = "$ramUsedMb MB / $ramTotalMb MB",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Color(0xFF8E8E93)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LinearProgressIndicator(
+                                progress = (ramPercent / 100f).coerceIn(0f, 1f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = if (ramPercent > 85) Color(0xFFFF003C) else accentGreen,
+                                trackColor = Color(0xFF2C2C2E)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text("$ramPercent% en uso", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8E8E93))
                         }
                     }
                 }
             }
         }
 
-        // 7. TARJETA FIJA DE LOS 8 NÚCLEOS DEL CPU (CORE #0 A CORE #7)
-        item(key = "panel_cpu", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "panel_cpu") {
+        // ORDEN 5: FRECUENCIAS DEL CPU (8 NÚCLEOS CORE #0 A CORE #7 EN EL FONDO ABSOLUTO)
+        item(key = "panel_cpu", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "panel_cpu") {
                 GlassCard {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Speed, null, tint = Color(0xFF30D158), modifier = Modifier.size(28.dp))
+                            Icon(Icons.Default.Speed, null, tint = accentGreen, modifier = Modifier.size(28.dp))
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                val count = liveMetrics?.cores?.size?.takeIf { it > 0 } ?: 8
+                                val count = telemetrySnapshot?.liveMetrics?.cores?.size?.takeIf { it > 0 } ?: 8
                                 Text(
                                     text = "Frecuencias del CPU - $count núcleos activos",
                                     style = MaterialTheme.typography.titleMedium,
@@ -283,7 +328,7 @@ fun PanelScreen(
                         }
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        val cores = liveMetrics?.cores.takeIf { !it.isNullOrEmpty() }
+                        val cores = telemetrySnapshot?.liveMetrics?.cores.takeIf { !it.isNullOrEmpty() }
                             ?: (0..7).map { CoreFrequency(it, 0, 0) }
 
                         cores.chunked(2).forEach { rowCores ->
@@ -292,18 +337,34 @@ fun PanelScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 rowCores.forEach { core ->
+                                    val loadRatio = if (core.maxMhz > 0 && core.currentMhz > 0) {
+                                        (core.currentMhz.toFloat() / core.maxMhz.toFloat()).coerceIn(0f, 1f)
+                                    } else 0f
+                                    val barColor = when {
+                                        loadRatio > 0.80f -> Color(0xFFFF3B30).copy(alpha = 0.45f)
+                                        loadRatio > 0.50f -> Color(0xFFFF9500).copy(alpha = 0.40f)
+                                        loadRatio > 0f -> Color(0xFF30D158).copy(alpha = 0.35f)
+                                        else -> Color.Transparent
+                                    }
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(10.dp))
                                             .background(Color(0xFF2C2C2E))
-                                            .padding(10.dp)
                                     ) {
-                                        Column {
+                                        if (loadRatio > 0f) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .matchParentSize()
+                                                    .fillMaxWidth(loadRatio)
+                                                    .background(barColor)
+                                            )
+                                        }
+                                        Column(modifier = Modifier.padding(10.dp)) {
                                             Text(
                                                 text = "Core #${core.coreIndex}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFF8E8E93)
+                                                color = Color(0xFFB0B0B5)
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             val mhzText = if (core.currentMhz > 0) "${core.currentMhz} MHz" else "En espera"
@@ -325,56 +386,7 @@ fun PanelScreen(
             }
         }
 
-        // 8. ACCIONES RÁPIDAS
-        item(key = "panel_actions", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 7, itemKey = "panel_actions") {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                viewModel.privilegedActions.killBackgroundApps()
-                                viewModel.privilegedActions.clearSmartCache()
-                                Toast.makeText(context, "RAM Liberada", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF))
-                    ) {
-                        Text("Limpiar RAM", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                viewModel.privilegedActions.enableGamingMode()
-                                Toast.makeText(context, "Gaming Boost Inyectado", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9500))
-                    ) {
-                        Text("Gaming Boost", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-
-                    Button(
-                        onClick = {
-                            viewModel.optimizePing { msg ->
-                                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30D158))
-                    ) {
-                        Text("Optimizar Ping", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-
-        item { Spacer(modifier = Modifier.height(100.dp)) }
+        item { Spacer(modifier = Modifier.height(96.dp)) }
     }
 }
 

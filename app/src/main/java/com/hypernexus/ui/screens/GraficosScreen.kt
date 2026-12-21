@@ -20,11 +20,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.hypernexus.services.RedMagicOverlayService
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
 import com.hypernexus.ui.components.IOSSwitchTile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun GraficosScreen(
@@ -32,39 +38,60 @@ fun GraficosScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
+    var showSwitchInfo by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    // ============================================================
+    // UNIVERSAL SYNC LIFECYCLE ENGINE - Real-time external state sync
+    // ============================================================
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.syncGraphicsState()
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
 
     val renderers = listOf(
-        "vulkan_booster" to "Vulkan Booster (Star Feature para Juegos Pesados)",
-        "vulkan" to "Vulkan (Alto Desempeño)",
-        "vulkan_lite" to "Vulkan Lite (Bajo Consumo)",
-        "opengl" to "OpenGL SkiaGL",
-        "opengl_lite" to "OpenGL Lite (Estabilidad)"
+        "vulkan_booster" to "Vulkan Booster (Juegos Pesados)",
+        "vulkan" to "Vulkan (Rendimiento)",
+        "vulkan_lite" to "Vulkan Lite (Ahorro Batería)",
+        "opengl" to "OpenGL (SkiaGL)",
+        "opengl_lite" to "OpenGL Lite (Estable)",
+        "default" to "Por Defecto (Sistema)"
     )
 
-    val compositions = listOf("CPU", "GPU", "Dynamic")
+    val compositions = listOf("CPU", "GPU", "Dynamic", "Default")
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item(key = "graf_top_spacer") { Spacer(modifier = Modifier.statusBarsPadding().height(64.dp)) }
         item(key = "graf_header", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "graf_header") {
                 Column {
-                    Text("Gráficos & Renderizado", style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Controladores de bajo nivel Magic Tuner & Vexiro Engine", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
+                    Text(strings.gfxScreenTitle, style = MaterialTheme.typography.headlineLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(strings.gfxScreenSubtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8E8E93))
                 }
             }
         }
 
         item(key = "graf_hud_switch", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "graf_hud_switch") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "graf_hud_switch") {
                 IOSSwitchTile(
-                    title = "Contador Red Magic Multi-Info",
-                    subtitle = "HUD flotante: Toca para alternar [FPS] o [Hora | FPS | Ping | Temp | Batería]",
+                    title = "HUD en Juego (FPS, Ping, Temp...)",
+                    subtitle = "Flotante. Tap: solo FPS / barra completa [Hora, FPS, Ping, Temp, Batería]",
+                    description = strings.descGfxHud,
+                    effect = strings.effectGfxHud,
                     checked = uiState.fpsOverlayActive,
                     onCheckedChange = { enabled ->
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
@@ -80,18 +107,19 @@ fun GraficosScreen(
                                 context.stopService(intent)
                             }
                         }
-                    }
+                    },
+                    onInfoTap = { showSwitchInfo = Pair("HUD en Juego", strings.descGfxHud + "\n\n" + strings.effectGfxHud) }
                 )
             }
         }
 
         item(key = "graf_renderer_card", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "graf_renderer_card") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "graf_renderer_card") {
                 GlassCard {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Configurar Renderizador de GPU", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text(uiState.graphicsRenderer ?: "Sin Seleccionar", color = Color(0xFF007AFF), fontSize = 12.sp)
+                            Text(strings.gfxRendererTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(uiState.graphicsRenderer ?: "Ninguno", color = Color(0xFF007AFF), fontSize = 12.sp)
                         }
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -105,7 +133,7 @@ fun GraficosScreen(
                                     .background(if (isSelected) Color(0xFF007AFF).copy(alpha = 0.15f) else Color(0xFF1C1C1E))
                                     .clickable {
                                         viewModel.setGraphicsRenderer(key)
-                                        Toast.makeText(context, "Pipeline: $key", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.gfxEngineToast.format(key), Toast.LENGTH_SHORT).show()
                                     }
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -130,12 +158,12 @@ fun GraficosScreen(
         }
 
         item(key = "graf_composition_card", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 3, itemKey = "graf_composition_card") {
+            SessionCyberGlowEntranceWrapper(index = 3, itemKey = "graf_composition_card") {
                 GlassCard {
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Composición de Pantalla", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text(uiState.compositionType ?: "Sin Seleccionar", color = Color(0xFF007AFF), fontSize = 12.sp)
+                            Text(strings.gfxCompositionTitle, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(uiState.compositionType ?: "Ninguna", color = Color(0xFF007AFF), fontSize = 12.sp)
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,7 +172,7 @@ fun GraficosScreen(
                                 Button(
                                     onClick = {
                                         viewModel.setCompositionType(comp)
-                                        Toast.makeText(context, "Composición: $comp", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, strings.gfxModeToast.format(comp), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f).height(40.dp),
                                     shape = RoundedCornerShape(10.dp),
@@ -162,82 +190,122 @@ fun GraficosScreen(
         }
 
         item(key = "graf_fluid_graphics", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 4, itemKey = "graf_fluid_graphics") {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = "graf_fluid_graphics") {
                 IOSSwitchTile(
-                    title = "Modo de Gráficos Fluidos",
-                    subtitle = "Optimización profunda de sincronización y buffer SurfaceFlinger",
+                    title = "Gráficos Fluidos",
+                    subtitle = "Mejor sincronización, menos tirones",
+                    description = strings.descGfxFluid,
+                    effect = strings.effectGfxFluid,
                     checked = uiState.fluidGraphics,
-                    onCheckedChange = { viewModel.toggleFluidGraphics(it) }
+                    onCheckedChange = { viewModel.toggleFluidGraphics(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Gráficos Fluidos", strings.descGfxFluid + "\n\n" + strings.effectGfxFluid) }
                 )
             }
         }
 
         item(key = "graf_sf_accel", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 5, itemKey = "graf_sf_accel") {
+            SessionCyberGlowEntranceWrapper(index = 5, itemKey = "graf_sf_accel") {
                 IOSSwitchTile(
-                    title = "Aceleración por Hardware de SF",
-                    subtitle = "Prioridad absoluta de hardware para la composición de pantalla",
+                    title = "Aceleración Hardware (SF)",
+                    subtitle = "La GPU compone la pantalla, más rápido",
+                    description = strings.descGfxSfAccel,
+                    effect = strings.effectGfxSfAccel,
                     checked = uiState.sfHardwareAccel,
-                    onCheckedChange = { viewModel.toggleSfHardwareAccel(it) }
+                    onCheckedChange = { viewModel.toggleSfHardwareAccel(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Aceleración Hardware (SF)", strings.descGfxSfAccel + "\n\n" + strings.effectGfxSfAccel) }
                 )
             }
         }
 
         item(key = "graf_pacing", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 6, itemKey = "graf_pacing") {
+            SessionCyberGlowEntranceWrapper(index = 6, itemKey = "graf_pacing") {
                 IOSSwitchTile(
-                    title = "Control de Intervalo de GPU",
-                    subtitle = "Alineación de cadencia de frames en microsegundos",
+                    title = "Cadencia de Frames (GPU)",
+                    subtitle = "Sincroniza frames para suavidad",
+                    description = strings.descGfxPacing,
+                    effect = strings.effectGfxPacing,
                     checked = uiState.gpuPacingControl,
-                    onCheckedChange = { viewModel.toggleGpuPacing(it) }
+                    onCheckedChange = { viewModel.toggleGpuPacing(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Cadencia de Frames (GPU)", strings.descGfxPacing + "\n\n" + strings.effectGfxPacing) }
                 )
             }
         }
 
         item(key = "graf_thermal", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 7, itemKey = "graf_thermal") {
+            SessionCyberGlowEntranceWrapper(index = 7, itemKey = "graf_thermal") {
                 IOSSwitchTile(
-                    title = "Thermal Controller (Vexiro Engine)",
-                    subtitle = "Suprime el límite térmico que reduce el rendimiento en juegos",
+                    title = "Límite Térmico (Juegos)",
+                    subtitle = "Evita que el móvil baje rendimiento por calor",
+                    description = strings.descGfxThermal,
+                    effect = strings.effectGfxThermal,
                     checked = uiState.thermalController,
-                    onCheckedChange = { viewModel.toggleThermalController(it) }
+                    onCheckedChange = { viewModel.toggleThermalController(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Límite Térmico (Juegos)", strings.descGfxThermal + "\n\n" + strings.effectGfxThermal) }
                 )
             }
         }
 
         item(key = "graf_touch", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 8, itemKey = "graf_touch") {
+            SessionCyberGlowEntranceWrapper(index = 8, itemKey = "graf_touch") {
                 IOSSwitchTile(
-                    title = "Touchscreen Optimized",
-                    subtitle = "Perfil de baja latencia táctil para máxima sensibilidad al deslizar",
+                    title = "Táctil Optimizado",
+                    subtitle = "Más respuesta al deslizar y tocar",
+                    description = strings.descGfxTouch,
+                    effect = strings.effectGfxTouch,
                     checked = uiState.touchscreenOptimized,
-                    onCheckedChange = { viewModel.toggleTouchscreenOptimized(it) }
+                    onCheckedChange = { viewModel.toggleTouchscreenOptimized(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Táctil Optimizado", strings.descGfxTouch + "\n\n" + strings.effectGfxTouch) }
                 )
             }
         }
 
         item(key = "graf_booster_skia", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 9, itemKey = "graf_booster_skia") {
+            SessionCyberGlowEntranceWrapper(index = 9, itemKey = "graf_booster_skia") {
                 IOSSwitchTile(
-                    title = "Booster Render (SkiaGL)",
-                    subtitle = "Refuerzo dedicado para el pipeline OpenGL 2D/3D del sistema",
+                    title = "Refuerzo OpenGL (SkiaGL)",
+                    subtitle = "Acelera gráficos 2D/3D del sistema",
+                    description = strings.descGfxBoosterSkia,
+                    effect = strings.effectGfxBoosterSkia,
                     checked = uiState.boosterSkiaGl,
-                    onCheckedChange = { viewModel.toggleBoosterSkiaGl(it) }
+                    onCheckedChange = { viewModel.toggleBoosterSkiaGl(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Refuerzo OpenGL (SkiaGL)", strings.descGfxBoosterSkia + "\n\n" + strings.effectGfxBoosterSkia) }
                 )
             }
         }
 
         item(key = "graf_booster_vk", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 10, itemKey = "graf_booster_vk") {
+            SessionCyberGlowEntranceWrapper(index = 10, itemKey = "graf_booster_vk") {
                 IOSSwitchTile(
-                    title = "Booster Render (Vulkan)",
-                    subtitle = "Refuerzo para Vulkan con asignación de caché ampliada",
+                    title = "Refuerzo Vulkan",
+                    subtitle = "Más caché para Vulkan",
+                    description = strings.descGfxBoosterVk,
+                    effect = strings.effectGfxBoosterVk,
                     checked = uiState.boosterVulkan,
-                    onCheckedChange = { viewModel.toggleBoosterVulkan(it) }
+                    onCheckedChange = { viewModel.toggleBoosterVulkan(it) },
+                    onInfoTap = { showSwitchInfo = Pair("Refuerzo Vulkan", strings.descGfxBoosterVk + "\n\n" + strings.effectGfxBoosterVk) }
                 )
             }
         }
 
         item { Spacer(modifier = Modifier.height(80.dp)) }
+    }
+
+    if (showSwitchInfo != null) {
+        val (infoTitle, infoText) = showSwitchInfo!!
+        AlertDialog(
+            onDismissRequest = { showSwitchInfo = null },
+            containerColor = Color(0xFF141416),
+            title = { Text(infoTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.width(260.dp)) {
+                    Text(infoText, color = Color(0xFFB0B0B5), fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSwitchInfo = null }) {
+                    Text(strings.cancelBtn, color = Color(0xFF007AFF))
+                }
+            }
+        )
     }
 }

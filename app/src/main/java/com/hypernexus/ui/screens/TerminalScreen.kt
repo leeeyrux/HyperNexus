@@ -1,12 +1,16 @@
 package com.hypernexus.ui.screens
 
 import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -22,9 +26,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hypernexus.ui.HyperNexusViewModel
-import com.hypernexus.ui.components.CyberGlowEntranceWrapper
+import com.hypernexus.ui.components.SessionCyberGlowEntranceWrapper
 import com.hypernexus.ui.components.GlassCard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun TerminalScreen(
@@ -32,25 +39,48 @@ fun TerminalScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val strings = com.hypernexus.ui.theme.LocalAppStrings.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
-
     var inputCommand by remember { mutableStateOf("") }
-    var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v1.4.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
+    var consoleLogs by remember { mutableStateOf("HyperNexus ADB Shell v2.1.0 [Shizuku Protocol]\nEscriba un comando o seleccione uno predefinido.\n") }
     var isExecuting by remember { mutableStateOf(false) }
+    var commandSuccessPulse by remember { mutableStateOf(false) }
+
+    val pulseBorderColor by animateColorAsState(
+        targetValue = if (commandSuccessPulse) Color(0xFF00E676) else Color.Transparent,
+        animationSpec = tween(durationMillis = 280),
+        label = "neonPulse"
+    )
+
+    // Lluvia Matrix v1.6.1: cascada vertical de caracteres neutros al 4% opacidad exacta (0.04f)
+    // Sin capas verde fósforo, sin matrices de brillo - solo gris neutro sobre negro puro
+    val infiniteTransition = rememberInfiniteTransition(label = "matrixRain")
+    val matrixShiftY by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 60f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2400, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "matrixShift"
+    )
+
+    // Color gris neutro con alpha exacto 0.04f (4% opacidad) - v1.6.1 stable layout
+    val matrixCharColor = Color(0xFF757575).copy(alpha = 0.04f)
 
     val presetCommands = remember {
         listOf(
-            "1. Forzar Modo Doze Extremo" to "dumpsys deviceidle force-idle",
-            "2. Optimizar Batería (Deep Sleep)" to "cmd deviceidle conserve enabled 1",
+            "1. Ahorro Extremo de Batería (Doze)" to "dumpsys deviceidle force-idle",
+            "2. Suspender Apps (Deep Sleep)" to "cmd deviceidle conserve enabled 1",
             "3. Limpiar Caché del Sistema" to "pm trim-caches 999G",
-            "4. Liberar Memoria RAM" to "am kill-all",
-            "5. Verificar Estado de Superficie Gráfica" to "dumpsys surfaceflinger",
-            "6. Habilitar Modo Rendimiento Máximo" to "cmd power set-mode 1",
-            "7. Desactivar Límite de Procesos de Fondo" to "device_config put activity_manager max_phantom_processes 2147483647",
-            "8. Forzar Compilación Speed en Todo el Sistema" to "cmd package compile -m speed -a",
-            "9. Auditar Logs de Errores Críticos (Logcat)" to "logcat -b crash -d",
-            "10. Verificar Estado de Frecuencia Térmica de CPU" to "dumpsys hardware_properties"
+            "4. Liberar RAM" to "am kill-all",
+            "5. Ver Estado Gráfico (SurfaceFlinger)" to "dumpsys surfaceflinger",
+            "6. Modo Rendimiento Máximo" to "cmd power set-mode 1",
+            "7. Sin Límite Procesos 2do Plano" to "device_config put activity_manager max_phantom_processes 2147483647",
+            "8. Compilar Todo Rápido (Speed)" to "cmd package compile -m speed -a",
+            "9. Ver Errores Críticos (Logcat)" to "logcat -b crash -d",
+            "10. Info Térmica CPU" to "dumpsys hardware_properties"
         )
     }
 
@@ -60,14 +90,22 @@ fun TerminalScreen(
         isExecuting = true
         consoleLogs += "\n$ $target\n"
 
-        scope.launch {
+        // Despachador de terminal aislado estrictamente en Dispatchers.IO
+        scope.launch(Dispatchers.IO) {
             val result = viewModel.privilegedActions.bridge.executeShellCommand(target)
-            consoleLogs += if (result.first == 0) {
-                if (result.second.isBlank()) "[Comando ejecutado con éxito (Exit 0)]\n" else "${result.second}\n"
-            } else {
-                "[Error de salida: ${result.first}]\n${result.second}\n"
+            withContext(Dispatchers.Main) {
+                if (result.first == 0) {
+                    consoleLogs += if (result.second.isBlank()) "[Comando ejecutado con éxito (Exit 0)]\n" else "${result.second}\n"
+                    commandSuccessPulse = true
+                } else {
+                    consoleLogs += "[Error de salida: ${result.first}]\n${result.second}\n"
+                }
+                isExecuting = false
             }
-            isExecuting = false
+            if (result.first == 0) {
+                delay(300)
+                withContext(Dispatchers.Main) { commandSuccessPulse = false }
+            }
         }
     }
 
@@ -78,8 +116,8 @@ fun TerminalScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item(key = "term_banner", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 0, itemKey = "term_banner") {
+        item(key = "term_banner", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 0, itemKey = "term_banner") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -111,8 +149,9 @@ fun TerminalScreen(
             }
         }
 
-        item(key = "term_console", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 1, itemKey = "term_console") {
+        // CONSOLA MATRIX VERDE FÓSFORO AL 4%
+        item(key = "term_console", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 1, itemKey = "term_console") {
                 GlassCard {
                     Column {
                         Row(
@@ -120,9 +159,22 @@ fun TerminalScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Consola Shizuku", style = MaterialTheme.typography.titleSmall, color = Color.White)
-                            IconButton(onClick = { consoleLogs = "HyperNexus Shell Limpia.\n" }, modifier = Modifier.size(24.dp)) {
-                                Icon(Icons.Default.DeleteSweep, "Limpiar", tint = Color(0xFF8E8E93))
+                            Text(strings.termScreenTitle, style = MaterialTheme.typography.titleSmall, color = Color.White)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+                                val termContext = LocalContext.current
+                                IconButton(
+                                    onClick = {
+                                        clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(consoleLogs))
+                                        Toast.makeText(termContext, strings.termCopiedToast, Toast.LENGTH_SHORT).show()
+                                    },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(Icons.Default.ContentCopy, "Copiar", tint = Color(0xFF8E8E93))
+                                }
+                                IconButton(onClick = { consoleLogs = "HyperNexus Shell Limpia.\n" }, modifier = Modifier.size(24.dp)) {
+                                    Icon(Icons.Default.DeleteSweep, "Limpiar", tint = Color(0xFF8E8E93))
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -130,17 +182,40 @@ fun TerminalScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(180.dp)
+                                .height(190.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(Color(0xFF0F0F12))
+                                .border(1.5.dp, pulseBorderColor, RoundedCornerShape(10.dp))
                                 .padding(10.dp)
                         ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .offset(y = matrixShiftY.dp)
+                            ) {
+                                repeat(5) {
+                                    Text(
+                                        text = "01101001 01101110 01110000 01110101 01110100 01101100 01100001 01100111",
+                                        color = matrixCharColor,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        letterSpacing = 2.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                }
+                            }
+
+                            val logScrollState = rememberScrollState()
+                            LaunchedEffect(consoleLogs) {
+                                logScrollState.animateScrollTo(logScrollState.maxValue)
+                            }
                             Text(
                                 text = consoleLogs,
                                 color = Color(0xFF30D158),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
-                                lineHeight = 15.sp
+                                lineHeight = 15.sp,
+                                modifier = Modifier.verticalScroll(logScrollState)
                             )
                         }
                     }
@@ -148,8 +223,8 @@ fun TerminalScreen(
             }
         }
 
-        item(key = "term_input_field", contentType = "premium_card_node") {
-            CyberGlowEntranceWrapper(index = 2, itemKey = "term_input_field") {
+        item(key = "term_input_field", contentType = "premium_node") {
+            SessionCyberGlowEntranceWrapper(index = 2, itemKey = "term_input_field") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -157,7 +232,7 @@ fun TerminalScreen(
                     OutlinedTextField(
                         value = inputCommand,
                         onValueChange = { inputCommand = it },
-                        placeholder = { Text("Ej. setprop debug.sf.hw 1", fontSize = 12.sp, color = Color(0xFF636366)) },
+                        placeholder = { Text(strings.termExamplePlaceholder, fontSize = 12.sp, color = Color(0xFF636366)) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -176,7 +251,7 @@ fun TerminalScreen(
                         onClick = {
                             if (inputCommand.isNotBlank()) {
                                 viewModel.toggleFavoriteCommand(inputCommand.trim())
-                                Toast.makeText(context, "Favorito actualizado", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, strings.termFavUpdatedToast, Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier
@@ -187,7 +262,7 @@ fun TerminalScreen(
                         val isFav = uiState.favoriteCommands.contains(inputCommand.trim())
                         Icon(
                             imageVector = if (isFav) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Favorito",
+                            contentDescription = strings.termFavDesc,
                             tint = if (isFav) Color(0xFFFF9500) else Color.White
                         )
                     }
@@ -215,15 +290,15 @@ fun TerminalScreen(
         }
 
         if (uiState.favoriteCommands.isNotEmpty()) {
-            item(key = "term_favs_title", contentType = "premium_card_node") {
-                Text("Comandos Guardados", style = MaterialTheme.typography.titleMedium, color = Color.White)
+            item(key = "term_favs_title", contentType = "premium_node") {
+                Text(strings.termSavedTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
             }
             items(
                 items = uiState.favoriteCommands.toList(),
                 key = { it },
-                contentType = { "premium_card_node" }
+                contentType = { "premium_node" }
             ) { favCmd ->
-                CyberGlowEntranceWrapper(index = 3, itemKey = favCmd) {
+                SessionCyberGlowEntranceWrapper(index = 3, itemKey = favCmd) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -247,16 +322,16 @@ fun TerminalScreen(
             }
         }
 
-        item(key = "term_presets_title", contentType = "premium_card_node") {
-            Text("Comandos Útiles Predefinidos", style = MaterialTheme.typography.titleMedium, color = Color.White)
+        item(key = "term_presets_title", contentType = "premium_node") {
+            Text(strings.termPredefinedTitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
         }
 
         items(
             items = presetCommands,
             key = { it.second },
-            contentType = { "premium_card_node" }
+            contentType = { "premium_node" }
         ) { (title, cmd) ->
-            CyberGlowEntranceWrapper(index = 4, itemKey = cmd) {
+            SessionCyberGlowEntranceWrapper(index = 4, itemKey = cmd) {
                 GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -278,6 +353,6 @@ fun TerminalScreen(
             }
         }
 
-        item { Spacer(modifier = Modifier.height(80.dp)) }
+        item { Spacer(modifier = Modifier.height(96.dp)) }
     }
 }
