@@ -21,8 +21,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -44,9 +42,8 @@ import com.hypernexus.services.HyperNexusVpnService
 import com.hypernexus.ui.HyperNexusViewModel
 import com.hypernexus.ui.components.GlassDialog
 import com.hypernexus.ui.components.MainNavigationCapsule
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
-import dev.chrisbanes.haze.hazeChild
+import com.hypernexus.ui.components.NavigationBarBackdrop
+import com.hypernexus.ui.components.rememberNavigationBarBackdrop
 import com.hypernexus.ui.screens.*
 import com.hypernexus.ui.theme.HyperNexusTheme
 import timber.log.Timber
@@ -186,9 +183,9 @@ fun HyperNexusApp(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 5 })
     val pagerScope = rememberCoroutineScope()
     val selectedTab = pagerState.currentPage
-    // Estado Haze (liquid glass real): captura el contenido de las pantallas
-    // para que el bar lo desenfoque. Se comparte con MainNavigationCapsule.
-    val hazeState = remember { HazeState() }
+    // Blur nativo del bar (RenderEffect + RuntimeShader, API 32+).
+    // Fallback: gris grafito sólido en API < 32.
+    val barBackdrop = rememberNavigationBarBackdrop()
     val isConnected by shizukuBridge.isConnected.collectAsState()
     val hasPermission by shizukuBridge.hasPermission.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
@@ -315,15 +312,7 @@ fun HyperNexusApp(
             // arranque era AppStrings (289 params), ya corregido en v23;
             // PacksSection vive al fondo de un LazyColumn y no se compone
             // hasta hacer scroll, así que precargar Rendimiento es seguro.
-            // Blur inteligente: 30dp en reposo, 12dp mientras el pager se
-            // mueve (menos trabajo de GPU), transición suave sin parpadeo.
-            // Fase 1: duración de barra alineada con el plan de fluidez (150 ms)
-            val barBlurRadius by animateFloatAsState(
-                targetValue = if (pagerState.isScrollInProgress) 12f else 30f,
-                animationSpec = tween(durationMillis = 150),
-                label = "barBlur"
-            )
-            Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
+            Box(modifier = Modifier.fillMaxSize().then(barBackdrop?.source() ?: Modifier)) {
                 HorizontalPager(
                     state = pagerState,
                     beyondViewportPageCount = 0,
@@ -349,16 +338,12 @@ fun HyperNexusApp(
                     }
                 }
             }
-            // Encabezado fijo estilo HyperCool con blur Haze real sobre el contenido.
+            // Encabezado fijo estilo HyperCool con blur nativo (RenderEffect).
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .hazeChild(state = hazeState) {
-                        blurRadius = barBlurRadius.dp
-                        backgroundColor = Color.Transparent
-                        noiseFactor = 0f
-                    }
+                    .then(barBackdrop?.sample(Color.Black) ?: Modifier)
                     .background(Color(0x9E0E0E12))
             ) {
                 Row(
@@ -540,8 +525,7 @@ fun HyperNexusApp(
                 blurEnabled = true,
                 selectedTab = selectedTab,
                 onTabSelected = { tab -> pagerScope.launch { pagerState.animateScrollToPage(tab) } },
-                hazeState = hazeState,
-                blurRadiusDp = barBlurRadius,
+                barBackdrop = barBackdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(start = 18.dp, end = 18.dp, bottom = 10.dp)

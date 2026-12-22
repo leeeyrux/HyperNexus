@@ -1,11 +1,9 @@
 package com.hypernexus.ui.components
 
-import androidx.compose.animation.Animatable as ComposeAnimatable
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.animateFloatAsState
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +30,6 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -50,8 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeChild
 
 data class NavNode(val title: String, val icon: ImageVector)
 
@@ -59,8 +54,7 @@ val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
 // FASE 1: todas las transiciones de la cápsula a 150 ms para que el cambio
 // de pestaña se sienta instantáneo.
-val CAPSULE_ANIM: FiniteAnimationSpec<Float> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
-val CAPSULE_COLOR_ANIM: FiniteAnimationSpec<Color> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+val CAPSULE_ANIM = tween(durationMillis = 150, easing = NavigationSwipeEasing)
 
 /**
  * Principio adaptado de la WebUI de HyperCool:
@@ -68,10 +62,10 @@ val CAPSULE_COLOR_ANIM: FiniteAnimationSpec<Color> = tween(durationMillis = 150,
  * su etiqueta, mientras los demás se quedan solo con icono.
  *
  * Cambios Fase 1 (plan de fluidez Shizuku Next):
- * - El peso del pill se maneja con ComposeAnimatable + snapTo(): al cambiar
- *   de pestaña salta al valor objetivo sin frame intermedio (instantánea).
+ * - El peso del pill se anima con animateFloatAsState a 150 ms.
  * - Icono y etiqueta se intercambian con Crossfade a 150 ms.
- * - beyondViewportPageCount = 0 se mantiene en MainActivity.
+ * - El blur del bar se maneja con NavigationBarBackdrop (RenderEffect nativo),
+ *   no con Haze.
  */
 private fun selectedWeightFor(title: String): Float = when {
     title.length <= 6 -> 2.20f
@@ -86,7 +80,7 @@ fun MainNavigationCapsule(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    hazeState: HazeState,
+    barBackdrop: NavigationBarBackdrop? = null,
     blurRadiusDp: Float = 30f
 ) {
     val strings = com.hypernexus.ui.theme.LocalAppStrings.current
@@ -113,11 +107,7 @@ fun MainNavigationCapsule(
                 ambientColor = Color.Black.copy(alpha = 0.6f),
                 spotColor = Color.Black.copy(alpha = 0.8f)
             )
-            .hazeChild(state = hazeState) {
-                blurRadius = blurRadiusDp.dp
-                backgroundColor = Color.Transparent
-                noiseFactor = 0f
-            }
+            .then(barBackdrop?.sample(Color(0x7A121216)) ?: Modifier)
     ) {
         Box(
             modifier = Modifier
@@ -167,17 +157,12 @@ fun MainNavigationCapsule(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
 
-                // FASE 1: ComposeAnimatable + snapTo(). El pill salta al peso
-                // objetivo al cambiar de pestaña, sin frame intermedio.
-                val weightAnimatable = remember {
-                    ComposeAnimatable<Float, AnimationVector1D>(
-                        if (isSelected) selectedWeightFor(node.title) else 1f
-                    )
-                }
-                LaunchedEffect(isSelected) {
-                    weightAnimatable.snapTo(if (isSelected) selectedWeightFor(node.title) else 1f)
-                }
-                val animatedWeight = weightAnimatable.value
+                // FASE 1: peso del pill animado a 150 ms.
+                val animatedWeight by animateFloatAsState(
+                    targetValue = if (isSelected) selectedWeightFor(node.title) else 1f,
+                    animationSpec = CAPSULE_ANIM,
+                    label = "navWeight-$index"
+                )
 
                 val pillColor by animateColorAsState(
                     targetValue = if (isSelected) {
@@ -185,7 +170,7 @@ fun MainNavigationCapsule(
                     } else {
                         Color.Transparent
                     },
-                    animationSpec = CAPSULE_COLOR_ANIM,
+                    animationSpec = CAPSULE_ANIM,
                     label = "navPill-$index"
                 )
 
