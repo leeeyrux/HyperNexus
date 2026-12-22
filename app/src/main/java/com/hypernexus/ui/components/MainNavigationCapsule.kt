@@ -1,8 +1,6 @@
 package com.hypernexus.ui.components
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateFloatAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -52,8 +50,7 @@ data class NavNode(val title: String, val icon: ImageVector)
 
 val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
-// FASE 1: todas las transiciones de la cápsula a 150 ms para que el cambio
-// de pestaña se sienta instantáneo.
+// FASE 1: transiciones de la cápsula a 150 ms.
 val CAPSULE_ANIM = tween<Float>(durationMillis = 150, easing = NavigationSwipeEasing)
 
 /**
@@ -61,11 +58,10 @@ val CAPSULE_ANIM = tween<Float>(durationMillis = 150, easing = NavigationSwipeEa
  * cada destino ocupa una fracción del ancho; el activo se expande y revela
  * su etiqueta, mientras los demás se quedan solo con icono.
  *
- * Cambios Fase 1 (plan de fluidez Shizuku Next):
- * - El peso del pill se anima con animateFloatAsState a 150 ms.
- * - Icono y etiqueta se intercambian con Crossfade a 150 ms.
- * - El blur del bar se maneja con NavigationBarBackdrop (RenderEffect nativo),
- *   no con Haze.
+ * Fase 1 simplificada (plan de fluidez Shizuku Next):
+ * - Peso del pill estático: activo 2.2-3.1, inactivo 1f.
+ * - Color del pill animado con animateColorAsState a 150 ms.
+ * - Blur del bar vía NavigationBarBackdrop (RenderEffect nativo).
  */
 private fun selectedWeightFor(title: String): Float = when {
     title.length <= 6 -> 2.20f
@@ -157,12 +153,8 @@ fun MainNavigationCapsule(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
 
-                // FASE 1: peso del pill animado a 150 ms.
-                val animatedWeight by animateFloatAsState(
-                    targetValue = if (isSelected) selectedWeightFor(node.title) else 1f,
-                    animationSpec = CAPSULE_ANIM,
-                    label = "navWeight-$index"
-                )
+                // Peso del pill: activo se expande, inactivo se queda en 1f.
+                val animatedWeight = if (isSelected) selectedWeightFor(node.title) else 1f
 
                 val pillColor by animateColorAsState(
                     targetValue = if (isSelected) {
@@ -195,49 +187,31 @@ fun MainNavigationCapsule(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        // FASE 1: Crossfade entre icono seleccionado y no seleccionado.
-                        Crossfade(
-                            targetState = isSelected,
-                            animationSpec = CAPSULE_ANIM,
-                            label = "navIcon-$index"
-                        ) { selected ->
-                            val scale = when {
-                                isPressed -> 0.94f
-                                selected -> 1f
-                                else -> 0.96f
-                            }
-                            Icon(
-                                imageVector = node.icon,
-                                contentDescription = node.title,
-                                modifier = Modifier
-                                    .size(19.dp)
-                                    .graphicsLayer {
-                                        scaleX = scale
-                                        scaleY = scale
-                                    },
-                                tint = Color.White.copy(alpha = if (selected) 1f else 0.52f)
-                            )
-                        }
+                        Icon(
+                            imageVector = node.icon,
+                            contentDescription = node.title,
+                            modifier = Modifier
+                                .size(19.dp)
+                                .graphicsLayer {
+                                    scaleX = if (isPressed) 0.94f else if (isSelected) 1f else 0.96f
+                                    scaleY = if (isPressed) 0.94f else if (isSelected) 1f else 0.96f
+                                },
+                            tint = Color.White.copy(alpha = if (isSelected) 1f else 0.52f)
+                        )
 
-                        // FASE 1: Crossfade de la etiqueta (solo visible en el activo).
-                        Crossfade(
-                            targetState = isSelected,
-                            animationSpec = CAPSULE_ANIM,
-                            label = "navLabel-$index"
-                        ) {
-                            if (it) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Spacer(modifier = Modifier.width(5.dp))
-                                    Text(
-                                        text = node.title,
-                                        color = Color.White,
-                                        fontSize = 10.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                        // Etiqueta solo visible en el activo.
+                        if (isSelected) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = node.title,
+                                    color = Color.White,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
