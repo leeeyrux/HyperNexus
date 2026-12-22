@@ -1,7 +1,11 @@
 package com.hypernexus.ui.components
 
+import androidx.compose.animation.Animatable as ComposeAnimatable
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +32,7 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -50,18 +55,21 @@ data class NavNode(val title: String, val icon: ImageVector)
 
 val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
-// FASE 1: transiciones de la cápsula a 150 ms.
-val CAPSULE_ANIM = tween<Float>(durationMillis = 150, easing = NavigationSwipeEasing)
+// Fase 1: peso del pill con snapTo (instantáneo) — tipo Float
+val CAPSULE_WEIGHT_ANIM: FiniteAnimationSpec<Float> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+// Fase 1: color del pill — tipo Color (separado para no chocar con Float)
+val CAPSULE_COLOR_ANIM: FiniteAnimationSpec<Color> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
 
 /**
  * Principio adaptado de la WebUI de HyperCool:
  * cada destino ocupa una fracción del ancho; el activo se expande y revela
  * su etiqueta, mientras los demás se quedan solo con icono.
  *
- * Fase 1 simplificada (plan de fluidez Shizuku Next):
- * - Peso del pill estático: activo 2.2-3.1, inactivo 1f.
- * - Color del pill animado con animateColorAsState a 150 ms.
- * - Blur del bar vía NavigationBarBackdrop (RenderEffect nativo).
+ * Fase 1 + Fase 2 (plan de fluidez Shizuku Next):
+ * - Fase 1: peso del pill con ComposeAnimatable + snapTo(): salta al valor
+ *   objetivo sin frame intermedio (instantáneo al cambiar de pestaña).
+ * - Fase 2: blur del bar vía NavigationBarBackdrop (RenderEffect nativo,
+ *   sin Haze).
  */
 private fun selectedWeightFor(title: String): Float = when {
     title.length <= 6 -> 2.20f
@@ -153,16 +161,26 @@ fun MainNavigationCapsule(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
 
-                // Peso del pill: activo se expande, inactivo se queda en 1f.
-                val animatedWeight = if (isSelected) selectedWeightFor(node.title) else 1f
+                // Fase 1: ComposeAnimatable + snapTo(). El pill salta al peso
+                // objetivo al cambiar de pestaña, sin frame intermedio.
+                val weightAnimatable = remember {
+                    ComposeAnimatable<Float, AnimationVector1D>(
+                        if (isSelected) selectedWeightFor(node.title) else 1f
+                    )
+                }
+                LaunchedEffect(isSelected) {
+                    weightAnimatable.snapTo(if (isSelected) selectedWeightFor(node.title) else 1f)
+                }
+                val animatedWeight = weightAnimatable.value
 
+                // Fase 1: color del pill animado (tipo Color separado).
                 val pillColor by animateColorAsState(
                     targetValue = if (isSelected) {
                         Color.White.copy(alpha = 0.16f)
                     } else {
                         Color.Transparent
                     },
-                    animationSpec = CAPSULE_ANIM,
+                    animationSpec = CAPSULE_COLOR_ANIM,
                     label = "navPill-$index"
                 )
 
