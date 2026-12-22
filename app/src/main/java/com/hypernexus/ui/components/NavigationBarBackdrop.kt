@@ -53,7 +53,7 @@ internal fun rememberNavigationBarBackdrop(): NavigationBarBackdrop? {
     return remember(pager, sample) { NavigationBarBackdrop(pager, sample) }
 }
 
-internal class NavigationBarBackdrop(
+class NavigationBarBackdrop(
     private val pager: GraphicsLayer,
     private val sample: GraphicsLayer
 ) {
@@ -101,7 +101,7 @@ internal class NavigationBarBackdrop(
                     refraction?.effect(bufferSize, size.height / 2f, radius)
                 } else {
                     null
-                } ?: RenderEffect.createBlurEffect(radius, radius, TileMode.Clamp).asComposeRenderEffect()
+                } ?: AndroidRenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP).asComposeRenderEffect()
                 sample.record(
                     density = this,
                     layoutDirection = layoutDirection,
