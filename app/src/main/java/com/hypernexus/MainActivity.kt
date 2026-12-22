@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.*
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +44,6 @@ import com.hypernexus.ui.components.GlassDialog
 import com.hypernexus.ui.components.MainNavigationCapsule
 import com.hypernexus.ui.components.NavigationBarBackdrop
 import com.hypernexus.ui.components.rememberNavigationBarBackdrop
-import com.hypernexus.ui.performance.PerformanceMonitor
 import com.hypernexus.ui.screens.*
 import com.hypernexus.ui.theme.HyperNexusTheme
 import timber.log.Timber
@@ -323,32 +321,22 @@ fun HyperNexusApp(
                     modifier = Modifier.fillMaxSize()
                 ) { tab ->
                     when (tab) {
-                        0 -> rememberSaveableStateHolder {
-                            PanelScreen(
-                                viewModel = viewModel,
-                                isActive = pagerState.currentPage == 0
-                            )
-                        }
-                        1 -> rememberSaveableStateHolder {
-                            RendimientoScreen(viewModel = viewModel)
-                        }
-                        2 -> rememberSaveableStateHolder {
-                            GraficosScreen(viewModel = viewModel)
-                        }
-                        3 -> rememberSaveableStateHolder {
-                            SeguridadScreen(
-                                viewModel = viewModel,
-                                onRequestVpnStart = onRequestVpnStart,
-                                onRequestVpnStop = onRequestVpnStop
-                            )
-                        }
-                        4 -> rememberSaveableStateHolder {
-                            ExperimentalScreen(
-                                viewModel = viewModel,
-                                onOpenTerminal = { advancedDestination = "terminal" },
-                                onOpenModules = { advancedDestination = "modules" }
-                            )
-                        }
+                        0 -> PanelScreen(
+                            viewModel = viewModel,
+                            isActive = pagerState.currentPage == 0
+                        )
+                        1 -> RendimientoScreen(viewModel = viewModel)
+                        2 -> GraficosScreen(viewModel = viewModel)
+                        3 -> SeguridadScreen(
+                            viewModel = viewModel,
+                            onRequestVpnStart = onRequestVpnStart,
+                            onRequestVpnStop = onRequestVpnStop
+                        )
+                        4 -> ExperimentalScreen(
+                            viewModel = viewModel,
+                            onOpenTerminal = { advancedDestination = "terminal" },
+                            onOpenModules = { advancedDestination = "modules" }
+                        )
                     }
                 }
             }
@@ -538,14 +526,7 @@ fun HyperNexusApp(
             MainNavigationCapsule(
                 blurEnabled = true,
                 selectedTab = selectedTab,
-                onTabSelected = { tab ->
-                    val startNs = System.nanoTime()
-                    pagerScope.launch {
-                        pagerState.animateScrollToPage(tab)
-                        val endNs = System.nanoTime()
-                        PerformanceMonitor.recordTabSwitchTime((endNs - startNs) / 1_000_000)
-                    }
-                },
+                onTabSelected = { tab -> pagerScope.launch { pagerState.animateScrollToPage(tab) } },
                 barBackdrop = barBackdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
