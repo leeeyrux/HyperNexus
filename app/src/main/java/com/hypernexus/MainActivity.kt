@@ -314,7 +314,7 @@ fun HyperNexusApp(
             // arranque era AppStrings (289 params), ya corregido en v23;
             // PacksSection vive al fondo de un LazyColumn y no se compone
             // hasta hacer scroll, así que precargar Rendimiento es seguro.
-            Box(modifier = Modifier.fillMaxSize().then(barBackdrop?.source() ?: Modifier).then(barBackdrop?.recordInto(topBarBackdrop.pager) ?: Modifier)) {
+            Box(modifier = Modifier.fillMaxSize().then(barBackdrop?.source() ?: Modifier).then(topBarBackdrop?.let { backdrop -> backdrop.recordInto(backdrop.pager) } ?: Modifier)) {
                 HorizontalPager(
                     state = pagerState,
                     beyondViewportPageCount = 0,
