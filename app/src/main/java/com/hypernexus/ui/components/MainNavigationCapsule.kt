@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,7 @@ val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
 // FASE 1: todas las transiciones de la cápsula a 150 ms para que el cambio
 // de pestaña se sienta instantáneo.
-val CAPSULE_ANIM = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+val CAPSULE_ANIM = tween<Float>(durationMillis = 150, easing = NavigationSwipeEasing)
 
 /**
  * Principio adaptado de la WebUI de HyperCool:
