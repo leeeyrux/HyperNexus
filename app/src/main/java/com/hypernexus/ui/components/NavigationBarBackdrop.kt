@@ -54,7 +54,7 @@ internal fun rememberNavigationBarBackdrop(): NavigationBarBackdrop? {
 }
 
 class NavigationBarBackdrop(
-    private val pager: GraphicsLayer,
+    val pager: GraphicsLayer,
     private val sample: GraphicsLayer
 ) {
     private var pagerOrigin by mutableStateOf<Offset?>(null)
@@ -76,6 +76,21 @@ class NavigationBarBackdrop(
             if (drawContext.canvas.nativeCanvas.isHardwareAccelerated) {
                 pager.record { this@drawWithContent.drawContent() }
                 drawLayer(pager)
+            } else {
+                drawContent()
+            }
+        }
+
+    /**
+     * Graba el contenido del pager en un GraphicsLayer adicional (para un segundo bar,
+     * por ejemplo el topbar), permitiendo blur independiente por zona.
+     */
+    fun recordInto(layer: GraphicsLayer): Modifier = Modifier
+        .onGloballyPositioned { pagerOrigin = it.positionInRoot() }
+        .drawWithContent {
+            if (drawContext.canvas.nativeCanvas.isHardwareAccelerated) {
+                layer.record { this@drawWithContent.drawContent() }
+                drawLayer(layer)
             } else {
                 drawContent()
             }

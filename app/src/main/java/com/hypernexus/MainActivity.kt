@@ -186,6 +186,8 @@ fun HyperNexusApp(
     // Blur nativo del bar (RenderEffect + RuntimeShader, API 32+).
     // Fallback: gris grafito sólido en API < 32.
     val barBackdrop = rememberNavigationBarBackdrop()
+    // Topbar: blur independiente, solo su zona (no comparte con el bar de navegación).
+    val topBarBackdrop = rememberNavigationBarBackdrop()
     val isConnected by shizukuBridge.isConnected.collectAsState()
     val hasPermission by shizukuBridge.hasPermission.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
@@ -312,7 +314,7 @@ fun HyperNexusApp(
             // arranque era AppStrings (289 params), ya corregido en v23;
             // PacksSection vive al fondo de un LazyColumn y no se compone
             // hasta hacer scroll, así que precargar Rendimiento es seguro.
-            Box(modifier = Modifier.fillMaxSize().then(barBackdrop?.source() ?: Modifier)) {
+            Box(modifier = Modifier.fillMaxSize().then(barBackdrop?.source() ?: Modifier).then(barBackdrop?.recordInto(topBarBackdrop.pager) ?: Modifier)) {
                 HorizontalPager(
                     state = pagerState,
                     beyondViewportPageCount = 0,
@@ -338,12 +340,12 @@ fun HyperNexusApp(
                     }
                 }
             }
-            // Encabezado fijo estilo HyperCool con blur nativo (RenderEffect).
+            // Encabezado fijo estilo HyperCool con blur nativo independiente (RenderEffect).
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .then(barBackdrop?.sample(Color.Black) ?: Modifier)
+                    .then(topBarBackdrop?.sample(Color(0x9E0E0E12)) ?: Modifier)
                     .background(Color(0x9E0E0E12))
             ) {
                 Row(
