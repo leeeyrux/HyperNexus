@@ -1,10 +1,5 @@
 package com.hypernexus.ui.components
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateFloatAsState
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,11 +54,9 @@ val PILL_ANIM_DURATION = 150L
  * su etiqueta, mientras los demás se quedan solo con icono.
  *
  * Fase 1 + Fase 2 (plan de fluidez Shizuku Next):
- * - Fase 1: peso del pill estático por selección (cambio inmediato, sin frame
- *   intermedio = equivalente a snapTo()). 150 ms de referencia para alinear
- *   con el resto de la app.
- * - Fase 2: blur del bar vía NavigationBarBackdrop (RenderEffect nativo,
- *   sin Haze).
+ * - Fase 1: peso del pill estático por selección (cambio inmediato = equivalente a snapTo()).
+ *   150 ms de referencia para alinear con el resto de la app.
+ * - Fase 2: blur del bar vía NavigationBarBackdrop (RenderEffect nativo, sin Haze).
  */
 private fun selectedWeightFor(title: String): Float = when {
     title.length <= 6 -> 2.20f
@@ -155,23 +148,16 @@ fun MainNavigationCapsule(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
 
-                // Fase 1: peso del pill animado (150 ms, se desliza como Shizuku Next).
-                val animatedWeight by animateFloatAsState(
-                    targetValue = if (isSelected) selectedWeightFor(node.title) else 1f,
-                    animationSpec = tween<Float>(durationMillis = 150),
-                    label = "navWeight-$index"
-                )
+                // Fase 1: peso del pill inmediato (snapTo-equivalente).
+                // Sin animateFloatAsState: cambio directo, sin frame intermedio.
+                val animatedWeight = if (isSelected) selectedWeightFor(node.title) else 1f
 
-                // Fase 1: color del pill animado (150 ms).
-                val pillColor by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        Color.White.copy(alpha = 0.16f)
-                    } else {
-                        Color.Transparent
-                    },
-                    animationSpec = tween<Color>(durationMillis = 150),
-                    label = "navPill-$index"
-                )
+                // Fase 1: color del pill inmediato.
+                val pillColor = if (isSelected) {
+                    Color.White.copy(alpha = 0.16f)
+                } else {
+                    Color.Transparent
+                }
 
                 Box(
                     modifier = Modifier
