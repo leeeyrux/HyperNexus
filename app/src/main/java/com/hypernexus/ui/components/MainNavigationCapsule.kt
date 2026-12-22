@@ -1,9 +1,11 @@
 package com.hypernexus.ui.components
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.Animatable as ComposeAnimatable
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,7 +59,8 @@ val NavigationSwipeEasing = CubicBezierEasing(0.25f, 0.46f, 0.45f, 0.94f)
 
 // FASE 1: todas las transiciones de la cápsula a 150 ms para que el cambio
 // de pestaña se sienta instantáneo.
-val CAPSULE_ANIM = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+val CAPSULE_ANIM: FiniteAnimationSpec<Float> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
+val CAPSULE_COLOR_ANIM: FiniteAnimationSpec<Color> = tween(durationMillis = 150, easing = NavigationSwipeEasing)
 
 /**
  * Principio adaptado de la WebUI de HyperCool:
@@ -64,8 +68,8 @@ val CAPSULE_ANIM = tween(durationMillis = 150, easing = NavigationSwipeEasing)
  * su etiqueta, mientras los demás se quedan solo con icono.
  *
  * Cambios Fase 1 (plan de fluidez Shizuku Next):
- * - El peso del pill se anima con animateFloatAsState a 150 ms (equivalente
- *   a snapTo() instantáneo al cambiar de pestaña).
+ * - El peso del pill se maneja con ComposeAnimatable + snapTo(): al cambiar
+ *   de pestaña salta al valor objetivo sin frame intermedio (instantánea).
  * - Icono y etiqueta se intercambian con Crossfade a 150 ms.
  * - beyondViewportPageCount = 0 se mantiene en MainActivity.
  */
@@ -163,12 +167,17 @@ fun MainNavigationCapsule(
                 val interactionSource = remember(index) { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
 
-                // FASE 1: peso del pill animado a 150 ms (instantáneo al cambiar).
-                val animatedWeight by animateFloatAsState(
-                    targetValue = if (isSelected) selectedWeightFor(node.title) else 1f,
-                    animationSpec = CAPSULE_ANIM,
-                    label = "navWeight-$index"
-                )
+                // FASE 1: ComposeAnimatable + snapTo(). El pill salta al peso
+                // objetivo al cambiar de pestaña, sin frame intermedio.
+                val weightAnimatable = remember {
+                    ComposeAnimatable<Float, AnimationVector1D>(
+                        if (isSelected) selectedWeightFor(node.title) else 1f
+                    )
+                }
+                LaunchedEffect(isSelected) {
+                    weightAnimatable.snapTo(if (isSelected) selectedWeightFor(node.title) else 1f)
+                }
+                val animatedWeight = weightAnimatable.value
 
                 val pillColor by animateColorAsState(
                     targetValue = if (isSelected) {
@@ -176,7 +185,7 @@ fun MainNavigationCapsule(
                     } else {
                         Color.Transparent
                     },
-                    animationSpec = CAPSULE_ANIM,
+                    animationSpec = CAPSULE_COLOR_ANIM,
                     label = "navPill-$index"
                 )
 
